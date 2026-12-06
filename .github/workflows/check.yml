@@ -22,8 +22,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          cache-suffix: lint
-          prune-cache: true
+          enable-cache: false
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .mypy_cache
@@ -44,8 +43,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          cache-suffix: go
-          prune-cache: true
+          enable-cache: false
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/unreel/go
@@ -61,6 +59,8 @@ jobs:
       - run: uv run --locked --no-sync python hooks/go.py fetch
       - run: uv run --locked --no-sync hooks/go.py test
       - run: uv run --locked --no-sync pytest -q -n 4 --shard 5/5
+        env:
+          PYTEST_ADDOPTS: --durations=0
 
   tests:
     runs-on: macos-15
@@ -75,7 +75,8 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          cache-suffix: tests
-          prune-cache: true
+          enable-cache: false
       - run: uv sync --locked --no-install-package cmake --no-install-package meson --no-install-package ninja --no-install-package pkgconf --no-install-package mypy --no-install-package ruff --no-install-package jdk4py
       - run: uv run --locked --no-sync pytest -q -n 4 --shard ${{ matrix.shard }}/5
+        env:
+          PYTEST_ADDOPTS: --durations=0
