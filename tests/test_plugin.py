@@ -2,6 +2,8 @@ import json
 import subprocess
 from pathlib import Path
 
+from program import program
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # Claude Code: https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout
@@ -42,8 +44,7 @@ def test_the_plugin_is_the_skill_and_the_server(tmp_path):
         "",
         "unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel\n",
     )
-    (home / ".local" / "bin" / "unreel").write_text('#!/bin/sh\necho "$@"\n')
-    (home / ".local" / "bin" / "unreel").chmod(0o755)
+    program(home / ".local" / "bin" / "unreel", "import sys\nprint(*sys.argv[1:])\n")
     installed = subprocess.run(start, env={"HOME": str(home)}, capture_output=True, text=True)
     assert (installed.returncode, installed.stdout, installed.stderr) == (0, "mcp\n", "")
     assert json.loads((ROOT / ".claude" / "settings.json").read_text())["disabledMcpjsonServers"] == ["unreel"], (
