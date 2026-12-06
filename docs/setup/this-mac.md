@@ -324,7 +324,7 @@ server as `ssh <host> .local/bin/unreel mcp`, in place of
   as `Failed to connect`, Codex warns that its MCP client failed to start,
   and the Grok Build terminal app lists it as unavailable. Set up unreel
   first, as [mac.md](mac.md) says.
-- `~/.local/bin/unreel mcp`, run by hand in a terminal, waits silently for
+- `unreel mcp`, run by hand in a terminal, waits silently for
   an agent. That is right: press Ctrl+C to end it.
 - Use `unreel mcp` here, not the `https://` address of
   [Use it from your other devices](other-device.md): over that address `read`
