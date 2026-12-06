@@ -75,7 +75,7 @@ Read https://www.youtube.com/watch?v=PN-iD6VTmyc with unreel and tell me what it
 
 The plugin gives the `watch` skill and the server with its
 MCP tools. With no `~/.local/bin/unreel`, the server stops at once and
-says `unreel is not installed on this Mac`.
+says unreel is not installed on this Mac.
 
 **The server alone**, with no skill, from a terminal:
 
