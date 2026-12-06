@@ -28,4 +28,80 @@ jobs:
       - run: uv run --locked ruff format --check .
       - run: uv run --locked mypy
       - run: uv run --locked pytest -q -n 4
+        env:
+          PYTEST_ADDOPTS: --durations=0
       - run: uv run --locked hooks/go.py test
+
+  diag:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: time uv sync --locked
+      - run: |
+          sysctl -n hw.ncpu hw.memsize machdep.cpu.brand_string; sw_vers; hostname; cat /etc/hosts; scutil --dns | head -40
+      - run: |
+          cat > /tmp/dns.py <<'E'
+          import faulthandler, socket, sys, time
+          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+          faulthandler.dump_traceback_later(8, file=sys.stderr)
+          t = time.time(); s = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
+          print("server", round(time.time() - t, 2), s.server_name, flush=True)
+          faulthandler.cancel_dump_traceback_later()
+          for name, f in [("getfqdn 127", lambda: socket.getfqdn("127.0.0.1")), ("gethostbyaddr 127", lambda: socket.gethostbyaddr("127.0.0.1")),
+                          ("getfqdn", socket.getfqdn), ("gethostname", socket.gethostname),
+                          ("getaddrinfo localhost", lambda: socket.getaddrinfo("localhost", 80)),
+                          ("server again", lambda: ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler).server_name)]:
+              t = time.time()
+              try: got = f()
+              except Exception as e: got = repr(e)
+              print(name, round(time.time() - t, 2), got, flush=True)
+          E
+          uv run --locked python /tmp/dns.py
+          echo second process; uv run --locked python /tmp/dns.py
+      - run: |
+          time uv run --locked true
+          time .venv/bin/python -c pass
+          time .venv/bin/unreel --help > /dev/null
+          time .venv/bin/unreel status || true
+          .venv/bin/python -X importtime -c 'import unreel.cli' 2>&1 | sort -t'|' -k2 -n | tail -40
+          .venv/bin/python -X importtime -c 'import unreel.job' 2>&1 | sort -t'|' -k2 -n | tail -15
+      - run: |
+          time swiftc --version
+          time swiftc -O -o /tmp/ocr src/unreel/model/ocr.swift
+          time swiftc -Onone -o /tmp/ocr0 src/unreel/model/ocr.swift
+          time /tmp/ocr /tmp || true
+          time /tmp/ocr /tmp || true
+      - run: time uv run --locked pytest -q --collect-only | tail -3
+      - run: time uv run --locked pytest -q -n 4 --collect-only | tail -3
+      - run: uv run --locked pytest -q -n 0 -x -o faulthandler_timeout=10 tests/test_followed.py --durations=20
+      - run: time uv run --locked python tests/formal/tlc.py fetch
+      - run: time uv run --locked python hooks/go.py fetch
+      - run: du -sh ~/.cache/unreel/* ~/.cache/unreel/go/* ~/Library/Caches/go-build 2>/dev/null || true
+      - run: time uv run --locked hooks/go.py test
+      - run: du -sh ~/.cache/unreel/* ~/.cache/unreel/go/* ~/Library/Caches/go-build 2>/dev/null; ls -la ~/.cache/unreel/go ~/.cache/unreel/tla
+      - run: time uv run --locked hooks/go.py test
+      - run: time uv run --locked pytest -q -n 3 tests/test_formal.py tests/test_end_to_end.py --durations=15
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: time uv sync --locked
+      - run: nproc; free -g
+      - run: time uv run --locked mypy || true
+      - run: time uv run --locked python tests/formal/tlc.py fetch || true
+      - run: time uv run --locked python hooks/go.py fetch || true
+      - run: time uv run --locked hooks/go.py test || true
+      - run: uv run --locked pytest -q -n 4 --durations=0 -p no:cacheprovider || true
