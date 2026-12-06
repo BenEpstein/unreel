@@ -156,6 +156,16 @@ your own login, so unreel lets it in like any device of yours.
 
    ![Grok Bot's Auto-review asks to allow a connected app, Allow boxed](../images/setup/grok-bot-door.png)
 
+4. Give the bot unreel's skill, which says how to read a record and answer
+   from it. Grok Bot takes no plugin, so the skill is added on its own. In
+   the same chat, send:
+
+   ```text
+   Add a skill named watch, copied unchanged from https://raw.githubusercontent.com/BenEpstein/unreel/main/skills/watch/SKILL.md.
+   ```
+
+   Untried: written from unreel's skill, not yet run end to end.
+
 **It worked when** the bot answers with unreel's `status`, and Manage lists
 unreel as Connected, as above. On the Mac, `unreel log --via door` shows the
 call from the bot's computer, named `grokbot-user-` and a number in
