@@ -30,10 +30,20 @@ def test_github_runs_the_fast_steps_of_the_macs_check_word_for_word_after_fetchi
     assert steps == {}
 
 
-def test_every_part_of_the_tests_is_a_matrix_job_of_its_own_as_ci_local_runs_it():
-    job = ci_local.workflow("check")["jobs"]["tests"]
-    named = [(name, runs(each)[-1][-2:]) for name, each in ci_local.each("tests", job)]
-    assert named == [(f"tests ({n})", ["--part", f"{n}/4"]) for n in (1, 2, 3, 4)]
+# A sixth Mac job would wait for one of the 5 GitHub runs at once for an account.
+def test_every_part_of_the_tests_is_a_job_of_its_own_and_one_push_starts_no_more_than_5_mac_jobs():
+    jobs = ci_local.workflow("check")["jobs"]
+    tests = ci_local.each("tests", jobs["tests"])
+    assert [(name, runs(job)[-1][-2:]) for name, job in tests] == [
+        (f"tests ({n})", ["--part", f"{n}/4"]) for n in (1, 2, 3, 4)
+    ]
+    on_a_mac = [
+        job
+        for name, matrix in jobs.items()
+        for _, job in ci_local.each(name, matrix)
+        if job["runs-on"] != "ubuntu-24.04"
+    ]
+    assert len(on_a_mac) <= 5
 
 
 def test_every_job_of_both_workflows_runs_on_a_runner_and_an_action_ci_local_stands_in_for_pinned_by_its_commit():

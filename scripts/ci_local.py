@@ -83,8 +83,8 @@ def each(name: str, job: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     for values in itertools.product(*matrix.values()):
         steps = [dict(step) for step in job["steps"]]
         for step in steps:
-            for key, value in zip(matrix, values, strict=True):
-                if "run" in step:
+            if "run" in step:
+                for key, value in zip(matrix, values, strict=True):
                     step["run"] = step["run"].replace(f"${{{{ matrix.{key} }}}}", str(value))
         jobs.append((f"{name} ({', '.join(map(str, values))})", {**job, "steps": steps}))
     return jobs
