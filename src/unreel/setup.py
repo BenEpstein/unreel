@@ -22,14 +22,14 @@ OCR_BUILT_FROM = "e5aec5c917f3eef44084b0dc09ed879888d28fe3d4d127b617ee2c8749feb8
 NODE_BUILT_FROM = "e9359284e1c8f4a363e1fbf4c3c31254d9177f54ebe68b35b905075716608d13"
 LLAMA_RELEASE = "https://github.com/ggml-org/llama.cpp/releases/download/b12662/llama-b12662-bin-macos-arm64.tar.gz"
 # scripts/build_tools.py prints the hashes of the tools release.
-WHISPER_CLI_SHA256 = "0e02c8926e304b5148c274058583c8b071e0bf258d2c49cade21120dadb63bd8"
+WHISPER_CLI_SHA256 = "c921ecda7a728298262e404860bd2f161341b58dcecc7272fa7a6e0d24d0bf95"
 WHISPER_LICENCE_SHA256 = "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
-OCR_TOOL_SHA256 = "ebda4ae496fa808b9fc21f459e17ad064628ae37e6c4bc2b0ef879a9fd26b5c4"
+OCR_TOOL_SHA256 = "ef423a7372c90b9c4de729f543a68ce755b39727915b7193607bc03d37ec4d2f"
 NODE_SHA256 = "4e1eb029d278e2dac8c58f0b2c982865f62c1e38479381ef33efca46f3d09305"
 NODE_LICENCE_SHA256 = "8ce678ded51d4c1a25ea33ea43c120d2e5addba27b869faacdba0a74e9540742"
 LLAMA_RELEASE_SHA256 = "766109a857b1f458c8c94908e0e7300a393c96aa927757a882a52db64b7dcd56"
-FFMPEG_SHA256 = "fa486286caefd4816151a108ab35c61c5b8b30a062e4932b2a06c9b0b84dcb4a"
-FFPROBE_SHA256 = "3ad0c6b9263727c4ae9172cfcc824b2e424c2a1eccccc45f22205143aa80a3e9"
+FFMPEG_SHA256 = "02361b3969891622c0ace3f00099879caea988c956e2ad2a5761342967742899"
+FFPROBE_SHA256 = "3e4f8e1b6e86bb3af6de0deb97a544dbd221e3d540928c2087161376e0e69eb3"
 # Copied unchanged from the FFmpeg and dav1d sources scripts/build_tools.py pins.
 FFMPEG_LICENCE_SHA256 = "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
 DAV1D_LICENCE_SHA256 = "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
@@ -54,10 +54,10 @@ class Download(NamedTuple):
 
 def _tools(settings: Settings) -> list[Download]:
     """docs/licences.md names ffmpeg's and ffprobe's source and licence, the LGPL."""
-    ffmpeg = Download(settings.ffmpeg, _released(settings.ffmpeg), FFMPEG_SHA256, 8_635_064)
-    ffprobe = Download(settings.ffprobe, _released(settings.ffprobe), FFPROBE_SHA256, 8_459_304)
-    whisper = Download(settings.whisper_cli, _released(settings.whisper_cli), WHISPER_CLI_SHA256, 8_160_808)
-    ocr = Download(settings.ocr_tool, _released(settings.ocr_tool), OCR_TOOL_SHA256, 112_776)
+    ffmpeg = Download(settings.ffmpeg, _released(settings.ffmpeg), FFMPEG_SHA256, 8_585_448)
+    ffprobe = Download(settings.ffprobe, _released(settings.ffprobe), FFPROBE_SHA256, 8_409_688)
+    whisper = Download(settings.whisper_cli, _released(settings.whisper_cli), WHISPER_CLI_SHA256, 8_135_480)
+    ocr = Download(settings.ocr_tool, _released(settings.ocr_tool), OCR_TOOL_SHA256, 112_904)
     return [ffmpeg, ffprobe, whisper, *([] if builds_ocr() else [ocr])]
 
 
