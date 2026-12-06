@@ -55,3 +55,21 @@ def test_a_binary_that_needs_a_library_beside_it_is_not_portable(tmp_path):
     subprocess.run(["clang", "-arch", "arm64", "-dynamiclib", tmp_path / "own.c", "-o", library], check=True)
     binary = compiled(tmp_path, "", "-mmacosx-version-min=13.3", str(library))
     assert build_tools.not_portable(binary) == [f"links {library}, not a system library"]
+
+
+def test_the_release_reads_only_hash_lines_from_stdout_even_when_a_build_downloads(tmp_path, monkeypatch, capsys):
+    def downloads_then_builds(out: Path) -> tuple[list[Path], list[Path]]:
+        print("go.tar.gz: downloading 1.0 MB from https://example.com/go.tar.gz")
+        (out / "tool").write_bytes(b"tool")
+        return [out / "tool"], []
+
+    monkeypatch.setattr(build_tools, "BUILDS", {"tool": downloads_then_builds})
+    monkeypatch.setattr(build_tools, "not_portable", lambda binary: [])
+    monkeypatch.setattr("sys.argv", ["build_tools.py", str(tmp_path)])
+    build_tools.main()
+    [line] = capsys.readouterr().out.splitlines()
+    assert line.split() == [
+        "7c9bbe5ec9b3fb774e8fa0f54247e93c34ddf8e5d16fe3073420de0ae81a262d",
+        "4",
+        str(tmp_path / "tool"),
+    ]

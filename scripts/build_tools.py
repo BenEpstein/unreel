@@ -12,6 +12,7 @@ file's SHA-256 and size, the pins `setup` installs by. llama-server is upstream'
 """
 
 import argparse
+import contextlib
 import os
 import re
 import shutil
@@ -291,7 +292,9 @@ def main() -> None:
     args = parser.parse_args()
     out = args.folder.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    built = [BUILDS[tool](out) for tool in args.tools or BUILDS]
+    # The release reads stdout as the list of built files and their hashes: a download's progress goes to stderr.
+    with contextlib.redirect_stdout(sys.stderr):
+        built = [BUILDS[tool](out) for tool in args.tools or BUILDS]
     binaries = [binary for programs, _ in built for binary in programs]
     failed = {binary.name: problems for binary in binaries if (problems := not_portable(binary))}
     if failed:
