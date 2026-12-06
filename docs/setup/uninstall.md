@@ -60,6 +60,8 @@ A reinstall finds the library at its default place,
 needs its `library` setting again. `unreel uninstall --with-library`
 deletes your records too. There is no undo for that.
 
+If uv fails, it says so: run `unreel uninstall` again.
+
 ## 4. Tidy up, if you like
 
 - The tailnet policy lines for `tag:unreel`, if you added them for

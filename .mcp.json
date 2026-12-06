@@ -4,7 +4,7 @@
       "command": "/bin/sh",
       "args": [
         "-c",
-        "[ -x \"$HOME/.local/bin/unreel\" ] || { echo \"unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel\" >&2; exit 1; }; exec \"$HOME/.local/bin/unreel\" mcp"
+        "u=\"$HOME/.local/bin/unreel\"; [ -x \"$u\" ] || { echo \"unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel\" >&2; exit 1; }; exec \"$u\" mcp"
       ]
     }
   }

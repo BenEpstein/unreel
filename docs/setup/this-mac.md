@@ -70,7 +70,7 @@ Read https://www.youtube.com/watch?v=PN-iD6VTmyc with unreel and tell me what it
    $ claude mcp list
    Checking MCP server health…
 
-   plugin:unreel:unreel: /bin/sh -c [ -x "$HOME/.local/bin/unreel" ] || { echo "unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel" >&2; exit 1; }; exec "$HOME/.local/bin/unreel" mcp - ✔ Connected
+   plugin:unreel:unreel: /bin/sh -c u="$HOME/.local/bin/unreel"; [ -x "$u" ] || { echo "unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel" >&2; exit 1; }; exec "$u" mcp - ✔ Connected
    ```
 
 The plugin gives the `watch` skill and the server with its

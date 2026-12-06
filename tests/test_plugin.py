@@ -31,7 +31,8 @@ def test_the_plugin_is_the_skill_and_the_server(tmp_path):
     tracked = subprocess.run(["git", "ls-files", "skills"], cwd=ROOT, capture_output=True, text=True, check=True)
     assert {Path(path).parts[1] for path in tracked.stdout.split()} == {"watch"}
     # Codex expands no variable in a plugin server's command or args, so sh finds the install.
-    server = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"]["unreel"]
+    [(name, server)] = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"].items()
+    assert (name, set(server)) == ("unreel", {"command", "args"})
     start = [server["command"], *server["args"]]
     home = tmp_path / "home"
     (home / ".local" / "bin").mkdir(parents=True)

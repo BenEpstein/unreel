@@ -6,6 +6,7 @@ import pytest
 from fake_funnel import node
 from fake_home import SAID, Home
 from fake_tailscale import Fakes
+from program import program
 
 from unreel import audit, cli, door_setup, funnel, launchd, machine
 from unreel import settings as settings_module
@@ -106,25 +107,28 @@ def test_uninstall_leaves_only_the_library_and_a_reinstall_reads_it(home, fakes,
     assert uninstall(monkeypatch, capsys)[2] == f"library: none at {library}"
 
 
-@pytest.mark.parametrize("code", [0, 2])
-def test_uninstall_of_a_uv_tool_install_removes_the_command_and_fails_loudly_with_uv(
-    home, fakes, tmp_path, monkeypatch, capsys, code
-):
+@pytest.mark.parametrize("uv", ["exit 2", None])
+def test_uninstall_of_a_uv_tool_install_fails_loudly_with_uv(home, fakes, tmp_path, monkeypatch, uv):
     tool = tmp_path / "uv tools" / "unreel"
     tool.mkdir(parents=True)
     (tool / "uv-receipt.toml").touch()
     monkeypatch.setattr(sys, "prefix", str(tool))
     called = tmp_path / "uv called"
-    (fakes.folder / "uv").write_text(f'#!/bin/sh\necho "$* in $UV_TOOL_DIR" > "{called}"\nexit {code}\n')
-    (fakes.folder / "uv").chmod(0o755)
+    path = tmp_path / "path"
+    path.mkdir()
+    monkeypatch.setenv("PATH", f"{path}:{fakes.folder}:/usr/bin:/bin")
     monkeypatch.setenv("UV_TOOL_DIR", str(tmp_path / "another tool folder"))
-    if code:
-        monkeypatch.setattr(sys, "argv", ["unreel", "uninstall"])
-        with pytest.raises(SystemExit, match="uninstall: `uv tool uninstall unreel` failed with exit 2"):
+    monkeypatch.setattr(sys, "argv", ["unreel", "uninstall"])
+    if uv is None:
+        with pytest.raises(SystemExit, match="uninstall refused: uv is not on PATH"):
             cli.main()
-    else:
-        assert uninstall(monkeypatch, capsys)[-1] == "command: removed"
-    assert called.read_text() == f"tool uninstall unreel in {tool.parent}\n"
+        assert home.settings.models.exists()
+        return
+    said = f"open({str(called)!r}, 'w').write(f'{{sys.argv[1:]}} in {{os.environ[\"UV_TOOL_DIR\"]}}')"
+    program(path / "uv", f"import os, sys\n{said}\nsys.exit(2)\n")
+    with pytest.raises(SystemExit, match="failed with exit 2"):
+        cli.main()
+    assert called.read_text() == f"['tool', 'uninstall', 'unreel'] in {tool.parent}"
 
 
 def test_a_shared_tools_folder_and_a_library_elsewhere_keep_all_unreel_did_not_make(home, monkeypatch, capsys):
