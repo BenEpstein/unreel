@@ -4,9 +4,10 @@ import io
 import json
 import mmap
 import os
+import socketserver
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 from PIL import Image
@@ -84,4 +85,6 @@ if __name__ == "__main__":
             weights = mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ)
             # The real server reads every weight for each token, so the whole mapped model is resident.
             sum(weights[at] for at in range(0, len(weights), PAGE))
-    (ThreadingHTTPServer if args.later_frame_first else HTTPServer)(("127.0.0.1", args.port), Handler).serve_forever()
+    # Not http.server's, which looks up the name of 127.0.0.1 as it binds: 35 s on GitHub's macOS runner.
+    serving = socketserver.ThreadingTCPServer if args.later_frame_first else socketserver.TCPServer
+    serving(("127.0.0.1", args.port), Handler).serve_forever()

@@ -257,7 +257,7 @@ def not_portable(binary: Path) -> list[str]:
     if "Signature=adhoc" not in signature:
         problems.append(f"not ad hoc signed: {signature.strip()}")
     beyond_m1 = set()
-    lines = run("otool", "-tv", binary).splitlines()
+    lines = disassembly(binary)
     data = literals(lines)
     for line in lines:
         at, _, rest = line.partition("\t")
@@ -268,6 +268,12 @@ def not_portable(binary: Path) -> list[str]:
     if beyond_m1:
         problems.append(f"uses instructions an M1 lacks: {sorted(beyond_m1)}")
     return problems
+
+
+def disassembly(binary: Path) -> list[str]:
+    # otool reads an instruction only if the chip it disassembles for has it, and Xcode 16's default chip lacks SVE,
+    # which it then prints as data. The M4's SME brings SVE, i8mm and bf16 with it.
+    return run("otool", "-tv", "-mcpu=apple-m4", binary).splitlines()
 
 
 def literals(lines: list[str]) -> set[int]:
