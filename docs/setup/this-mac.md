@@ -70,11 +70,12 @@ Read https://www.youtube.com/watch?v=PN-iD6VTmyc with unreel and tell me what it
    $ claude mcp list
    Checking MCP server health…
 
-   plugin:unreel:unreel: /bin/sh -c exec "$HOME/.local/bin/unreel" mcp - ✔ Connected
+   plugin:unreel:unreel: /bin/sh -c [ -x "$HOME/.local/bin/unreel" ] || { echo "unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel" >&2; exit 1; }; exec "$HOME/.local/bin/unreel" mcp - ✔ Connected
    ```
 
 The plugin gives the `watch` skill and the server with its
-MCP tools.
+MCP tools. With no `~/.local/bin/unreel`, the server stops at once and
+says `unreel is not installed on this Mac`.
 
 **The server alone**, with no skill, from a terminal:
 

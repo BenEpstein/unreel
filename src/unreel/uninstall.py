@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 from . import door_setup, funnel, machine, setup
@@ -35,7 +37,19 @@ def uninstall(settings: Settings, with_library: bool) -> None:
             print("a reinstall reads it")
     else:
         print(f"library: none at {settings.library}")
-    print("then: uv tool uninstall unreel")
+    _remove_command()
+
+
+def _remove_command() -> None:
+    tool = Path(sys.prefix)
+    if not (tool / "uv-receipt.toml").exists():
+        print(f"command: kept, this unreel runs from {tool}, not a uv tool install")
+        return
+    # UV_TOOL_DIR names the folder this install is in, whatever the caller's shell says.
+    done = subprocess.run(["uv", "tool", "uninstall", tool.name], env={**os.environ, "UV_TOOL_DIR": str(tool.parent)})
+    if done.returncode:
+        raise SystemExit(f"uninstall: `uv tool uninstall {tool.name}` failed with exit {done.returncode}")
+    print("command: removed")
 
 
 def _made(settings: Settings) -> list[Path]:

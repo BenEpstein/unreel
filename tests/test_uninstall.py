@@ -93,7 +93,10 @@ def test_uninstall_leaves_only_the_library_and_a_reinstall_reads_it(home, fakes,
     for _ in range(2):
         said = uninstall(monkeypatch, capsys)
         assert said[:2] == ["door: off", "funnel: off"] and said[2].startswith(f"library: kept at {library}, ")
-        assert said[3:] == ["a reinstall reads it", "then: uv tool uninstall unreel"]
+        assert said[3:] == [
+            "a reinstall reads it",
+            f"command: kept, this unreel runs from {sys.prefix}, not a uv tool install",
+        ]
         assert (files(*unreels), fakes.serve(), fakes.loaded()) == (records, None, {})
     assert home.unreel("show", id)["state"] == "done"
     assert uninstall(monkeypatch, capsys, "--with-library")[2] == f"library: deleted {library}"
@@ -101,6 +104,27 @@ def test_uninstall_leaves_only_the_library_and_a_reinstall_reads_it(home, fakes,
     assert not (home.folder / ".local" / "share" / "unreel").exists()
     assert not (home.folder / ".config" / "unreel").exists()
     assert uninstall(monkeypatch, capsys)[2] == f"library: none at {library}"
+
+
+@pytest.mark.parametrize("code", [0, 2])
+def test_uninstall_of_a_uv_tool_install_removes_the_command_and_fails_loudly_with_uv(
+    home, fakes, tmp_path, monkeypatch, capsys, code
+):
+    tool = tmp_path / "uv tools" / "unreel"
+    tool.mkdir(parents=True)
+    (tool / "uv-receipt.toml").touch()
+    monkeypatch.setattr(sys, "prefix", str(tool))
+    called = tmp_path / "uv called"
+    (fakes.folder / "uv").write_text(f'#!/bin/sh\necho "$* in $UV_TOOL_DIR" > "{called}"\nexit {code}\n')
+    (fakes.folder / "uv").chmod(0o755)
+    monkeypatch.setenv("UV_TOOL_DIR", str(tmp_path / "another tool folder"))
+    if code:
+        monkeypatch.setattr(sys, "argv", ["unreel", "uninstall"])
+        with pytest.raises(SystemExit, match="uninstall: `uv tool uninstall unreel` failed with exit 2"):
+            cli.main()
+    else:
+        assert uninstall(monkeypatch, capsys)[-1] == "command: removed"
+    assert called.read_text() == f"tool uninstall unreel in {tool.parent}\n"
 
 
 def test_a_shared_tools_folder_and_a_library_elsewhere_keep_all_unreel_did_not_make(home, monkeypatch, capsys):

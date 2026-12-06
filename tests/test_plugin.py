@@ -25,15 +25,26 @@ PLUGIN_PARTS = [
 ]
 
 
-def test_the_plugin_is_the_skill_and_the_server():
+def test_the_plugin_is_the_skill_and_the_server(tmp_path):
     found = [p for p in PLUGIN_PARTS if (ROOT / p).exists()]
     assert found == [], f"{found} would join the agent plugin: move it, the root is the plugin"
     tracked = subprocess.run(["git", "ls-files", "skills"], cwd=ROOT, capture_output=True, text=True, check=True)
     assert {Path(path).parts[1] for path in tracked.stdout.split()} == {"watch"}
     # Codex expands no variable in a plugin server's command or args, so sh finds the install.
-    assert json.loads((ROOT / ".mcp.json").read_text()) == {
-        "mcpServers": {"unreel": {"command": "/bin/sh", "args": ["-c", 'exec "$HOME/.local/bin/unreel" mcp']}}
-    }
+    server = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"]["unreel"]
+    start = [server["command"], *server["args"]]
+    home = tmp_path / "home"
+    (home / ".local" / "bin").mkdir(parents=True)
+    missing = subprocess.run(start, env={"HOME": str(home)}, capture_output=True, text=True)
+    assert (missing.returncode, missing.stdout, missing.stderr) == (
+        1,
+        "",
+        "unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel\n",
+    )
+    (home / ".local" / "bin" / "unreel").write_text('#!/bin/sh\necho "$@"\n')
+    (home / ".local" / "bin" / "unreel").chmod(0o755)
+    installed = subprocess.run(start, env={"HOME": str(home)}, capture_output=True, text=True)
+    assert (installed.returncode, installed.stdout, installed.stderr) == (0, "mcp\n", "")
     assert json.loads((ROOT / ".claude" / "settings.json").read_text())["disabledMcpjsonServers"] == ["unreel"], (
         "a session in this repo would call the installed unreel's server, not its checkout's .venv/bin/unreel"
     )

@@ -32,15 +32,16 @@ $ unreel token claude-ai --cancel
 
 Skip this if the list is empty.
 
-## 3. Remove what unreel made
+## 3. Remove unreel
 
 ```text
 unreel uninstall
 ```
 
-It turns off what your other devices and claude.ai reach, then removes the
-tools, the models and the settings. It is refused while a job runs, and safe
-to run twice. **It worked when** it keeps your library and names the last step:
+It turns off what your other devices and claude.ai reach, removes the tools,
+the models and the settings, then the `unreel` command itself. It is refused
+while a job runs. **It worked when** it keeps your library, removes the
+command, and `command -v unreel` prints nothing:
 
 ```console
 $ unreel uninstall
@@ -48,7 +49,10 @@ door: off
 funnel: off
 library: kept at /Users/you/.local/share/unreel/library, 12.3 MB
 a reinstall reads it
-then: uv tool uninstall unreel
+Uninstalled 1 executable: unreel
+command: removed
+$ command -v unreel
+$
 ```
 
 A reinstall finds the library at its default place,
@@ -56,22 +60,7 @@ A reinstall finds the library at its default place,
 needs its `library` setting again. `unreel uninstall --with-library`
 deletes your records too. There is no undo for that.
 
-## 4. Remove the command
-
-```text
-uv tool uninstall unreel
-```
-
-**It worked when** `command -v unreel` prints nothing:
-
-```console
-$ uv tool uninstall unreel
-Uninstalled 1 executable: unreel
-$ command -v unreel
-$
-```
-
-## 5. Tidy up, if you like
+## 4. Tidy up, if you like
 
 - The tailnet policy lines for `tag:unreel`, if you added them for
   [claude.ai](cloud.md) and nothing else uses the tag.
