@@ -46,24 +46,23 @@ jobs:
         with:
           # Restoring uv's cache takes longer than the downloads it saves.
           enable-cache: false
-      - id: ocr
+      - id: kept
         run: |
-          echo "builds=${TMPDIR%/}/unreel-ocr-tests" >> "$GITHUB_OUTPUT"
-          echo "swiftc=$(swiftc --version 2>&1 | shasum -a 256 | cut -c 1-12)" >> "$GITHUB_OUTPUT"
+          echo "ocr=${TMPDIR%/}/unreel-ocr-tests" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
       # What a Mac keeps from one run of the tests to the next: TLC's outcome for each spec and config, and the OCR
-      # tool built from each source by each compiler. Both are named by what made them, so a changed one is made again.
+      # tool built from each source by each compiler. Each is named by what made it, so a changed one is made again,
+      # and saved again once the tests, the source or the runner's image changes.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/unreel/tla/outcomes
-            ${{ steps.ocr.outputs.builds }}
-          key: tests-${{ matrix.part }}of4-${{ steps.ocr.outputs.swiftc }}-${{ hashFiles('tests/formal/**', 'tests/test_formal.py', 'tests/test_screen_drawn.py', 'src/unreel/model/ocr.swift', 'uv.lock') }}
+            ${{ steps.kept.outputs.ocr }}
+          key: tests-${{ matrix.part }}of4-${{ steps.kept.outputs.image }}-${{ hashFiles('tests/formal/**', 'tests/test_formal.py', 'tests/test_screen_drawn.py', 'src/unreel/model/ocr.swift', 'uv.lock') }}
           restore-keys: tests-${{ matrix.part }}of4-
       - run: uv sync --locked
       - run: uv run --locked python tests/formal/tlc.py fetch
       - run: uv run --locked pytest -q -n 4 --part ${{ matrix.part }}/4
-        env:
-          PYTEST_ADDOPTS: --durations=0
 
   go:
     runs-on: macos-15

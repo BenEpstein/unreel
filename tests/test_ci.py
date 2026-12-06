@@ -11,7 +11,7 @@ import ci_local
 
 def runs(job):
     """Every command of the job but the one that names what its cache keeps."""
-    return [shlex.split(step["run"]) for step in job["steps"] if "run" in step and step.get("id") != "ocr"]
+    return [shlex.split(step["run"]) for step in job["steps"] if "run" in step and step.get("id") != "kept"]
 
 
 def test_github_runs_the_fast_steps_of_the_macs_check_word_for_word_after_fetching_what_they_need():
