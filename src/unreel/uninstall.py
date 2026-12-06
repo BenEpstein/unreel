@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 from . import door_setup, funnel, machine, setup
@@ -13,6 +15,7 @@ def uninstall(settings: Settings, with_library: bool) -> None:
             f"uninstall refused: UNREEL_SETTINGS names {named}, and uninstall removes what the live settings name. "
             "Run it without UNREEL_SETTINGS"
         )
+    uv = machine.uv_tool("uninstall")
     turn = take_turn("uninstall")
     try:
         funnel.turn_off(settings, with_door=True)
@@ -35,7 +38,18 @@ def uninstall(settings: Settings, with_library: bool) -> None:
             print("a reinstall reads it")
     else:
         print(f"library: none at {settings.library}")
-    print("then: uv tool uninstall unreel")
+    tool = Path(sys.prefix)
+    if uv is None:
+        print(f"command: kept, this unreel runs from {tool}, not a uv tool install")
+        return
+    # UV_TOOL_DIR names the folder this install is in, whatever the caller's shell says.
+    done = subprocess.run([uv, "tool", "uninstall", tool.name], env={**os.environ, "UV_TOOL_DIR": str(tool.parent)})
+    if done.returncode:
+        raise SystemExit(
+            f"uninstall: `uv tool uninstall {tool.name}` failed with exit {done.returncode}. "
+            "Run `unreel uninstall` again"
+        )
+    print("command: removed")
 
 
 def _made(settings: Settings) -> list[Path]:

@@ -1,6 +1,5 @@
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tomllib
@@ -43,16 +42,13 @@ def newest_release() -> tuple[str, str]:
 
 
 def update() -> int:
-    receipt = Path(sys.prefix) / "uv-receipt.toml"
-    if not receipt.exists():
+    uv = machine.uv_tool("update")
+    if uv is None:
         raise SystemExit(
             f"update refused: this unreel runs from {sys.prefix}, not from `uv tool install`. "
             "A checkout updates with git pull and uv sync"
         )
-    uv = shutil.which("uv")
-    if uv is None:
-        raise SystemExit("update refused: uv is not on PATH")
-    entrypoints = tomllib.loads(receipt.read_text())["tool"]["entrypoints"]
+    entrypoints = tomllib.loads((Path(sys.prefix) / "uv-receipt.toml").read_text())["tool"]["entrypoints"]
     command = next(Path(entry["install-path"]) for entry in entrypoints if entry["name"] == "unreel")
     wheel, constraints = newest_release()
     turn = take_turn("update")

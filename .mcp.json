@@ -1,5 +1,11 @@
 {
   "mcpServers": {
-    "unreel": { "command": "/bin/sh", "args": ["-c", "exec \"$HOME/.local/bin/unreel\" mcp"] }
+    "unreel": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "u=\"$HOME/.local/bin/unreel\"; [ -x \"$u\" ] || { echo \"unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel\" >&2; exit 1; }; exec \"$u\" mcp"
+      ]
+    }
   }
 }

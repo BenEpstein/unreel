@@ -160,6 +160,15 @@ def command() -> Path:
     return installed
 
 
+def uv_tool(command: str) -> str | None:
+    """uv, when this unreel is a `uv tool install`; None when it runs from a checkout."""
+    if not (Path(sys.prefix) / "uv-receipt.toml").exists():
+        return None
+    if (uv := shutil.which("uv")) is None:
+        raise SystemExit(f"{command} refused: uv is not on PATH")
+    return uv
+
+
 def version() -> str:
     package = metadata.distribution("unreel")
     if in_checkout():
