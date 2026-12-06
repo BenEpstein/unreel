@@ -45,7 +45,7 @@ def test_a_binary_for_an_older_macos_is_portable_as_go_builds_it(tmp_path):
 def test_a_word_a_load_reads_from_a_literal_pool_is_data_even_where_it_reads_as_sve(tmp_path):
     pool = '__asm__ volatile("ldr w1, 1f\\n b 2f\\n 1: .word 0x04200000\\n 2:" ::: "w1");'
     binary = compiled(tmp_path, pool, "-mmacosx-version-min=13.3")
-    assert "add\tz0.b" in subprocess.run(["otool", "-tv", binary], capture_output=True, text=True).stdout
+    assert any("\tadd\tz0.b" in line for line in build_tools.disassembly(binary))
     assert build_tools.not_portable(binary) == []
 
 
