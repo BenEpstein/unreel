@@ -57,7 +57,7 @@ jobs:
           path: |
             ~/.cache/unreel/tla/outcomes
             ${{ steps.ocr.outputs.builds }}
-          key: tests-${{ matrix.part }}of4-${{ steps.ocr.outputs.swiftc }}-${{ hashFiles('tests/formal/**', 'tests/test_formal.py', 'src/unreel/model/ocr.swift', 'uv.lock') }}
+          key: tests-${{ matrix.part }}of4-${{ steps.ocr.outputs.swiftc }}-${{ hashFiles('tests/formal/**', 'tests/test_formal.py', 'tests/test_screen_drawn.py', 'src/unreel/model/ocr.swift', 'uv.lock') }}
           restore-keys: tests-${{ matrix.part }}of4-
       - run: uv sync --locked
       - run: uv run --locked python tests/formal/tlc.py fetch
