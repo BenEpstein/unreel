@@ -69,7 +69,8 @@ proof in the PR as text, never a path to a folder on your Mac.
 
 ## What checks a PR
 
-GitHub runs the fast tests on every PR, on a Mac runner. A PR that changes
+GitHub runs the fast tests on every PR: the tests, in 4 parts, and the Go
+tests on Mac runners, and lint, format and types on Linux. A PR that changes
 how unreel fetches a link or runs a model also owes real runs on the
 maintainer's Mac: the maintainer runs them before merging, and their result
 posts as the `unreel/check` status and a PR comment that says what changed.

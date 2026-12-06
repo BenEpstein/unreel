@@ -1,9 +1,12 @@
+import argparse
 import json
 import os
 import random
 import signal
 import sys
 import time
+import zlib
+from itertools import groupby
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlparse
@@ -11,6 +14,7 @@ from urllib.parse import urlparse
 import pytest
 from fake_home import Home
 from fake_tailscale import Fakes, real_tools_in_reach
+from local_server import LocalServer
 from program import SHARED
 
 import breaks
@@ -24,8 +28,16 @@ SLEEP = time.sleep
 AT_0112 = time.mktime((2026, 11, 25, 1, 12, 0, 0, 0, -1))
 
 
+def part(said: str) -> tuple[int, int]:
+    n, _, of = said.partition("/")
+    if not (n.isdigit() and of.isdigit() and 1 <= int(n) <= int(of)):
+        raise argparse.ArgumentTypeError(f"want a part of the tests such as 2/5, not {said}")
+    return int(n), int(of)
+
+
 def pytest_addoption(parser):
     parser.addoption("--order-seed", type=int, default=random.randrange(10**6), help="the seed of the test order")
+    parser.addoption("--part", type=part, help="2/5 runs the second of 5 parts of the tests, as a GitHub runner does")
 
 
 LOOPBACK = (None, "127.0.0.1", "::1", "localhost")
@@ -58,13 +70,28 @@ def pytest_configure_node(node):
 
 
 def pytest_collection_modifyitems(config, items):
+    if split := config.getoption("part"):
+        n, of = split
+        # A file's tests go round the parts by name, from a part its name picks: each part gets its share of a slow
+        # file, every test is in one part, and a new test moves none of another file.
+        items.sort(key=lambda item: item.nodeid)
+        mine = []
+        for file, tests in groupby(items, key=lambda item: item.nodeid.partition("::")[0]):
+            first = zlib.crc32(file.encode())
+            mine += [test for at, test in enumerate(tests) if (first + at) % of == n - 1]
+        config.hook.pytest_deselected(items=[test for test in items if test not in mine])
+        items[:] = mine
     random.Random(config.getoption("order_seed")).shuffle(items)
 
 
 def pytest_terminal_summary(terminalreporter, config):
     seed = config.getoption("order_seed")
     workers = f"-n {config.option.numprocesses} " if getattr(config.option, "numprocesses", None) else ""
-    terminalreporter.write_line(f"test order seed: {seed}, run this order again with {workers}--order-seed {seed}")
+    split = config.getoption("part")
+    part = f" --part {split[0]}/{split[1]}" if split else ""
+    terminalreporter.write_line(
+        f"test order seed: {seed}, run this order again with {workers}--order-seed {seed}{part}"
+    )
 
 
 @pytest.hookimpl(wrapper=True)
@@ -205,7 +232,7 @@ def net(tmp_path, monkeypatch):
 
 @pytest.fixture
 def loopback(tmp_path, net):
-    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from http.server import BaseHTTPRequestHandler
     from threading import Thread
 
     pages: dict[str, tuple[int, dict[str, str], bytes]] = {}
@@ -227,7 +254,7 @@ def loopback(tmp_path, net):
         def log_message(self, *_):
             pass
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Server)
+    server = LocalServer(("127.0.0.1", 0), Server)
     Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
     lock = os.open(tmp_path / "lock", os.O_CREAT | os.O_WRONLY)
     record = Record(Settings(library=tmp_path / "library"), "abc")

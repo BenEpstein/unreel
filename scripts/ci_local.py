@@ -4,13 +4,15 @@ uv run --locked python scripts/ci_local.py
 
 Each job gets its own clone of this checkout's HEAD, a fresh HOME (so its own uv cache and Python), and a PATH of uv and
 the system folders only. The release jobs also get a sandbox that denies the real home folder: nothing of this Mac's
-library, tools folder, settings or caches can reach them. The check job runs outside it, as `check.py push` runs the
+library, tools folder, settings or caches can reach them. The check jobs run outside it, as `check.py push` runs the
 same tests, since macOS's sandbox refuses every setuid program, such as the /bin/ps its tests list processes with. The
-runner's `uses:` steps are the clone (checkout) and uv on PATH (setup-uv). Only GitHub can attest and publish, so the
-attestation is skipped and named, and a stand-in `gh` checks each file a release would upload and makes no release.
+runner's `uses:` steps are the clone (checkout) and uv on PATH (setup-uv). A job with a matrix runs once per value. Only
+GitHub keeps a cache from one run to the next, so each job starts with none, and only GitHub can attest and publish, so
+the attestation is skipped and named, and a stand-in `gh` checks each file a release would upload and makes no release.
 Everything is deleted at the end.
 """
 
+import itertools
 import os
 import platform
 import re
@@ -32,6 +34,7 @@ TOKEN = {"${{ github.token }}": "ci-local-no-token"}
 USES = {
     "actions/checkout": "as the job's clone",
     "astral-sh/setup-uv": "as uv on PATH",
+    "actions/cache": None,
     "actions/attest-build-provenance": None,
 }
 GH = """#!/bin/sh
@@ -63,10 +66,28 @@ def workflow(name: str) -> dict[Any, Any]:
 
 def events(version: str) -> dict[str, tuple[str, str]]:
     return {
-        "check": ("pull_request", "refs/pull/1/merge"),
+        "lint": ("pull_request", "refs/pull/1/merge"),
+        "tests": ("pull_request", "refs/pull/1/merge"),
+        "go": ("pull_request", "refs/pull/1/merge"),
         "tools": ("workflow_dispatch", "refs/tags/tools-1"),
         "wheel": ("push", f"refs/tags/v{version}"),
     }
+
+
+def each(name: str, job: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """The job once per value of its matrix, named as GitHub names each, with the value filled into its commands."""
+    matrix: dict[str, list[object]] = job.get("strategy", {}).get("matrix", {})
+    if not matrix:
+        return [(name, job)]
+    jobs = []
+    for values in itertools.product(*matrix.values()):
+        steps = [dict(step) for step in job["steps"]]
+        for step in steps:
+            for key, value in zip(matrix, values, strict=True):
+                if "run" in step:
+                    step["run"] = step["run"].replace(f"${{{{ matrix.{key} }}}}", str(value))
+        jobs.append((f"{name} ({', '.join(map(str, values))})", {**job, "steps": steps}))
+    return jobs
 
 
 def run_job(name: str, job: dict[str, Any], triggers: dict[str, Any], event: str, ref: str) -> tuple[list[str], bool]:
@@ -80,7 +101,7 @@ def run_job(name: str, job: dict[str, Any], triggers: dict[str, Any], event: str
             raise SystemExit(f"ci_local: job {name} would not run on {ref}")
     if job["runs-on"] not in RUNNER:
         raise SystemExit(f"ci_local: job {name} runs on {job['runs-on']}, not one of {sorted(RUNNER)}")
-    scratch = Path(tempfile.mkdtemp(prefix=f"unreel-ci-{name}-"))
+    scratch = Path(tempfile.mkdtemp(prefix=f"unreel-ci-{name.split()[0]}-"))
     try:
         return steps(name, job, event, ref, scratch)
     finally:
@@ -113,6 +134,7 @@ def steps(name: str, job: dict[str, Any], event: str, ref: str, scratch: Path) -
         "GITHUB_REF": ref,
         "GITHUB_REF_NAME": ref.removeprefix("refs/tags/").removeprefix("refs/pull/"),
         "GITHUB_SHA": sha,
+        "GITHUB_OUTPUT": str(scratch / "output"),
         "GITHUB_STEP_SUMMARY": str(summary),
         "GITHUB_WORKSPACE": str(repo),
         "RUNNER_TEMP": str(tmp),
@@ -168,12 +190,13 @@ def main() -> None:
     failed = []
     for file in ("check", "release"):
         found = workflow(file)
-        for name, job in found["jobs"].items():
-            if name not in events(version):
-                raise SystemExit(f"ci_local: no local event for job {name}: add it to events()")
-            done, ok = run_job(name, job, found[True], *events(version)[name])
-            rows += done
-            failed += [] if ok else [name]
+        for job_name, matrix_job in found["jobs"].items():
+            if job_name not in events(version):
+                raise SystemExit(f"ci_local: no local event for job {job_name}: add it to events()")
+            for name, job in each(job_name, matrix_job):
+                done, ok = run_job(name, job, found[True], *events(version)[job_name])
+                rows += done
+                failed += [] if ok else [name]
     print("\n" + "\n".join(rows))
     if failed:
         raise SystemExit(f"ci_local: failed: {failed}")
