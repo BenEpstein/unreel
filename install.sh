@@ -49,6 +49,7 @@ main() {
 	*) refuse "the release of $wheel holds no ${constraints##*/}" ;;
 	esac
 
+	shell_path=$PATH
 	# Where uv's installer puts uv, found on a second run before the shell has read the PATH line it added.
 	PATH="$PATH:$HOME/.local/bin"
 	if ! command -v uv >/dev/null; then
@@ -56,15 +57,26 @@ main() {
 		curl -fsSL "$UV_INSTALLER" | UV_INSTALL_DIR="$HOME/.local/bin" sh
 	fi
 
-	# The plugin's MCP server and the README run ~/.local/bin/unreel, wherever uv's own settings would put it.
+	# The plugin's MCP server and the apps' setup run ~/.local/bin/unreel, wherever uv's own settings would put it.
 	bin="$HOME/.local/bin"
 	echo "unreel: installing $wheel"
 	UV_TOOL_BIN_DIR="$bin" uv tool install --python "$PYTHON" --managed-python -c "$constraints" "unreel @ $wheel"
+	# With the shell's own PATH, or uv sees the folder added above and leaves the shell's files as they are.
+	# A second run before a new terminal: the files have the line, this shell has not read it, and uv fails saying so.
+	if ! said=$(PATH="$shell_path" UV_TOOL_BIN_DIR="$bin" "$(command -v uv)" tool update-shell 2>&1); then
+		case $said in
+		*"configuration files are already up-to-date"*) ;;
+		*) refuse "uv tool update-shell could not put $bin on your shell's PATH: $said" ;;
+		esac
+	fi
+	printf '%s\n' "$said"
 	unreel="$bin/unreel"
 	if [ "$hebrew" = 1 ]; then
-		exec "$unreel" setup --with-hebrew
+		"$unreel" setup --with-hebrew
+	else
+		"$unreel" setup
 	fi
-	exec "$unreel" setup
+	echo "Open a new terminal, and \`unreel\` works there."
 }
 
 main "$@"

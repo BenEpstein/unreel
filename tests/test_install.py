@@ -58,6 +58,17 @@ class Mac:
             "    bin.mkdir(parents=True, exist_ok=True)",
             "    (bin / 'unreel').unlink(missing_ok=True)",
             f"    (bin / 'unreel').symlink_to({str(unreel)!r})",
+            # As uv does: the shell's file changes only when the PATH it is given lacks the folder,
+            # and a second change, before a new shell has read the first, fails.
+            "if sys.argv[1:3] == ['tool', 'update-shell']:",
+            "    zshenv = pathlib.Path(os.environ['HOME'], '.zshenv')",
+            "    if os.environ['UV_TOOL_BIN_DIR'] in os.environ['PATH'].split(':'):",
+            "        print('already in PATH')",
+            "    elif zshenv.exists():",
+            "        sys.exit('error: not in PATH, but the Zsh configuration files are already up-to-date')",
+            "    else:",
+            "        zshenv.write_text('export PATH')",
+            "        print('Restart your shell to apply changes')",
         )
         self.fake(
             "curl",
@@ -93,11 +104,13 @@ def test_install_twice_installs_the_newest_wheel_then_sets_up_each_time(mac, arg
     constraints = f"{GITHUB}/v0.3.0/unreel-0.3.0-constraints.txt"
     once = [
         ["uv", "tool", "install", "--python", PYTHON, "--managed-python", "-c", constraints, f"unreel @ {wheel}"],
+        ["uv", "tool", "update-shell"],
         ["unreel", "setup", *args],
     ]
     for _ in range(2):
         done = mac.install(*args)
         assert done.returncode == 0, done.stderr
+        assert done.stdout.endswith("Open a new terminal, and `unreel` works there.\n")
     assert mac.calls() == once + once
 
 
@@ -118,6 +131,7 @@ def test_install_finds_the_uv_it_installed_before_the_shell_has_it_on_path(mac):
     done = mac.install()
     assert done.returncode == 0, done.stderr
     assert "uv: installing" not in done.stdout
+    assert "Restart your shell to apply changes" in done.stdout
     assert mac.calls()[-1] == ["unreel", "setup"]
 
 

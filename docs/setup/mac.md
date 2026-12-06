@@ -37,7 +37,8 @@ curl -fsSL https://raw.githubusercontent.com/BenEpstein/unreel/main/install.sh |
 
 It checks the Mac and its free disk, installs [uv](https://docs.astral.sh/uv/)
 into `~/.local/bin` if it is missing, then the newest release of unreel as
-`~/.local/bin/unreel`, then runs `unreel setup`. `setup` downloads unreel's
+`~/.local/bin/unreel`, adds that folder to your shell's PATH with
+`uv tool update-shell`, then runs `unreel setup`. `setup` downloads unreel's
 own ffmpeg and ffprobe, `whisper-cli` and the OCR tool from unreel's tools
 release on GitHub, and 1.6 GB of models from Hugging Face, each checked
 against a pinned hash. It compiles nothing.
@@ -56,6 +57,8 @@ uv: installing from https://astral.sh/uv/0.13.10/install.sh
 unreel: installing https://github.com/BenEpstein/unreel/releases/download/.../unreel-...-py3-none-any.whl
 ...
 Installed 1 executable: unreel
+Created configuration file: /Users/you/.zshenv
+Restart your shell to apply changes
 disk: 9 to download, 1.7 GB, and 120.4 GB free
 skipped, Hebrew is off: llama-server, the Hebrew speech model, the Hebrew screen model. `/Users/you/.local/bin/unreel setup --with-hebrew` adds them
 ffmpeg: downloading 8.6 MB from https://github.com/BenEpstein/unreel/releases/download/tools-1/ffmpeg
@@ -69,12 +72,13 @@ ggml-large-v3-turbo.bin: downloading 1.6 GB from https://huggingface.co/ggergano
 ggml-silero-v5.1.2.bin: downloading 0.9 MB from https://huggingface.co/ggml-org/whisper-vad/resolve/...
 ready. tools: /Users/you/.local/share/unreel  library: /Users/you/.local/share/unreel/library  command: /Users/you/.local/bin/unreel
 {"recheck": {"checked": 0, "busy": 0, "repaired": 0, "suspect": 0, "changed": 0, "rules": {}}}
+Open a new terminal, and `unreel` works there.
 ```
 
-If your shell then says `command not found: unreel`, open a new terminal.
-If it still does, run `uv tool update-shell` and open one more.
+Apps and agents start unreel without your shell's PATH, so their setup in
+[this-mac.md](this-mac.md) names the full path, `~/.local/bin/unreel`.
 
-Then `unreel status` shows nothing `missing`:
+In a new terminal, `unreel status` shows nothing `missing`:
 
 ```console
 $ unreel status
