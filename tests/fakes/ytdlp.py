@@ -55,13 +55,14 @@ def main(args: list[str]) -> None:
     with (Path(os.environ["HOME"]) / DOWNLOADS).open("a") as downloads:
         downloads.write(f"{downloaded(args, out)}\n")
     if "--write-thumbnail" in args:
-        from yt_dlp import YoutubeDL
-
         items = info.get("entries")
-        with YoutubeDL({"quiet": True}) as ydl:
-            for n in range(1, len(items or [info]) + 1):
-                named = {"ext": "jpg", **({"playlist_index": n, "__last_playlist_index": len(items)} if items else {})}
-                tool.frame(Path(ydl.evaluate_outtmpl(out, named)), made["screen"][(n - 1) % len(made["screen"])][2])
+        total = len(items or [info])
+        width = len(str(len(items))) if items else 1
+        for n in range(1, total + 1):
+            index = f"{n:0{width}d}" if items else "1"
+            path = out.replace("%(playlist_index|1)s", index).replace("%(ext)s", "jpg")
+            assert "%(" not in path, f"unexpected thumbnail template: {out}"
+            tool.frame(Path(path), made["screen"][(n - 1) % len(made["screen"])][2])
     elif "--write-subs" in args or "--write-auto-subs" in args:
         events = [
             {"tStartMs": round(start * 1000), "dDurationMs": round((end - start) * 1000), "segs": [{"utf8": text}]}

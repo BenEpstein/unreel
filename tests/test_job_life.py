@@ -86,7 +86,7 @@ def test_a_file_fails_for_the_reason_its_tools_or_settings_give(home, talk, odd,
 
 def test_stop_ends_the_job_and_it_says_stopped(home, talk):
     home.odd({"whisper-cli": "holds"})
-    started = home.unreel(talk, "--lang", "en", "--wait", "1")
+    started = home.unreel(talk, "--lang", "en", "--wait", "0")
     assert started["state"] == "running"
     assert [(run["kind"], run["id"]) for run in home.unreel("stop")["ended"]] == [("job", started["id"])]
     shown = home.unreel("show", started["id"])
@@ -112,7 +112,7 @@ def test_a_second_job_waits_its_turn_a_third_past_the_cap_is_refused_and_the_fir
     for n in range(3):
         talks.append(tmp_path / f"talk-{n}.mp4")
         talks[-1].write_text(json.dumps({**MADE, "screen": [(0.0, 100.0, f"SLIDE {n}")]}))
-    first, second = (home.unreel(str(talk), "--lang", "en", "--wait", "1") for talk in talks[:2])
+    first, second = (home.unreel(str(talk), "--lang", "en", "--wait", "0") for talk in talks[:2])
     assert (first["state"], second["state"]) == ("running", "running")
     assert [run["id"] for run in home.unreel("status")["waiting"]] == [second["id"]]
     assert "max_waiting is 1" in home.refused(str(talks[2]), "--lang", "en")

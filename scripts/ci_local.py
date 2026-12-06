@@ -11,6 +11,7 @@ attestation is skipped and named, and a stand-in `gh` checks each file a release
 Everything is deleted at the end.
 """
 
+import itertools
 import os
 import platform
 import re
@@ -32,6 +33,7 @@ TOKEN = {"${{ github.token }}": "ci-local-no-token"}
 USES = {
     "actions/checkout": "as the job's clone",
     "astral-sh/setup-uv": "as uv on PATH",
+    "actions/cache": None,
     "actions/attest-build-provenance": None,
 }
 GH = """#!/bin/sh
@@ -63,10 +65,34 @@ def workflow(name: str) -> dict[Any, Any]:
 
 def events(version: str) -> dict[str, tuple[str, str]]:
     return {
-        "check": ("pull_request", "refs/pull/1/merge"),
+        "lint": ("pull_request", "refs/pull/1/merge"),
+        "go": ("pull_request", "refs/pull/1/merge"),
+        "tests": ("pull_request", "refs/pull/1/merge"),
         "tools": ("workflow_dispatch", "refs/tags/tools-1"),
         "wheel": ("push", f"refs/tags/v{version}"),
     }
+
+
+def expand(name: str, job: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    matrix: dict[str, list[object]] = job.get("strategy", {}).get("matrix") or {}
+    if not matrix:
+        return [(name, job)]
+    keys = list(matrix)
+    expanded: list[tuple[str, dict[str, Any]]] = []
+    for values in itertools.product(*(matrix[k] for k in keys)):
+        combo = dict(zip(keys, values, strict=True))
+        label = f"{name} ({', '.join(f'{k}={v}' for k, v in combo.items())})"
+        steps_out = []
+        for step in job["steps"]:
+            if "run" in step:
+                script = step["run"]
+                for k, v in combo.items():
+                    script = script.replace(f"${{{{ matrix.{k} }}}}", str(v))
+                steps_out.append({**step, "run": script})
+            else:
+                steps_out.append(step)
+        expanded.append((label, {**job, "steps": steps_out}))
+    return expanded
 
 
 def run_job(name: str, job: dict[str, Any], triggers: dict[str, Any], event: str, ref: str) -> tuple[list[str], bool]:
@@ -80,7 +106,8 @@ def run_job(name: str, job: dict[str, Any], triggers: dict[str, Any], event: str
             raise SystemExit(f"ci_local: job {name} would not run on {ref}")
     if job["runs-on"] not in RUNNER:
         raise SystemExit(f"ci_local: job {name} runs on {job['runs-on']}, not one of {sorted(RUNNER)}")
-    scratch = Path(tempfile.mkdtemp(prefix=f"unreel-ci-{name}-"))
+    safe = re.sub(r"\W+", "-", name).strip("-")
+    scratch = Path(tempfile.mkdtemp(prefix=f"unreel-ci-{safe}-"))
     try:
         return steps(name, job, event, ref, scratch)
     finally:
@@ -171,9 +198,10 @@ def main() -> None:
         for name, job in found["jobs"].items():
             if name not in events(version):
                 raise SystemExit(f"ci_local: no local event for job {name}: add it to events()")
-            done, ok = run_job(name, job, found[True], *events(version)[name])
-            rows += done
-            failed += [] if ok else [name]
+            for label, expanded_job in expand(name, job):
+                done, ok = run_job(label, expanded_job, found[True], *events(version)[name])
+                rows += done
+                failed += [] if ok else [label]
     print("\n" + "\n".join(rows))
     if failed:
         raise SystemExit(f"ci_local: failed: {failed}")

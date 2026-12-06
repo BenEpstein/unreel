@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from urllib.parse import urlparse
 
 import pytest
+import sharding
 from fake_home import Home
 from fake_tailscale import Fakes, real_tools_in_reach
 from program import SHARED
@@ -26,6 +27,7 @@ AT_0112 = time.mktime((2026, 11, 25, 1, 12, 0, 0, 0, -1))
 
 def pytest_addoption(parser):
     parser.addoption("--order-seed", type=int, default=random.randrange(10**6), help="the seed of the test order")
+    parser.addoption("--shard", default=None, help="run only shard N/M of tests (e.g. 1/5)")
 
 
 LOOPBACK = (None, "127.0.0.1", "::1", "localhost")
@@ -46,6 +48,11 @@ def no_internet(event: str, args: tuple[object, ...]) -> None:
 
 def pytest_configure(config):
     sys.addaudithook(no_internet)
+    if (spec := config.getoption("shard")) is not None:
+        try:
+            sharding.parse(spec)
+        except ValueError as error:
+            raise pytest.UsageError(str(error)) from None
     if hasattr(config, "workerinput"):
         config.option.order_seed = config.workerinput["order_seed"]
     breaks.watch(config)
@@ -55,6 +62,19 @@ def pytest_configure(config):
 def pytest_configure_node(node):
     # xdist parses each worker's options again, so its own random default would give each worker another order.
     node.workerinput["order_seed"] = node.config.getoption("order_seed")
+
+
+def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool | None:
+    if (spec := config.getoption("shard")) is None or collection_path.is_dir():
+        return None
+    if not (collection_path.name.startswith("test_") and collection_path.suffix == ".py"):
+        return None
+    if not collection_path.is_relative_to(config.rootpath):
+        return None
+    index, total = sharding.parse(spec)
+    rel = collection_path.relative_to(config.rootpath).as_posix()
+    assigned = sharding.plan(config.rootpath, total).get(rel)
+    return assigned is not None and assigned != index
 
 
 def pytest_collection_modifyitems(config, items):

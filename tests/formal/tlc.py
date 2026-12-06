@@ -144,6 +144,8 @@ def jar() -> Path:
 
 
 def fetch() -> None:
+    if JAR.exists() and hashlib.sha256(JAR.read_bytes()).hexdigest() == JAR_SHA256:
+        return
     with urllib.request.urlopen(JAR_URL, timeout=60) as answer:
         body = answer.read()
     if (got := hashlib.sha256(body).hexdigest()) != JAR_SHA256:

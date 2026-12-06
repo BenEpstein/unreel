@@ -49,6 +49,7 @@ ignore = ["RUF001"]
 
 [tool.mypy]
 strict = true
+platform = "darwin"
 files = ["src", "tests", "hooks", "scripts/build_tools.py", "scripts/ci_local.py", ".claude/skills/verify/verify.py", ".claude/skills/verify/fresh_mac.py", ".claude/hooks/model_warning.py"]
 mypy_path = "src:hooks:scripts:.claude/skills/verify:.claude/hooks:tests/fakes:tests/formal"
 explicit_package_bases = true

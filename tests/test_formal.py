@@ -1,6 +1,8 @@
+import hashlib
 import inspect
 import re
 import shutil
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -130,3 +132,13 @@ def test_a_finished_check_runs_tlc_once_per_spec_and_config_and_one_that_did_not
         tla.write("\\* changed\n")
     tlc.check("Guard")
     assert len(runs) == 6
+
+
+def test_tlc_fetch_skips_download_when_cached_jar_matches_sha256(tmp_path, monkeypatch):
+    jar = tmp_path / "tla2tools.jar"
+    body = b"cached-jar"
+    jar.write_bytes(body)
+    monkeypatch.setattr(tlc, "JAR", jar)
+    monkeypatch.setattr(tlc, "JAR_SHA256", hashlib.sha256(body).hexdigest())
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_, **__: pytest.fail("downloaded a valid cached jar"))
+    tlc.fetch()

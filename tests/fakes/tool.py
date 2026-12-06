@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import sys
 import time
 from array import array
@@ -25,6 +26,18 @@ RELEASE = "release"
 EATEN_MB = 600
 # A held tool the test never releases ends on its own, so none outlives a test whose stop failed.
 HELD_S = 120
+# A valid 64x36 gray JPEG; frame() inserts a standard COM (0xFFFE) segment so fake ffmpeg/ocr skip importing PIL.
+GRAY_JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0"
+    "Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy"
+    "MjL/wAARCAAkAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQID"
+    "AAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlq"
+    "c3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3"
+    "+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEI"
+    "FEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImK"
+    "kpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwAo"
+    "oooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/2Q=="
+)
 
 Odd = Literal["fails", "holds", "eats memory"]
 
@@ -61,9 +74,24 @@ def ffprobe(args: list[str]) -> None:
 
 
 def frame(file: Path, text: str) -> None:
-    from PIL import Image
+    comment = text.encode()
+    file.write_bytes(GRAY_JPEG[:2] + b"\xff\xfe" + struct.pack(">H", len(comment) + 2) + comment + GRAY_JPEG[2:])
 
-    Image.new("RGB", (64, 36), "gray").save(file, format="JPEG", comment=text.encode())
+
+def _jpeg_comment(file: Path) -> bytes:
+    data = file.read_bytes()
+    if data[:2] != b"\xff\xd8":
+        raise ValueError(f"not a JPEG: {file}")
+    pos = 2
+    while pos + 4 <= len(data) and data[pos] == 0xFF:
+        marker = data[pos + 1]
+        if marker in (0xDA, 0xD9):
+            break
+        size = struct.unpack(">H", data[pos + 2 : pos + 4])[0]
+        if marker == 0xFE:
+            return data[pos + 4 : pos + 2 + size]
+        pos += 2 + size
+    return b""
 
 
 def _text_page(lines: list[str]) -> bytes:
@@ -154,10 +182,7 @@ def unreel_ocr(args: list[str]) -> None:
         if "--looks" in args:
             row["look"] = same_look
         if "--text" in args:
-            from PIL import Image
-
-            with Image.open(file) as picture:
-                texts = picture.info["comment"].decode().splitlines()
+            texts = _jpeg_comment(file).decode().splitlines()
             row["lines"] = [
                 {"text": text, "box": [100, 100 + 100 * n, 900, 180 + 100 * n], "confidence": 1.0}
                 for n, text in enumerate(texts)

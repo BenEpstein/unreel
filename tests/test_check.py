@@ -34,17 +34,27 @@ def commit(repo, path, text=None):
     return git(repo, "rev-parse", "HEAD")
 
 
-@pytest.fixture
-def repo(tmp_path, monkeypatch):
-    git(tmp_path, "init", "-q", "--bare", "-b", "main", "origin.git")
-    clone = tmp_path / "clone"
-    git(tmp_path, "clone", "-q", "origin.git", "clone")
+@pytest.fixture(scope="session")
+def _repo_template(tmp_path_factory):
+    root = tmp_path_factory.mktemp("check-repo")
+    git(root, "init", "-q", "--bare", "-b", "main", "origin.git")
+    clone = root / "clone"
+    git(root, "clone", "-q", "origin.git", "clone")
+    git(clone, "remote", "set-url", "origin", "../origin.git")
     git(clone, "checkout", "-qb", "main")
     commit(clone, ".gitignore", ".venv\n")
     for path in ("src/unreel/model/words.py", *check.MODEL_FILES):
         commit(clone, path)
     commit(clone, check.BASELINE_FILE, json.dumps(BRANCH))
     git(clone, "push", "-q", "origin", "main")
+    return root
+
+
+@pytest.fixture
+def repo(_repo_template, tmp_path, monkeypatch):
+    shutil.copytree(_repo_template / "origin.git", tmp_path / "origin.git")
+    clone = tmp_path / "clone"
+    shutil.copytree(_repo_template / "clone", clone)
     monkeypatch.setattr(check, "CHECKOUT", clone)
     monkeypatch.setattr(real_runs, "machine_key", lambda: ["25G342", "/tools/whisper-cli 845096 1"])
     monkeypatch.setattr(real_runs, "kept_screen", lambda sha: tmp_path / "screens" / f"{sha}.jsonl")
