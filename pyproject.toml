@@ -1,0 +1,73 @@
+[project]
+name = "unreel"
+version = "0.1.0"
+description = "Turns a link or a media file into a resumable record of plain files"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "pillow>=10.2",
+    "pypdfium2>=5.15",
+    "surya-ocr==0.24.0",
+    "yt-dlp[default,curl-cffi]>=2026.10.26",
+    "mcp>=2.3.0",
+    "anyio>=4.16.0",
+    "curl-cffi>=0.17.0",
+    "pydantic>=2.14.4",
+    "starlette>=1.10.0",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+unreel = "unreel.cli:main"
+
+[dependency-groups]
+dev = [
+    "cmake>=3.28",
+    "httpx2>=2.17.0",
+    "hypothesis>=6.170.27",
+    "jdk4py>=25.0.5.1",
+    "meson>=1.12",
+    "mypy>=1.13",
+    "ninja>=1.13",
+    "pkgconf>=3",
+    "pytest>=8",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests", "hooks", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "PTH", "C4"]
+# Hebrew letters are real content here, not lookalikes of Latin ones.
+ignore = ["RUF001"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "hooks", "scripts/build_tools.py", "scripts/ci_local.py", ".claude/skills/verify/verify.py", ".claude/skills/verify/fresh_mac.py", ".claude/hooks/model_warning.py"]
+mypy_path = "src:hooks:scripts:.claude/skills/verify:.claude/hooks:tests/fakes:tests/formal"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["yt_dlp.*", "surya.*", "pypdfium2.*", "yaml.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+
+[tool.pytest.ini_options]
+pythonpath = ["hooks", "scripts", ".claude/skills/verify", ".claude/hooks", "tests/fakes", "tests/formal"]
+addopts = ["-p", "hung"]
+# A few times the slowest test seen: TLC on a changed spec, 128 s on a loaded Mac.
+hung_after_s = "600"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"

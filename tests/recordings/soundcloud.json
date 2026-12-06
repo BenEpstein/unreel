@@ -1,0 +1,214 @@
+{
+ "link": "https://soundcloud.com/nasa/black-hole-sonification-perseus",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://soundcloud.com/nasa/black-hole-sonification-perseus",
+   "code": 0,
+   "out": {
+    "uploader": "NASA",
+    "uploader_id": "112904040",
+    "uploader_url": "https://soundcloud.com/nasa",
+    "timestamp": 1651493487,
+    "title": "Black Hole Sonification: Perseus",
+    "track": "Black Hole Sonification: Perseus",
+    "description": "Since 2003, the black hole at the center of the Perseus galaxy cluster has been associated with sound. This is because astronomers discovered that pressure waves sent out by the black hole caused ripples in the cluster’s hot gas that could be translated into a note — one that humans cannot hear some 57 octaves below middle C. Now a new sonification brings more notes to this black hole sound machine. A new sonification — that is, the translation of astronomical data into sound — is being released in time for NASA’s Black Hole Week this year.\n\nIn some ways, this sonification is unlike any other done before because it revisits the actual sound waves discovered in data from NASA’s Chandra X-ray Observatory. The popular misconception that there is no sound in space originates with the fact that most of space is essentially a vacuum, providing no medium for sound waves to propagate through. A galaxy cluster, on the other hand, has copious amounts of gas that envelops the hundreds or even thousands of galaxies within it, providing an avenue for the sound waves to travel.\n\nIn this new sonification of Perseus, the sound waves that were previously identified were extracted and made audible for the first time. The sound waves were extracted in radial directions, that is, outwards from the center. The signals were then resynthesized into the range of human hearing by scaling them upward by 57 and 58 octaves above their true pitch. Another way to put this is that they are being heard 144 and 288 quadrillion (1,000,000,000,000,000) times higher than their original frequency. The radar-like scan around the image allows you to hear waves emitted in different directions. In the visual image of these data, blue and purple both show X-ray data captured by Chandra.\n\nLearn more: https://chandra.si.edu/photo/2022/sonify5/ \n\nSonification Credit: NASA/CXC/SAO/K.Arcand, SYSTEM Sounds (M. Russo, A. Santaguida)",
+    "duration": 34.05,
+    "webpage_url": "https://soundcloud.com/nasa/black-hole-sonification-perseus",
+    "license": "cc-by-nc",
+    "view_count": 39936,
+    "like_count": 643,
+    "comment_count": 37,
+    "repost_count": 55,
+    "modified_timestamp": 1767194735,
+    "tags": [
+     "space,",
+     "science,",
+     "nasa,",
+     "blackholes",
+     "sonification"
+    ],
+    "id": "1260891121",
+    "thumbnails": [
+     {
+      "id": "mini",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-mini.jpg",
+      "width": 16,
+      "height": 16,
+      "resolution": "16x16"
+     },
+     {
+      "id": "tiny",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-tiny.jpg",
+      "width": 20,
+      "height": 20,
+      "resolution": "20x20"
+     },
+     {
+      "id": "small",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-small.jpg",
+      "width": 32,
+      "height": 32,
+      "resolution": "32x32"
+     },
+     {
+      "id": "badge",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-badge.jpg",
+      "width": 47,
+      "height": 47,
+      "resolution": "47x47"
+     },
+     {
+      "id": "t67x67",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-t67x67.jpg",
+      "width": 67,
+      "height": 67,
+      "resolution": "67x67"
+     },
+     {
+      "id": "large",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-large.jpg",
+      "width": 100,
+      "height": 100,
+      "resolution": "100x100"
+     },
+     {
+      "id": "t300x300",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-t300x300.jpg",
+      "width": 300,
+      "height": 300,
+      "resolution": "300x300"
+     },
+     {
+      "id": "crop",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-crop.jpg",
+      "width": 400,
+      "height": 400,
+      "resolution": "400x400"
+     },
+     {
+      "id": "t500x500",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-t500x500.jpg",
+      "width": 500,
+      "height": 500,
+      "resolution": "500x500"
+     },
+     {
+      "id": "original",
+      "url": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-original.jpg",
+      "preference": 10
+     }
+    ],
+    "formats": [
+     {
+      "format_id": "hls_aac_96k",
+      "url": "https://playback.media-streaming.soundcloud.cloud/Xj6unIzE6sv6/aac_96k/b2744815-54e9-44e6-ac56-53e034265cb1/playlist.m3u8",
+      "ext": "m4a",
+      "acodec": "mp4a.40.2",
+      "vcodec": "none",
+      "abr": 96,
+      "protocol": "m3u8_native",
+      "container": "m4a_dash",
+      "quality": -1,
+      "format_note": null,
+      "preference": null,
+      "audio_ext": "m4a",
+      "video_ext": "none",
+      "vbr": 0,
+      "tbr": 96,
+      "resolution": "audio only",
+      "aspect_ratio": null,
+      "filesize_approx": 408599,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls_aac_96k - audio only"
+     }
+    ],
+    "original_url": "https://soundcloud.com/nasa/black-hole-sonification-perseus",
+    "webpage_url_basename": "black-hole-sonification-perseus",
+    "webpage_url_domain": "soundcloud.com",
+    "extractor": "soundcloud",
+    "extractor_key": "Soundcloud",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnail": "https://i1.sndcdn.com/artworks-w8M9OixXLLCOpGuu-LUyGNg-original.jpg",
+    "display_id": "1260891121",
+    "fulltitle": "Black Hole Sonification: Perseus",
+    "duration_string": "34",
+    "upload_date": "20220502",
+    "modified_date": "20251231",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244225,
+    "requested_downloads": [
+     {
+      "format_id": "hls_aac_96k",
+      "url": "https://playback.media-streaming.soundcloud.cloud/Xj6unIzE6sv6/aac_96k/b2744815-54e9-44e6-ac56-53e034265cb1/playlist.m3u8",
+      "ext": "m4a",
+      "acodec": "mp4a.40.2",
+      "vcodec": "none",
+      "abr": 96,
+      "protocol": "m3u8_native",
+      "container": "m4a_dash",
+      "quality": -1,
+      "audio_ext": "m4a",
+      "video_ext": "none",
+      "vbr": 0,
+      "tbr": 96,
+      "resolution": "audio only",
+      "filesize_approx": 408599,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls_aac_96k - audio only",
+      "_filename": "Black Hole Sonification： Perseus [1260891121].m4a",
+      "filename": "Black Hole Sonification： Perseus [1260891121].m4a",
+      "__write_download_archive": false
+     }
+    ],
+    "format_id": "hls_aac_96k",
+    "url": "https://playback.media-streaming.soundcloud.cloud/Xj6unIzE6sv6/aac_96k/b2744815-54e9-44e6-ac56-53e034265cb1/playlist.m3u8",
+    "ext": "m4a",
+    "acodec": "mp4a.40.2",
+    "vcodec": "none",
+    "abr": 96,
+    "protocol": "m3u8_native",
+    "container": "m4a_dash",
+    "quality": -1,
+    "format_note": null,
+    "preference": null,
+    "audio_ext": "m4a",
+    "video_ext": "none",
+    "vbr": 0,
+    "tbr": 96,
+    "resolution": "audio only",
+    "aspect_ratio": null,
+    "filesize_approx": 408599,
+    "http_headers": {
+     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+     "Accept-Language": "en-us,en;q=0.5",
+     "Sec-Fetch-Mode": "navigate"
+    },
+    "format": "hls_aac_96k - audio only",
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": ""
+  }
+ ]
+}

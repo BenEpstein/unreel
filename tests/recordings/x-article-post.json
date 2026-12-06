@@ -1,0 +1,79 @@
+{
+ "link": "https://x.com/i/status/1765884209527394325",
+ "recorded": "2026-12-03",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://x.com/i/status/1765884209527394325",
+   "code": 0,
+   "out": {
+    "id": "1765825664525946880",
+    "title": "Write - https://t.co/dlJ6rIEONa  Article \"Introducing Articles on X\": Today, ...",
+    "description": "https://t.co/dlJ6rIEONa  Article \"Introducing Articles on X\": Today, we are excited to announce Articles, a new way to write and share long-form content with your",
+    "uploader": "Write",
+    "timestamp": 1709854578,
+    "channel_id": "3001165942",
+    "uploader_id": "Write",
+    "uploader_url": "https://twitter.com/Write",
+    "view_count": 5823634,
+    "like_count": 2067,
+    "repost_count": 416,
+    "comment_count": 551,
+    "age_limit": 0,
+    "tags": [],
+    "formats": [],
+    "subtitles": {},
+    "thumbnails": [
+     {
+      "id": "orig",
+      "url": "https://pbs.twimg.com/media/GIF5Fg1WUAAvQms.jpg",
+      "width": 2000,
+      "height": 800,
+      "resolution": "2000x800"
+     }
+    ],
+    "_format_sort_fields": [
+     "res",
+     "proto:m3u8",
+     "br",
+     "size"
+    ],
+    "display_id": "1765884209527394325",
+    "_old_archive_ids": [
+     "twitter 1765884209527394325"
+    ],
+    "unreel_x_article": true,
+    "webpage_url": "https://x.com/i/status/1765884209527394325",
+    "original_url": "https://x.com/i/status/1765884209527394325",
+    "webpage_url_basename": "1765884209527394325",
+    "webpage_url_domain": "x.com",
+    "extractor": "twitter",
+    "extractor_key": "Twitter",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnail": "https://pbs.twimg.com/media/GIF5Fg1WUAAvQms.jpg",
+    "fulltitle": "Write - https://t.co/dlJ6rIEONa  Article \"Introducing Articles on X\": Today, ...",
+    "upload_date": "20240307",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796316233,
+    "requested_downloads": [
+     {
+      "_filename": "Write - https：⧸⧸t.co⧸dlJ6rIEONa  Article ＂Introducing Articles on X＂： Today, ... [1765825664525946880].NA",
+      "filename": "Write - https：⧸⧸t.co⧸dlJ6rIEONa  Article ＂Introducing Articles on X＂： Today, ... [1765825664525946880].NA",
+      "__write_download_archive": false
+     }
+    ],
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": "WARNING: No video formats found!\nWARNING: Requested format is not available\n"
+  }
+ ]
+}

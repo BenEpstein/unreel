@@ -1,0 +1,63 @@
+{
+ "link": "https://x.com/i/status/2127468290918551566",
+ "recorded": "2026-12-03",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://x.com/i/status/2127468290918551566",
+   "code": 0,
+   "out": {
+    "id": "2127468290918551566",
+    "title": "Starlink - Final hours: 50% off Starlink Residential service for 6 months ends t...",
+    "description": "Final hours: 50% off Starlink Residential service for 6 months ends tonight in select areas  Get fast, reliable home internet in time for the holidays → https://t.co/lKf2ED5enu  Quoting @Starlink: Black Friday: Get 50% off Starlink Residential service for 6 months when you sign up by Cyber Monday, November 30.  Experience fast, reliable home internet for seamless streaming, video calling, and more.  Available in select areas.",
+    "uploader": "Starlink",
+    "timestamp": 1796062941,
+    "channel_id": "1330170106501079041",
+    "uploader_id": "Starlink",
+    "uploader_url": "https://twitter.com/Starlink",
+    "view_count": 250908,
+    "like_count": 1112,
+    "repost_count": 131,
+    "comment_count": 117,
+    "age_limit": 0,
+    "tags": [],
+    "formats": [],
+    "subtitles": {},
+    "thumbnails": [],
+    "display_id": "2127468290918551566",
+    "_old_archive_ids": [
+     "twitter 2127468290918551566"
+    ],
+    "webpage_url": "https://x.com/i/status/2127468290918551566",
+    "original_url": "https://x.com/i/status/2127468290918551566",
+    "webpage_url_basename": "2127468290918551566",
+    "webpage_url_domain": "x.com",
+    "extractor": "twitter",
+    "extractor_key": "Twitter",
+    "playlist": null,
+    "playlist_index": null,
+    "fulltitle": "Starlink - Final hours: 50% off Starlink Residential service for 6 months ends t...",
+    "upload_date": "20261130",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796254371,
+    "requested_downloads": [
+     {
+      "_filename": "Starlink - Final hours： 50% off Starlink Residential service for 6 months ends t... [2127468290918551566].NA",
+      "filename": "Starlink - Final hours： 50% off Starlink Residential service for 6 months ends t... [2127468290918551566].NA",
+      "__write_download_archive": false
+     }
+    ],
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": "WARNING: No video formats found!\nWARNING: Requested format is not available\n"
+  }
+ ]
+}

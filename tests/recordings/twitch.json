@@ -1,0 +1,314 @@
+{
+ "link": "https://clips.twitch.tv/ColdbloodedManlyPicklesHeyGuys-GQHPw9w7lt3PJQkX",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://clips.twitch.tv/ColdbloodedManlyPicklesHeyGuys-GQHPw9w7lt3PJQkX",
+   "code": 0,
+   "out": {
+    "id": "1319293747",
+    "_old_archive_ids": null,
+    "display_id": "ColdbloodedManlyPicklesHeyGuys-GQHPw9w7lt3PJQkX",
+    "formats": [
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/portrait/h264/360/index.mp4",
+      "format_id": "portrait-360",
+      "height": 360,
+      "fps": 29.986831665039062,
+      "aspect_ratio": 0.5625,
+      "quality": -2,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "360p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "portrait-360 - 360p"
+     },
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/portrait/h264/480/index.mp4",
+      "format_id": "portrait-480",
+      "height": 480,
+      "fps": 29.986831665039062,
+      "aspect_ratio": 0.5625,
+      "quality": -2,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "480p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "portrait-480 - 480p"
+     },
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/portrait/h264/720/index.mp4",
+      "format_id": "portrait-720",
+      "height": 720,
+      "fps": 29.986831665039062,
+      "aspect_ratio": 0.5625,
+      "quality": -2,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "720p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "portrait-720 - 720p"
+     },
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/portrait/h264/source/index.mp4",
+      "format_id": "portrait-1214",
+      "height": 1214,
+      "fps": 29.970029830932617,
+      "aspect_ratio": 0.5625,
+      "quality": -2,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "1214p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "portrait-1214 - 1214p"
+     },
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/h264/360/index.mp4",
+      "format_id": "360",
+      "height": 360,
+      "fps": 29.986831665039062,
+      "aspect_ratio": 1.7777777777777777,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "360p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "360 - 360p"
+     },
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/h264/480/index.mp4",
+      "format_id": "480",
+      "height": 480,
+      "fps": 29.986831665039062,
+      "aspect_ratio": 1.7777777777777777,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "480p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "480 - 480p"
+     },
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/h264/720/index.mp4",
+      "format_id": "720",
+      "height": 720,
+      "fps": 29.986831665039062,
+      "aspect_ratio": 1.7777777777777777,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "720p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "720 - 720p"
+     },
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/h264/2160/index.mp4",
+      "format_id": "2160",
+      "height": 2160,
+      "fps": 29.970029830932617,
+      "aspect_ratio": 1.7777777777777777,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": "2160p",
+      "dynamic_range": "SDR",
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "2160 - 2160p"
+     }
+    ],
+    "thumbnails": [
+     {
+      "id": "portrait",
+      "url": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/770bceab-9163-4b40-bb1b-c5d497d01dfb/portrait/thumb/thumb-0000000000-153x272.jpg",
+      "preference": -1
+     },
+     {
+      "id": "default",
+      "url": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/thumb/thumb-0000000000-3840x2160.jpg",
+      "preference": 0
+     }
+    ],
+    "title": "Launch of Artemis II Moon Mission",
+    "duration": 59,
+    "view_count": 129625,
+    "timestamp": 1775086577,
+    "creators": [
+     "NASA"
+    ],
+    "channel": "NASA",
+    "channel_id": "151920918",
+    "channel_follower_count": 1909730,
+    "channel_is_verified": true,
+    "uploader": "NASA",
+    "uploader_id": "151920918",
+    "categories": [
+     "Science & Technology"
+    ],
+    "webpage_url": "https://clips.twitch.tv/ColdbloodedManlyPicklesHeyGuys-GQHPw9w7lt3PJQkX",
+    "original_url": "https://clips.twitch.tv/ColdbloodedManlyPicklesHeyGuys-GQHPw9w7lt3PJQkX",
+    "webpage_url_basename": "ColdbloodedManlyPicklesHeyGuys-GQHPw9w7lt3PJQkX",
+    "webpage_url_domain": "clips.twitch.tv",
+    "extractor": "twitch:clips",
+    "extractor_key": "TwitchClips",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnail": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/thumb/thumb-0000000000-3840x2160.jpg",
+    "fulltitle": "Launch of Artemis II Moon Mission",
+    "duration_string": "59",
+    "upload_date": "20260401",
+    "release_year": null,
+    "creator": "NASA",
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244136,
+    "requested_downloads": [
+     {
+      "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/h264/2160/index.mp4",
+      "format_id": "2160",
+      "height": 2160,
+      "fps": 29.970029830932617,
+      "aspect_ratio": 1.7777777777777777,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "resolution": "2160p",
+      "dynamic_range": "SDR",
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "2160 - 2160p",
+      "_filename": "Launch of Artemis II Moon Mission [1319293747].mp4",
+      "filename": "Launch of Artemis II Moon Mission [1319293747].mp4",
+      "__write_download_archive": false
+     }
+    ],
+    "url": "https://d1ndex63qxojbr.cloudfront.net/nauth/770bceab-9163-4b40-bb1b-c5d497d01dfb/landscape/h264/2160/index.mp4",
+    "format_id": "2160",
+    "height": 2160,
+    "fps": 29.970029830932617,
+    "aspect_ratio": 1.7777777777777777,
+    "protocol": "https",
+    "ext": "mp4",
+    "video_ext": "mp4",
+    "audio_ext": "none",
+    "vbr": null,
+    "abr": null,
+    "tbr": null,
+    "resolution": "2160p",
+    "dynamic_range": "SDR",
+    "filesize_approx": null,
+    "http_headers": {
+     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+     "Accept-Language": "en-us,en;q=0.5",
+     "Sec-Fetch-Mode": "navigate"
+    },
+    "format": "2160 - 2160p",
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": ""
+  }
+ ]
+}

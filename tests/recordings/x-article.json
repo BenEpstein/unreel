@@ -1,0 +1,13 @@
+{
+ "link": "https://x.com/i/article/1765821414056120320",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://x.com/i/article/1765821414056120320",
+   "code": 1,
+   "out": null,
+   "err": "WARNING: [generic] Falling back on generic information extractor\nERROR: Unsupported URL: https://x.com/i/jf/onboarding/web?redirect_after_login=%2Fi%2Farticle%2F1765821414056120320&mode=login\n"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+name: release
+
+# The wheel on a v* tag. The tools by hand only, from their tag: gh workflow run release.yml --ref tools-1
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tools:
+    if: startsWith(github.ref, 'refs/tags/tools-')
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      # Each line it prints ends with a file the release holds: the programs, then the notices and sources beside them.
+      - run: uv run --locked python scripts/build_tools.py build | tee built.txt >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - run: awk '{ n = split($NF, path, "/"); print $1 "  " path[n] }' built.txt > checksums.txt
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: checksums.txt
+      - run: awk '{ print $NF }' built.txt | xargs gh release create "$GITHUB_REF_NAME" --verify-tag --latest=false --title "$GITHUB_REF_NAME" --notes "The tools unreel setup downloads, with their notices and sources, built and attested by this repo's release workflow. ffmpeg and ffprobe use code of FFmpeg licensed under the LGPLv2.1, and its source can be downloaded here, as the ffmpeg-*.tar.xz of this release."
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  wheel:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv build --wheel --out-dir dist
+      # install.sh and unreel update install the wheel with uv.lock's versions, but for yt-dlp and what only it
+      # needs, which they take newest.
+      - run: uv export --quiet --locked --no-dev --no-hashes --no-header --no-emit-project --prune yt-dlp -o "dist/unreel-${GITHUB_REF_NAME#v}-constraints.txt"
+      # unreel update installs unreel-*-py3-none-any.whl from the newest release that has one. Naming the file
+      # from the tag fails the job when the tag and pyproject.toml's version differ.
+      - run: gh release create "$GITHUB_REF_NAME" "dist/unreel-${GITHUB_REF_NAME#v}-py3-none-any.whl" "dist/unreel-${GITHUB_REF_NAME#v}-constraints.txt" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

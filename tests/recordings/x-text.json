@@ -1,0 +1,58 @@
+{
+ "link": "https://x.com/i/status/2127267893574275172",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://x.com/i/status/2127267893574275172",
+   "code": 0,
+   "out": {
+    "id": "2127267893574275172",
+    "title": "NWS Tsunami Alerts - CANCELLATION:  M7.4 065mi SE Buldir I., Alaska 1808AKST Nov 29: No ts...",
+    "description": "CANCELLATION:  M7.4 065mi SE Buldir I., Alaska 1808AKST Nov 29: No tsunami observed",
+    "uploader": "NWS Tsunami Alerts",
+    "timestamp": 1796015163,
+    "channel_id": "778882057",
+    "uploader_id": "NWS_NTWC",
+    "uploader_url": "https://twitter.com/NWS_NTWC",
+    "view_count": 47840,
+    "like_count": 451,
+    "repost_count": 128,
+    "comment_count": 4,
+    "age_limit": 0,
+    "tags": [],
+    "webpage_url": "https://x.com/i/status/2127267893574275172",
+    "original_url": "https://x.com/i/status/2127267893574275172",
+    "webpage_url_basename": "2127267893574275172",
+    "webpage_url_domain": "x.com",
+    "extractor": "twitter",
+    "extractor_key": "Twitter",
+    "playlist": null,
+    "playlist_index": null,
+    "display_id": "2127267893574275172",
+    "fulltitle": "NWS Tsunami Alerts - CANCELLATION:  M7.4 065mi SE Buldir I., Alaska 1808AKST Nov 29: No ts...",
+    "upload_date": "20261130",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "formats": [],
+    "epoch": 1796244021,
+    "requested_downloads": [
+     {
+      "_filename": "NWS Tsunami Alerts - CANCELLATION：  M7.4 065mi SE Buldir I., Alaska 1808AKST Nov 29： No ts... [2127267893574275172].NA",
+      "filename": "NWS Tsunami Alerts - CANCELLATION：  M7.4 065mi SE Buldir I., Alaska 1808AKST Nov 29： No ts... [2127267893574275172].NA",
+      "__write_download_archive": false
+     }
+    ],
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": "WARNING: [twitter] No video could be found in this tweet\nWARNING: No video formats found!\nWARNING: Requested format is not available\n"
+  }
+ ]
+}

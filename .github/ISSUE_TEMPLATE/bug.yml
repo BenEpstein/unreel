@@ -1,0 +1,24 @@
+name: Something fails
+description: A link, a file or a command that does not do what the docs say
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        An issue is public. Leave out private recordings and posts, share tokens
+        (`igsh=`, `si=`) and your home folder's name. A record id is fine.
+        A security hole goes as SECURITY.md says, never here.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "`version` and `yt_dlp_version` from `unreel status`, and your macOS, chip and memory"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you ran and what happened
+      description: The command, the JSON it printed, and `unreel log <id>` for a failed record. Cut anything private.
+      render: text
+    validations:
+      required: true

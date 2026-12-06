@@ -1,0 +1,63 @@
+{
+ "link": "https://x.com/i/status/2128191064435802542",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://x.com/i/status/2128191064435802542",
+   "code": 0,
+   "out": {
+    "id": "2128191064435802542",
+    "title": "Anthropic - How is AI use connected to people’s wellbeing?  We ran a paid observa...",
+    "description": "How is AI use connected to people’s wellbeing?  We ran a paid observational study that surveyed ~2,000 Claude users about their life satisfaction, capabilities, relationships, and self-knowledge. Then we followed up with ~600 of them six months later and compared their answers with data on their AI use.  We found that how much people used AI didn’t say much about their wellbeing. What mattered more was how they used AI—in particular, people who used AI more intentionally tended to also have higher wellbeing. There was also a small dip in how capable people felt over the six months, which was steepest among 18- to 24-year-olds, the group that used AI the least intentionally.  This is early research. The links we found were modest, and because our study was observational, we can’t say what causes what. But it’s a start to understanding how AI use may affect people’s wellbeing, while the technology is still relatively new.  Read more: https://t.co/IOn5P3KUQs",
+    "uploader": "Anthropic",
+    "timestamp": 1796235264,
+    "channel_id": "1353836358901501952",
+    "uploader_id": "AnthropicAI",
+    "uploader_url": "https://twitter.com/AnthropicAI",
+    "view_count": 115140,
+    "like_count": 1063,
+    "repost_count": 94,
+    "comment_count": 257,
+    "age_limit": 0,
+    "tags": [],
+    "formats": [],
+    "subtitles": {},
+    "thumbnails": [],
+    "display_id": "2128191064435802542",
+    "_old_archive_ids": [
+     "twitter 2128191064435802542"
+    ],
+    "webpage_url": "https://x.com/i/status/2128191064435802542",
+    "original_url": "https://x.com/i/status/2128191064435802542",
+    "webpage_url_basename": "2128191064435802542",
+    "webpage_url_domain": "x.com",
+    "extractor": "twitter",
+    "extractor_key": "Twitter",
+    "playlist": null,
+    "playlist_index": null,
+    "fulltitle": "Anthropic - How is AI use connected to people’s wellbeing?  We ran a paid observa...",
+    "upload_date": "20261202",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244022,
+    "requested_downloads": [
+     {
+      "_filename": "Anthropic - How is AI use connected to people’s wellbeing？  We ran a paid observa... [2128191064435802542].NA",
+      "filename": "Anthropic - How is AI use connected to people’s wellbeing？  We ran a paid observa... [2128191064435802542].NA",
+      "__write_download_archive": false
+     }
+    ],
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": "WARNING: No video formats found!\nWARNING: Requested format is not available\n"
+  }
+ ]
+}

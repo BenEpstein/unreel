@@ -1,0 +1,944 @@
+{
+ "link": "https://www.ted.com/talks/terry_moore_how_to_tie_your_shoes",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://www.ted.com/talks/terry_moore_how_to_tie_your_shoes",
+   "code": 0,
+   "out": {
+    "id": "1150",
+    "title": "How to tie your shoes",
+    "uploader": "Terry Moore",
+    "thumbnail": "https://pe.tedcdn.com/images/ted/01ea6a971845b61a7ec10580cf93de8c6352a41b_800x600.jpg",
+    "description": "Terry Moore found out he'd been tying his shoes the wrong way his whole life. In the spirit of TED, he takes the stage to share a better way.",
+    "subtitles": {
+     "el": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/el.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "eo": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/eo.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "en": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/en.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "zh": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/zh.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "vi": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/vi.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ca": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ca.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "it": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/it.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "cs": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/cs.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ar": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ar.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "pt-br": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/pt-br.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "mk": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/mk.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "az": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/az.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "id": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/id.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "es": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/es.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ru": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ru.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "nl": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/nl.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "pt": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/pt.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "zh-cn": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/zh-cn.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "zh-tw": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/zh-tw.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "nb": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/nb.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "tr": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/tr.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "lv": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/lv.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "hr": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/hr.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "lt": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/lt.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "th": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/th.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ro": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ro.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "pl": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/pl.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "fr": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/fr.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "bg": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/bg.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "uk": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/uk.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "sl": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/sl.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "fr-ca": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/fr-ca.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "bn": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/bn.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "bo": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/bo.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "hu": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/hu.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "fa": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/fa.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "hi": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/hi.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "bs": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/bs.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "hy": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/hy.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "da": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/da.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ja": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ja.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "he": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/he.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ka": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ka.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "sr": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/sr.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "sq": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/sq.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "mn": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/mn.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ko": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ko.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "sv": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/sv.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "km": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/km.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ur": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ur.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "sk": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/sk.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "de": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/de.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "kmr": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/kmr.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ug": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ug.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "my": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/my.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "eu": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/eu.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "kk": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/kk.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ne": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ne.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "szl": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/szl.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "ckb": [
+      {
+       "url": "https://hls.ted.com/project_masters/1149/subtitles/ckb.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ]
+    },
+    "formats": [
+     {
+      "format_id": "hls-audio0-low",
+      "format_note": "low",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f5-a1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "language": "en",
+      "ext": "mp4",
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "vcodec": "none",
+      "source_preference": -2,
+      "audio_ext": "mp4",
+      "video_ext": "none",
+      "vbr": 0,
+      "abr": null,
+      "tbr": null,
+      "resolution": "audio only",
+      "aspect_ratio": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-audio0-low - audio only (low)"
+     },
+     {
+      "format_id": "hls-audio0-medium",
+      "format_note": "medium",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f8-a1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "language": "en",
+      "ext": "mp4",
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "vcodec": "none",
+      "source_preference": null,
+      "audio_ext": "mp4",
+      "video_ext": "none",
+      "vbr": 0,
+      "abr": null,
+      "tbr": null,
+      "resolution": "audio only",
+      "aspect_ratio": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-audio0-medium - audio only (medium)"
+     },
+     {
+      "url": "https://py.tedcdn.com/consus/projects/00/11/47/005/products/2005-terry-moore-005-fallback-d37414bd682e8efd8b9fe6e77695b906-1200k.mp4",
+      "format_id": "h264-1200k",
+      "tbr": 1200,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": null,
+      "dynamic_range": "SDR",
+      "aspect_ratio": null,
+      "filesize_approx": 24300000,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "h264-1200k - unknown"
+     },
+     {
+      "format_id": "hls-126",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f1-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 126.118,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 240,
+      "height": 180,
+      "vcodec": "avc1.42c00d",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 126.118,
+      "resolution": "240x180",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-126 - 240x180"
+     },
+     {
+      "format_id": "hls-213",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f2-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 213.733,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 240,
+      "height": 180,
+      "vcodec": "avc1.42c01e",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 213.733,
+      "resolution": "240x180",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-213 - 240x180"
+     },
+     {
+      "format_id": "hls-286",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f3-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 286.157,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 312,
+      "height": 234,
+      "vcodec": "avc1.42c01e",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 286.157,
+      "resolution": "312x234",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-286 - 312x234"
+     },
+     {
+      "format_id": "hls-391",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f4-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 391.425,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 312,
+      "height": 234,
+      "vcodec": "avc1.64001e",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 391.425,
+      "resolution": "312x234",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-391 - 312x234"
+     },
+     {
+      "format_id": "hls-452",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f6-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 452.569,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 360,
+      "height": 270,
+      "vcodec": "avc1.64001f",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 452.569,
+      "resolution": "360x270",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-452 - 360x270"
+     },
+     {
+      "format_id": "hls-767",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f7-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 767.654,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 480,
+      "height": 360,
+      "vcodec": "avc1.64001f",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 767.654,
+      "resolution": "480x360",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-767 - 480x360"
+     },
+     {
+      "format_id": "hls-977",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f9-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 977.949,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 640,
+      "height": 480,
+      "vcodec": "avc1.64001f",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 977.949,
+      "resolution": "640x480",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-977 - 640x480"
+     }
+    ],
+    "duration": 162,
+    "view_count": 8531656,
+    "upload_date": "20110520",
+    "release_date": "20050202",
+    "tags": [
+     "culture",
+     "demo",
+     "entertainment"
+    ],
+    "webpage_url": "https://www.ted.com/talks/terry_moore_how_to_tie_your_shoes",
+    "original_url": "https://www.ted.com/talks/terry_moore_how_to_tie_your_shoes",
+    "webpage_url_basename": "terry_moore_how_to_tie_your_shoes",
+    "webpage_url_domain": "ted.com",
+    "extractor": "TedTalk",
+    "extractor_key": "TedTalk",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnails": [
+     {
+      "url": "https://pe.tedcdn.com/images/ted/01ea6a971845b61a7ec10580cf93de8c6352a41b_800x600.jpg",
+      "id": "0"
+     }
+    ],
+    "display_id": "1150",
+    "fulltitle": "How to tie your shoes",
+    "duration_string": "2:42",
+    "release_year": 2005,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244325,
+    "requested_downloads": [
+     {
+      "requested_formats": [
+       {
+        "format_id": "hls-977",
+        "format_index": null,
+        "url": "https://hls.ted.com/project_masters/1149/index-f9-v1.m3u8",
+        "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+        "tbr": 977.949,
+        "ext": "mp4",
+        "fps": 29.97,
+        "protocol": "m3u8_native",
+        "preference": null,
+        "quality": null,
+        "has_drm": false,
+        "width": 640,
+        "height": 480,
+        "vcodec": "avc1.64001f",
+        "acodec": "none",
+        "dynamic_range": "SDR",
+        "video_ext": "mp4",
+        "audio_ext": "none",
+        "abr": 0,
+        "vbr": 977.949,
+        "resolution": "640x480",
+        "aspect_ratio": 1.33,
+        "http_headers": {
+         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+         "Accept-Language": "en-us,en;q=0.5",
+         "Sec-Fetch-Mode": "navigate"
+        },
+        "format": "hls-977 - 640x480"
+       },
+       {
+        "format_id": "hls-audio0-medium",
+        "format_note": "medium",
+        "format_index": null,
+        "url": "https://hls.ted.com/project_masters/1149/index-f8-a1.m3u8",
+        "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+        "language": "en",
+        "ext": "mp4",
+        "protocol": "m3u8_native",
+        "preference": null,
+        "quality": null,
+        "has_drm": false,
+        "vcodec": "none",
+        "source_preference": null,
+        "audio_ext": "mp4",
+        "video_ext": "none",
+        "vbr": 0,
+        "abr": null,
+        "tbr": null,
+        "resolution": "audio only",
+        "aspect_ratio": null,
+        "http_headers": {
+         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+         "Accept-Language": "en-us,en;q=0.5",
+         "Sec-Fetch-Mode": "navigate"
+        },
+        "format": "hls-audio0-medium - audio only (medium)"
+       }
+      ],
+      "format": "hls-977 - 640x480+hls-audio0-medium - audio only (medium)",
+      "format_id": "hls-977+hls-audio0-medium",
+      "ext": "mp4",
+      "protocol": "m3u8_native+m3u8_native",
+      "language": "en",
+      "format_note": "medium",
+      "tbr": 977.949,
+      "width": 640,
+      "height": 480,
+      "resolution": "640x480",
+      "fps": 29.97,
+      "dynamic_range": "SDR",
+      "vcodec": "avc1.64001f",
+      "vbr": 977.949,
+      "aspect_ratio": 1.33,
+      "_filename": "How to tie your shoes [1150].mp4",
+      "filename": "How to tie your shoes [1150].mp4",
+      "__write_download_archive": false
+     }
+    ],
+    "requested_formats": [
+     {
+      "format_id": "hls-977",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f9-v1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "tbr": 977.949,
+      "ext": "mp4",
+      "fps": 29.97,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 640,
+      "height": 480,
+      "vcodec": "avc1.64001f",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 977.949,
+      "resolution": "640x480",
+      "aspect_ratio": 1.33,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-977 - 640x480"
+     },
+     {
+      "format_id": "hls-audio0-medium",
+      "format_note": "medium",
+      "format_index": null,
+      "url": "https://hls.ted.com/project_masters/1149/index-f8-a1.m3u8",
+      "manifest_url": "https://hls.ted.com/project_masters/1149/manifest.m3u8",
+      "language": "en",
+      "ext": "mp4",
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "vcodec": "none",
+      "source_preference": null,
+      "audio_ext": "mp4",
+      "video_ext": "none",
+      "vbr": 0,
+      "abr": null,
+      "tbr": null,
+      "resolution": "audio only",
+      "aspect_ratio": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-audio0-medium - audio only (medium)"
+     }
+    ],
+    "format": "hls-977 - 640x480+hls-audio0-medium - audio only (medium)",
+    "format_id": "hls-977+hls-audio0-medium",
+    "ext": "mp4",
+    "protocol": "m3u8_native+m3u8_native",
+    "language": "en",
+    "format_note": "medium",
+    "filesize_approx": null,
+    "tbr": 977.949,
+    "width": 640,
+    "height": 480,
+    "resolution": "640x480",
+    "fps": 29.97,
+    "dynamic_range": "SDR",
+    "vcodec": "avc1.64001f",
+    "vbr": 977.949,
+    "stretched_ratio": null,
+    "aspect_ratio": 1.33,
+    "acodec": null,
+    "abr": null,
+    "asr": null,
+    "audio_channels": null,
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": ""
+  }
+ ]
+}

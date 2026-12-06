@@ -1,0 +1,106 @@
+{
+ "link": "https://x.com/i/status/2127445862754222188",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://x.com/i/status/2127445862754222188",
+   "code": 0,
+   "out": {
+    "id": "2127445858203410432",
+    "title": "NASA - ‘Tis the season of red and green decorations, and Cassiopeia A got th...",
+    "description": "‘Tis the season of red and green decorations, and Cassiopeia A got the memo.  Cassiopeia A is a collection of remains from an exploded star. This image taken by @NASAWebb helps to reveal new details of this supernova remnant’s past and evolution. https://t.co/vEmwxtso5e https://t.co/fSiDjJgdTr",
+    "uploader": "NASA",
+    "timestamp": 1796057594,
+    "channel_id": "11348282",
+    "uploader_id": "NASA",
+    "uploader_url": "https://twitter.com/NASA",
+    "view_count": 660192,
+    "like_count": 3978,
+    "repost_count": 621,
+    "comment_count": 197,
+    "age_limit": 0,
+    "tags": [],
+    "formats": [],
+    "subtitles": {},
+    "thumbnails": [
+     {
+      "id": "thumb",
+      "url": "https://pbs.twimg.com/media/HYY0vIEXIAAK2ao.jpg",
+      "width": 150,
+      "height": 150,
+      "resolution": "150x150"
+     },
+     {
+      "id": "small",
+      "url": "https://pbs.twimg.com/media/HYY0vIEXIAAK2ao.jpg",
+      "width": 680,
+      "height": 621,
+      "resolution": "680x621"
+     },
+     {
+      "id": "medium",
+      "url": "https://pbs.twimg.com/media/HYY0vIEXIAAK2ao.jpg",
+      "width": 1200,
+      "height": 1095,
+      "resolution": "1200x1095"
+     },
+     {
+      "id": "large",
+      "url": "https://pbs.twimg.com/media/HYY0vIEXIAAK2ao.jpg",
+      "width": 2000,
+      "height": 1825,
+      "resolution": "2000x1825"
+     },
+     {
+      "id": "orig",
+      "url": "https://pbs.twimg.com/media/HYY0vIEXIAAK2ao.jpg",
+      "width": 2000,
+      "height": 1825,
+      "resolution": "2000x1825"
+     }
+    ],
+    "_format_sort_fields": [
+     "res",
+     "proto:m3u8",
+     "br",
+     "size"
+    ],
+    "display_id": "2127445862754222188",
+    "_old_archive_ids": [
+     "twitter 2127445862754222188"
+    ],
+    "webpage_url": "https://x.com/i/status/2127445862754222188",
+    "original_url": "https://x.com/i/status/2127445862754222188",
+    "webpage_url_basename": "2127445862754222188",
+    "webpage_url_domain": "x.com",
+    "extractor": "twitter",
+    "extractor_key": "Twitter",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnail": "https://pbs.twimg.com/media/HYY0vIEXIAAK2ao.jpg",
+    "fulltitle": "NASA - ‘Tis the season of red and green decorations, and Cassiopeia A got th...",
+    "upload_date": "20261130",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244023,
+    "requested_downloads": [
+     {
+      "_filename": "NASA - ‘Tis the season of red and green decorations, and Cassiopeia A got th... [2127445858203410432].NA",
+      "filename": "NASA - ‘Tis the season of red and green decorations, and Cassiopeia A got th... [2127445858203410432].NA",
+      "__write_download_archive": false
+     }
+    ],
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": "WARNING: No video formats found!\nWARNING: Requested format is not available\n"
+  }
+ ]
+}

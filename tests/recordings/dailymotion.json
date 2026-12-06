@@ -1,0 +1,304 @@
+{
+ "link": "https://www.dailymotion.com/video/x8w9gy0",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://www.dailymotion.com/video/x8w9gy0",
+   "code": 0,
+   "out": {
+    "id": "x8w9gy0",
+    "title": "Astronauts Share Tips for Viewing a Total Solar Eclipse",
+    "description": "Astronauts Stephen Bowen, Woody Hoburg, Frank Rubio and Sultan Alneyadi are on a mission to get you ready for the upcoming total eclipse on Monday, April 8, 2024.\n\nNot in the path of the eclipse? Watch with us from anywhere in the world. We will provide live broadcast coverage from 1 to 4 p.m. EDT (1700 to 2000 UTC) on April 8. We’ll share conversations with experts and provide telescope views of the eclipse from several sites along the eclipse path: https://dai.ly/x8sbxng\n\nWARNING: Except during the brief totality phase of a total solar eclipse, when the Moon completely blocks the Sun’s bright face, it is not safe to look directly at the Sun without specialized eye protection designed for solar viewing. Indirect viewing methods, such as pinhole projectors, can also be used to experience an eclipse.",
+    "thumbnails": [
+     {
+      "height": 60,
+      "id": "60",
+      "url": "https://s2.dmcdn.net/v/W3_u81g42YD2U8Y-9/x60"
+     },
+     {
+      "height": 120,
+      "id": "120",
+      "url": "https://s1.dmcdn.net/v/W3_u81g42YDH-3MB1/x120"
+     },
+     {
+      "height": 180,
+      "id": "180",
+      "url": "https://s1.dmcdn.net/v/W3_u81g42YDicOWNV/x180"
+     },
+     {
+      "height": 240,
+      "id": "240",
+      "url": "https://s2.dmcdn.net/v/W3_u81g42YD4v_ymi/x240"
+     },
+     {
+      "height": 360,
+      "id": "360",
+      "url": "https://s2.dmcdn.net/v/W3_u81g42YD3biHOY/x360"
+     },
+     {
+      "height": 480,
+      "id": "480",
+      "url": "https://s2.dmcdn.net/v/W3_u81g42YDLl_tiP/x480"
+     },
+     {
+      "height": 720,
+      "id": "720",
+      "url": "https://s1.dmcdn.net/v/W3_u81g42YD2nxTxk/x720"
+     },
+     {
+      "height": 1080,
+      "id": "1080",
+      "url": "https://s1.dmcdn.net/v/W3_u81g42YDsW4vLw/x1080"
+     }
+    ],
+    "duration": 126,
+    "timestamp": 1712181267,
+    "uploader": "NASA",
+    "uploader_id": "x2dszu5",
+    "age_limit": 0,
+    "tags": [
+     "NASA",
+     "Eclipse",
+     "TotalEclipse",
+     "SolarEclipse",
+     "Astronauts"
+    ],
+    "view_count": 4902,
+    "like_count": 9,
+    "formats": [
+     {
+      "format_id": "hls-380",
+      "format_index": null,
+      "url": "https://vod3.cf.dmcdn.net/sec2(PfVNupcdZqwKhZRyPsoOBxkHZL-1UUoCuL3impcc68TSs0a2GVb6AhZoIEoauE3QXwjDZtU4Pv9kfpmVsSx8i6PIvY_yBe-T5PKy7H2db_EBxtbQxMaC6P8m3TlmIik6VmTQ9d5p9WlHmN4dOqup-UoVU6jy2toPnPNlDtvEgaw)/video/489/819/537918984_mp4_h264_aac_2.m3u8",
+      "manifest_url": "https://cdndirector.dailymotion.com/cdn/manifest/video/x8w9gy0.m3u8",
+      "tbr": 460.56,
+      "ext": "mp4",
+      "fps": null,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 512,
+      "height": 288,
+      "vcodec": "avc1.42001e",
+      "acodec": "mp4a.40.2",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": "512x288",
+      "aspect_ratio": 1.78,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-380 - 512x288"
+     },
+     {
+      "format_id": "hls-480",
+      "format_index": null,
+      "url": "https://vod3.cf.dmcdn.net/sec2(GNM_m4Mwnrw5VnRPVmjb5KfF9fUAD3iaXpJqqqXdtDwqHyrDsW19PbffEVaDpqWxdmFfnThW0YIWOEHwHlH3EeshxaZSRYG6VJogbIIiP-kCDYRa1HXJ43ZrtFPDoYmczg9z7H2phaO3mMz-wB6E-7OB4DKa_xqyqsQd2epXhEaaBCN5CeMCoKeodoPfB1IU)/video/489/819/537918984_mp4_h264_aac_hq_2.m3u8",
+      "manifest_url": "https://cdndirector.dailymotion.com/cdn/manifest/video/x8w9gy0.m3u8",
+      "tbr": 836.28,
+      "ext": "mp4",
+      "fps": null,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 848,
+      "height": 480,
+      "vcodec": "avc1.64001f",
+      "acodec": "mp4a.40.2",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": "848x480",
+      "aspect_ratio": 1.77,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-480 - 848x480"
+     },
+     {
+      "format_id": "hls-720",
+      "format_index": null,
+      "url": "https://vod3.cf.dmcdn.net/sec2(2wEy_2RafmqDNR3NDVR1kS0Np9MaA19vgFNsJgJw_Jz4THFjOTWVrVO6EA9BE3RnU98Gr2yJitxdfEMJTh9e_mY5RrNNWI0KLfKiiuwPQrWenOn_gPr1cJKtB57WpjuJeSgVQIZFIKiL6AdzRmDhAllzQue9uRuZDUPAUet_XmTO_F5kkrtD5ggAqLHgp3XS)/video/489/819/537918984_mp4_h264_aac_hd_2.m3u8",
+      "manifest_url": "https://cdndirector.dailymotion.com/cdn/manifest/video/x8w9gy0.m3u8",
+      "tbr": 2149.28,
+      "ext": "mp4",
+      "fps": null,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 1280,
+      "height": 720,
+      "vcodec": "avc1.64001f",
+      "acodec": "mp4a.40.2",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": "1280x720",
+      "aspect_ratio": 1.78,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-720 - 1280x720"
+     },
+     {
+      "format_id": "hls-1080",
+      "format_index": null,
+      "url": "https://vod3.cf.dmcdn.net/sec2(ip47bWDZ6VfpqAuYWLb56U38GzTordFOsMQKHTSgmsyLWE0BaqjXCocvHGowivJfs-7XayYazzopI_3k1SbZ5GFx9052tDsr9FN_whCmSUZ0_eM_ETWNUh5EluKAkLAgaaNeFicT0_G3ayRtFCRs9e8yWbHPlQRsr81FtqK7AKk7DelQjEbge-mKn4mGjj5b)/video/489/819/537918984_mp4_h264_aac_fhd_2.m3u8",
+      "manifest_url": "https://cdndirector.dailymotion.com/cdn/manifest/video/x8w9gy0.m3u8",
+      "tbr": 6221.6,
+      "ext": "mp4",
+      "fps": null,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 1920,
+      "height": 1080,
+      "vcodec": "avc1.640028",
+      "acodec": "mp4a.40.2",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": "1920x1080",
+      "aspect_ratio": 1.78,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-1080 - 1920x1080"
+     }
+    ],
+    "subtitles": {
+     "en": [
+      {
+       "url": "https://static2.dmcdn.net/sec2(zsnBYApdDcvs_TlHR39jP2jyyNDWIk6xMDtIP4fc640legJYxCuYs41BrSClgpADEPKtd9CpSVplt84DpM35JR12Fag8J1-kfU8um7uclykYQdNKuISQ3e-AxswkTVkPbTd9MgErTIVRF6429VrSvjFCPUuIrGi-yHN6PytwmVsvmkp3Je2uaenHf1ToxIb8NZiJ5b58n0-EmeagnXNoE-mcrGpf53-ymbCnT6tqEvAzARKI7zXBTTwL2gxwGLBj6S6W2wnXK8cJEvFzAonBlg)/static/video/489/819/537918984_subtitle_en.srt",
+       "ext": "srt"
+      }
+     ],
+     "und": [
+      {
+       "url": "https://www.dailymotion.com/cdn/subtitle/video/x8w9gy0/en-auto.m3u8",
+       "ext": "vtt",
+       "protocol": "m3u8_native"
+      }
+     ],
+     "en-auto": [
+      {
+       "url": "https://static2.dmcdn.net/sec2(r0_Iux8ggUxVFhW0mini7H-yF9rYv_Sf6kPD2o1rt_RfbTNTfX8tbDbYBJHV6RRsbAvw7B9hD78kNeNwHup38Zyh7J3AJbLICBvFQh6FUkz_cj-xDearBA-r-fgeqy4u7FHM2eFXyCLRauonxA5otX67cJXOymyq9Y2GToqx-nP7Cid5-Dx1-arDzy-ckjE5J5itFR_TsvGKM5BpcDGdilrJYwApFk4d-OaRWaAAhL4gbwmT4GNlec0v7BuXCuX3q9HRd_Q323sJ3kqrU2Xdvw)/static/video/489/819/537918984_subtitle_en-auto.srt",
+       "ext": "srt"
+      }
+     ]
+    },
+    "is_live": null,
+    "webpage_url": "https://www.dailymotion.com/video/x8w9gy0",
+    "original_url": "https://www.dailymotion.com/video/x8w9gy0",
+    "webpage_url_basename": "x8w9gy0",
+    "webpage_url_domain": "dailymotion.com",
+    "extractor": "dailymotion",
+    "extractor_key": "Dailymotion",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnail": "https://s1.dmcdn.net/v/W3_u81g42YDsW4vLw/x1080",
+    "display_id": "x8w9gy0",
+    "fulltitle": "Astronauts Share Tips for Viewing a Total Solar Eclipse",
+    "duration_string": "2:06",
+    "upload_date": "20240403",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244140,
+    "requested_downloads": [
+     {
+      "format_id": "hls-1080",
+      "url": "https://vod3.cf.dmcdn.net/sec2(ip47bWDZ6VfpqAuYWLb56U38GzTordFOsMQKHTSgmsyLWE0BaqjXCocvHGowivJfs-7XayYazzopI_3k1SbZ5GFx9052tDsr9FN_whCmSUZ0_eM_ETWNUh5EluKAkLAgaaNeFicT0_G3ayRtFCRs9e8yWbHPlQRsr81FtqK7AKk7DelQjEbge-mKn4mGjj5b)/video/489/819/537918984_mp4_h264_aac_fhd_2.m3u8",
+      "manifest_url": "https://cdndirector.dailymotion.com/cdn/manifest/video/x8w9gy0.m3u8",
+      "tbr": 6221.6,
+      "ext": "mp4",
+      "protocol": "m3u8_native",
+      "has_drm": false,
+      "width": 1920,
+      "height": 1080,
+      "vcodec": "avc1.640028",
+      "acodec": "mp4a.40.2",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "resolution": "1920x1080",
+      "aspect_ratio": 1.78,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-1080 - 1920x1080",
+      "_filename": "Astronauts Share Tips for Viewing a Total Solar Eclipse [x8w9gy0].mp4",
+      "filename": "Astronauts Share Tips for Viewing a Total Solar Eclipse [x8w9gy0].mp4",
+      "__write_download_archive": false
+     }
+    ],
+    "format_id": "hls-1080",
+    "format_index": null,
+    "url": "https://vod3.cf.dmcdn.net/sec2(ip47bWDZ6VfpqAuYWLb56U38GzTordFOsMQKHTSgmsyLWE0BaqjXCocvHGowivJfs-7XayYazzopI_3k1SbZ5GFx9052tDsr9FN_whCmSUZ0_eM_ETWNUh5EluKAkLAgaaNeFicT0_G3ayRtFCRs9e8yWbHPlQRsr81FtqK7AKk7DelQjEbge-mKn4mGjj5b)/video/489/819/537918984_mp4_h264_aac_fhd_2.m3u8",
+    "manifest_url": "https://cdndirector.dailymotion.com/cdn/manifest/video/x8w9gy0.m3u8",
+    "tbr": 6221.6,
+    "ext": "mp4",
+    "fps": null,
+    "protocol": "m3u8_native",
+    "preference": null,
+    "quality": null,
+    "has_drm": false,
+    "width": 1920,
+    "height": 1080,
+    "vcodec": "avc1.640028",
+    "acodec": "mp4a.40.2",
+    "dynamic_range": "SDR",
+    "video_ext": "mp4",
+    "audio_ext": "none",
+    "vbr": null,
+    "abr": null,
+    "resolution": "1920x1080",
+    "aspect_ratio": 1.78,
+    "http_headers": {
+     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+     "Accept-Language": "en-us,en;q=0.5",
+     "Sec-Fetch-Mode": "navigate"
+    },
+    "format": "hls-1080 - 1920x1080",
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": ""
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "reel-en-nasa": {
+  "page": "https://svs.gsfc.nasa.gov/14792/",
+  "licence": "public domain, NASA. Video credit: NASA/NBL Dive Team",
+  "link": "https://svs.gsfc.nasa.gov/vis/a010000/a014700/a014792/Astonaut%20Nick%20Hauge%20NBL%20Test%20-%20Social%20Vertical.mp4",
+  "sha256": "42a936b10de2c454489ac1ec3b83cc4b13ef442e1138fa3d7f08ad8003980096",
+  "cut": null,
+  "streams": "both",
+  "lang": null,
+  "kit": "whole",
+  "reference": "references/reel-en-nasa.txt",
+  "captions": null,
+  "members": null
+ },
+ "reel-he-wiki": {
+  "page": "https://commons.wikimedia.org/wiki/File:%D7%95%D7%99%D7%A7%D7%99%D7%A4%D7%93%D7%99%D7%94_%D7%94%D7%A2%D7%A7%D7%A8%D7%95%D7%A0%D7%95%D7%AA_%D7%A9%D7%9E%D7%90%D7%97%D7%95%D7%A8%D7%99_%D7%94%D7%9E%D7%9E%D7%A9%D7%A7_%2B_%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA.webm",
+  "licence": "CC BY-SA 4.0, Wikimedia Israel",
+  "link": "https://upload.wikimedia.org/wikipedia/commons/1/1b/%D7%95%D7%99%D7%A7%D7%99%D7%A4%D7%93%D7%99%D7%94_%D7%94%D7%A2%D7%A7%D7%A8%D7%95%D7%A0%D7%95%D7%AA_%D7%A9%D7%9E%D7%90%D7%97%D7%95%D7%A8%D7%99_%D7%94%D7%9E%D7%9E%D7%A9%D7%A7_%2B_%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA.webm",
+  "sha256": "c1a7b435f9dfdc1c0c18ab8091dcbc4f25fb4cbcafbbfac1f3136252db4d90f5",
+  "cut": [
+   0,
+   60
+  ],
+  "streams": "both",
+  "lang": null,
+  "kit": "whole",
+  "reference": null,
+  "captions": null,
+  "members": null
+ },
+ "reel-music-spring": {
+  "page": "https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm",
+  "licence": "CC BY 4.0, Blender Foundation",
+  "link": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Spring_-_Blender_Open_Movie.webm",
+  "sha256": "d691a199035cc7d295210b286f8f6734893c7d4358d228081af6f0da98a56343",
+  "cut": [
+   30,
+   15
+  ],
+  "streams": "both",
+  "lang": null,
+  "kit": "whole",
+  "reference": "references/no-speech.txt",
+  "captions": null,
+  "members": null
+ },
+ "talk-20-ted": {
+  "page": "https://www.ted.com/talks/hans_rosling_the_best_stats_you_ve_ever_seen",
+  "licence": "CC BY-NC-ND 4.0, TED: run whole, its transcript fetched, never kept in git",
+  "link": "https://py.tedcdn.com/consus/projects/00/12/55/005/products/2006-hans-rosling-005-fallback-c3d98a9ebcba77e543774e749251147a-1200k.mp4",
+  "sha256": "2402115bf27c2b79433e30da32a4cfa19021f3fb9cf9f14cb26924b97abbc31f",
+  "cut": null,
+  "streams": "both",
+  "lang": null,
+  "kit": "whole",
+  "reference": null,
+  "captions": "https://hls.ted.com/project_masters/1257/subtitles/en/full.vtt",
+  "members": null
+ },
+ "talk-25-fosdem": {
+  "page": "https://fosdem.org/2025/schedule/event/fosdem-2025-6507-rust-for-linux/",
+  "licence": "CC BY 2.0 BE, FOSDEM",
+  "link": "https://video.fosdem.org/2025/janson/fosdem-2025-6507-rust-for-linux.av1.webm",
+  "sha256": "09579d9c03565e2041dd0bb36f48378cdccf769cf993261049c8904d8ca5f52f",
+  "cut": [
+   0,
+   1500
+  ],
+  "streams": "video",
+  "lang": null,
+  "kit": "whole",
+  "reference": "references/no-speech.txt",
+  "captions": null,
+  "members": null
+ },
+ "lecture-he-commons": {
+  "page": "https://commons.wikimedia.org/wiki/File:Asaf_Bartov_on_Wikidata_Queries.webm",
+  "licence": "CC BY-SA 4.0, Orna Agmon Ben-Yehuda",
+  "link": "https://upload.wikimedia.org/wikipedia/commons/2/29/Asaf_Bartov_on_Wikidata_Queries.webm",
+  "sha256": "e0ed1aaa5f9b7657d53de865b384bd449a45f3690384adf38df9125bb130fde7",
+  "cut": [
+   1200,
+   600
+  ],
+  "streams": "audio",
+  "lang": "he",
+  "kit": "passages",
+  "reference": null,
+  "captions": null,
+  "members": null
+ },
+ "reel-he-fleurs": {
+  "page": "https://huggingface.co/datasets/google/fleurs",
+  "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Google FLEURS, Conneau et al. 2022: 7 recordings of the Hebrew test split joined, their published text the reference",
+  "link": "https://huggingface.co/datasets/google/fleurs/resolve/main/data/he_il/audio/test.tar.gz",
+  "sha256": "f09f2335973d7ff5469c0e88fc37b528e66ec2ff2af5346438daacb3fbd84a53",
+  "cut": null,
+  "streams": "both",
+  "lang": null,
+  "kit": "whole",
+  "reference": "references/reel-he-fleurs.txt",
+  "captions": null,
+  "members": [
+   "test/11412142412381281855.wav",
+   "test/16456974619127617639.wav",
+   "test/12451823994695799311.wav",
+   "test/498982485409335311.wav",
+   "test/16284820307439975102.wav",
+   "test/9859725698255055164.wav",
+   "test/285981967346146760.wav"
+  ]
+ }
+}

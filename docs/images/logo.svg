@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>unreel</title>
+  <rect width="64" height="64" rx="14" fill="#F2552C"/>
+  <path d="M6 32C14 19 23 14 32 14s18 5 26 18c-8 13-17 18-26 18S14 45 6 32z" fill="#fff"/>
+  <path d="M27 23.5v17a1.8 1.8 0 0 0 2.7 1.5l13.4-8.5a1.8 1.8 0 0 0 0-3L29.7 22a1.8 1.8 0 0 0-2.7 1.5z" fill="#F2552C"/>
+</svg>

@@ -1,0 +1,43 @@
+THE REFERENCES
+
+What this is
+
+unreel turns speech into text. Nobody knows yet how many of its words are
+wrong, because there is no correct text to compare with. Only a person can
+make one. This folder holds $files clips, about $minutes minutes of audio in
+all, and for each clip the text the machine wrote. You fix the text. After
+that, the benchmark counts the machine's mistakes against yours.
+
+What to do, for each clip
+
+1. Open the clip (for example lecture-slice-01.m4a) and the text file with
+   the same name (lecture-slice-01.txt). In Finder, the space bar plays a clip.
+2. Listen, and fix the text until it says what the speaker says.
+3. Delete the first line, the one that starts with NOT CHECKED, and save.
+   That line is how unreel tells a file a person has checked from a machine
+   draft. Delete it also when the draft was already right.
+
+Rules
+
+- Write what is said, not what should have been said. Keep repeated words
+  and false starts.
+- Commas, periods and capital letters do not count. Spend no time on them.
+- Spelling counts. Leave a spelling alone when it is also a correct one.
+- A term said in English is written in English letters.
+- Numbers and codes are written in digits, as you would in your notes.
+- A word you cannot make out after two listens: leave what the draft says.
+- A clip where nobody speaks, music only: delete all the text and leave the
+  file empty.
+- Type it yourself. Do not paste the text of another model. The point is one
+  text that no machine wrote.
+
+Order
+
+Start with the lecture files, then the reels. Every file you finish counts
+by itself, so stopping halfway still helps.
+
+When you are done
+
+Nothing to send. The next benchmark run finds the checked files in
+$folder
+and prints the error rate for them.

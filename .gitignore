@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.mp4
+*.m4a
+*.opus
+*.wav
+*.bin
+*.gguf

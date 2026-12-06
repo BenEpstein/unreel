@@ -1,0 +1,6 @@
+{
+  "name": "unreel",
+  "owner": { "name": "Ben Epstein" },
+  "description": "The unreel agent plugin: its MCP server and watch skill.",
+  "plugins": [{ "name": "unreel", "source": "./" }]
+}

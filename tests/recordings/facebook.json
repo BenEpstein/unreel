@@ -1,0 +1,461 @@
+{
+ "link": "https://www.facebook.com/watch/?v=3460491167532361",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://www.facebook.com/watch/?v=3460491167532361",
+   "code": 0,
+   "out": {
+    "title": "Artemis II Astronauts Begin Moon Mission Training",
+    "description": "Training begins for the NASA Artemis II astronauts!\n\nWhile some of us are enjoying the start of summer vacation, they just began training for their mission to the Moon and back.\n\nHere's the trajectory map they covered in class this week: https://www.nasa.gov/image-feature/artemis-ii-map",
+    "uploader": "NASA - National Aeronautics and Space Administration",
+    "uploader_id": "100044561550831",
+    "thumbnail": "https://scontent.xx.fbcdn.net/v/t15.5256-10/355519153_1403358440456805_5344911678659816487_n.jpg?stp=dst-jpg_tt6",
+    "view_count": 47281,
+    "concurrent_view_count": 0,
+    "duration": 26.026,
+    "id": "3460491167532361",
+    "formats": [
+     {
+      "format_id": "1849522073081902a",
+      "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+      "ext": "m4a",
+      "width": null,
+      "height": null,
+      "tbr": 77.872,
+      "asr": 48000,
+      "fps": null,
+      "language": null,
+      "format_note": "DASH audio",
+      "filesize": null,
+      "container": "m4a_dash",
+      "vcodec": "none",
+      "acodec": "mp4a.40.5",
+      "dynamic_range": null,
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQPf0kO8UHhIr0M-ZC-AWw-wmskih0JxfnVAwmaMn-aqyf8ZUtIUtIoggOOC_pUU70JHV93cvv618yPaECtiHvNXp4bRYMzCqei-fa0.mp4",
+      "manifest_stream_number": 0,
+      "is_dash_periods": true,
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "audio_ext": "m4a",
+      "video_ext": "none",
+      "vbr": 0,
+      "abr": 77.872,
+      "resolution": "audio only",
+      "aspect_ratio": null,
+      "format": "1849522073081902a - audio only (DASH audio)"
+     },
+     {
+      "format_id": "sd",
+      "quality": -3,
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m412/AQM9-kJjWjpkvt27qkLhIWsb00F84oaJQtDN2LvNpnISnpquRaUUbIH7vePzPXevz_HCEadYmbMPQ-cXwemf4fVS.mp4",
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": null,
+      "dynamic_range": "SDR",
+      "aspect_ratio": null,
+      "filesize_approx": null,
+      "format": "sd - unknown"
+     },
+     {
+      "format_id": "hd",
+      "quality": -2,
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m266/AQMXia7qYuz0Lh8odzc-wR0iHhWpFA64SD3On3scIVdi8-uBF8sFM-lFGZmOMcX_K3dPYXINRtoQ9dFGcuoac4H-HnfHw0IBAdg.mp4",
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": null,
+      "dynamic_range": "SDR",
+      "aspect_ratio": null,
+      "filesize_approx": null,
+      "format": "hd - unknown"
+     },
+     {
+      "format_id": "1832290204805089v",
+      "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+      "ext": "mp4",
+      "width": 360,
+      "height": 640,
+      "tbr": 360.568,
+      "asr": null,
+      "fps": null,
+      "language": null,
+      "format_note": "DASH video",
+      "filesize": null,
+      "container": "mp4_dash",
+      "vcodec": "vp09.00.21.08.01.01.01.01.00",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQN88G92iE4OAubdYHSO1LsBxPA7zb9vpONP56OZ-VocxQCtLaRZIFh_gbn3cQEF5W-eUg8mSCZ9MpoGKjO3oqlSkNWITYYhkvjk1Qin0PDOyA.mp4",
+      "manifest_stream_number": 0,
+      "is_dash_periods": true,
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 360.568,
+      "resolution": "360x640",
+      "aspect_ratio": 0.56,
+      "format": "1832290204805089v - 360x640 (DASH video)"
+     },
+     {
+      "format_id": "1832290214805088v",
+      "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+      "ext": "mp4",
+      "width": 540,
+      "height": 960,
+      "tbr": 919.706,
+      "asr": null,
+      "fps": null,
+      "language": null,
+      "format_note": "DASH video",
+      "filesize": null,
+      "container": "mp4_dash",
+      "vcodec": "vp09.00.30.08.01.01.01.01.00",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQMbxRnBhDH-sCo6DvEviMpVaQW-nvQy89nuL75DFRskCbLHxBpjuxRlJzjAezrB3z2XvD96aWu50CueqLs4it9zpbrBwXMqlNqHvQmCTdoEFQ.mp4",
+      "manifest_stream_number": 0,
+      "is_dash_periods": true,
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 919.706,
+      "resolution": "540x960",
+      "aspect_ratio": 0.56,
+      "format": "1832290214805088v - 540x960 (DASH video)"
+     },
+     {
+      "format_id": "1832290218138421v",
+      "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+      "ext": "mp4",
+      "width": 720,
+      "height": 1280,
+      "tbr": 1510.119,
+      "asr": null,
+      "fps": null,
+      "language": null,
+      "format_note": "DASH video",
+      "filesize": null,
+      "container": "mp4_dash",
+      "vcodec": "vp09.00.31.08.01.01.01.01.00",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQPJVjZvLhFG3xT5YfjGzMfjGnoJAZ4EGTy562Nq8MPTtVS2kr-DgQK47YRh4jIupINenhYuJ9fkJvMHMS4dM7FyOMegyac2ItsZqLoWKiVwGw.mp4",
+      "manifest_stream_number": 0,
+      "is_dash_periods": true,
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 1510.119,
+      "resolution": "720x1280",
+      "aspect_ratio": 0.56,
+      "format": "1832290218138421v - 720x1280 (DASH video)"
+     }
+    ],
+    "timestamp": 1687629283,
+    "automatic_captions": {},
+    "subtitles": {
+     "en_US": [
+      {
+       "url": "https://scontent.xx.fbcdn.net/v/t39.2093-6/356222193_826916779029177_774980539215799201_n.srt",
+       "name": "und",
+       "ext": "srt"
+      }
+     ]
+    },
+    "webpage_url": "https://www.facebook.com/watch/",
+    "original_url": "https://www.facebook.com/watch/",
+    "webpage_url_basename": "watch",
+    "webpage_url_domain": "facebook.com",
+    "extractor": "facebook",
+    "extractor_key": "Facebook",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnails": [
+     {
+      "url": "https://scontent.xx.fbcdn.net/v/t15.5256-10/355519153_1403358440456805_5344911678659816487_n.jpg?stp=dst-jpg_tt6",
+      "id": "0"
+     }
+    ],
+    "display_id": "3460491167532361",
+    "fulltitle": "Artemis II Astronauts Begin Moon Mission Training",
+    "duration_string": "26",
+    "upload_date": "20230624",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244131,
+    "requested_downloads": [
+     {
+      "requested_formats": [
+       {
+        "format_id": "1832290218138421v",
+        "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+        "ext": "mp4",
+        "width": 720,
+        "height": 1280,
+        "tbr": 1510.119,
+        "asr": null,
+        "fps": null,
+        "language": null,
+        "format_note": "DASH video",
+        "filesize": null,
+        "container": "mp4_dash",
+        "vcodec": "vp09.00.31.08.01.01.01.01.00",
+        "acodec": "none",
+        "dynamic_range": "SDR",
+        "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQPJVjZvLhFG3xT5YfjGzMfjGnoJAZ4EGTy562Nq8MPTtVS2kr-DgQK47YRh4jIupINenhYuJ9fkJvMHMS4dM7FyOMegyac2ItsZqLoWKiVwGw.mp4",
+        "manifest_stream_number": 0,
+        "is_dash_periods": true,
+        "http_headers": {
+         "User-Agent": "facebookexternalhit/1.1",
+         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+         "Accept-Language": "en-us,en;q=0.5",
+         "Sec-Fetch-Mode": "navigate"
+        },
+        "downloader_options": {
+         "http_chunk_size": 262144000
+        },
+        "protocol": "https",
+        "video_ext": "mp4",
+        "audio_ext": "none",
+        "abr": 0,
+        "vbr": 1510.119,
+        "resolution": "720x1280",
+        "aspect_ratio": 0.56,
+        "format": "1832290218138421v - 720x1280 (DASH video)"
+       },
+       {
+        "format_id": "1849522073081902a",
+        "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+        "ext": "m4a",
+        "width": null,
+        "height": null,
+        "tbr": 77.872,
+        "asr": 48000,
+        "fps": null,
+        "language": null,
+        "format_note": "DASH audio",
+        "filesize": null,
+        "container": "m4a_dash",
+        "vcodec": "none",
+        "acodec": "mp4a.40.5",
+        "dynamic_range": null,
+        "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQPf0kO8UHhIr0M-ZC-AWw-wmskih0JxfnVAwmaMn-aqyf8ZUtIUtIoggOOC_pUU70JHV93cvv618yPaECtiHvNXp4bRYMzCqei-fa0.mp4",
+        "manifest_stream_number": 0,
+        "is_dash_periods": true,
+        "http_headers": {
+         "User-Agent": "facebookexternalhit/1.1",
+         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+         "Accept-Language": "en-us,en;q=0.5",
+         "Sec-Fetch-Mode": "navigate"
+        },
+        "downloader_options": {
+         "http_chunk_size": 262144000
+        },
+        "protocol": "https",
+        "audio_ext": "m4a",
+        "video_ext": "none",
+        "vbr": 0,
+        "abr": 77.872,
+        "resolution": "audio only",
+        "aspect_ratio": null,
+        "format": "1849522073081902a - audio only (DASH audio)"
+       }
+      ],
+      "format": "1832290218138421v - 720x1280 (DASH video)+1849522073081902a - audio only (DASH audio)",
+      "format_id": "1832290218138421v+1849522073081902a",
+      "ext": "mp4",
+      "protocol": "https+https",
+      "format_note": "DASH video+DASH audio",
+      "tbr": 1587.991,
+      "width": 720,
+      "height": 1280,
+      "resolution": "720x1280",
+      "dynamic_range": "SDR",
+      "vcodec": "vp09.00.31.08.01.01.01.01.00",
+      "vbr": 1510.119,
+      "aspect_ratio": 0.56,
+      "acodec": "mp4a.40.5",
+      "abr": 77.872,
+      "asr": 48000,
+      "_filename": "Artemis II Astronauts Begin Moon Mission Training [3460491167532361].mp4",
+      "filename": "Artemis II Astronauts Begin Moon Mission Training [3460491167532361].mp4",
+      "__write_download_archive": false
+     }
+    ],
+    "requested_formats": [
+     {
+      "format_id": "1832290218138421v",
+      "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+      "ext": "mp4",
+      "width": 720,
+      "height": 1280,
+      "tbr": 1510.119,
+      "asr": null,
+      "fps": null,
+      "language": null,
+      "format_note": "DASH video",
+      "filesize": null,
+      "container": "mp4_dash",
+      "vcodec": "vp09.00.31.08.01.01.01.01.00",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQPJVjZvLhFG3xT5YfjGzMfjGnoJAZ4EGTy562Nq8MPTtVS2kr-DgQK47YRh4jIupINenhYuJ9fkJvMHMS4dM7FyOMegyac2ItsZqLoWKiVwGw.mp4",
+      "manifest_stream_number": 0,
+      "is_dash_periods": true,
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 1510.119,
+      "resolution": "720x1280",
+      "aspect_ratio": 0.56,
+      "format": "1832290218138421v - 720x1280 (DASH video)"
+     },
+     {
+      "format_id": "1849522073081902a",
+      "manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd",
+      "ext": "m4a",
+      "width": null,
+      "height": null,
+      "tbr": 77.872,
+      "asr": 48000,
+      "fps": null,
+      "language": null,
+      "format_note": "DASH audio",
+      "filesize": null,
+      "container": "m4a_dash",
+      "vcodec": "none",
+      "acodec": "mp4a.40.5",
+      "dynamic_range": null,
+      "url": "https://video.xx.fbcdn.net/o1/v/t2/f2/m366/AQPf0kO8UHhIr0M-ZC-AWw-wmskih0JxfnVAwmaMn-aqyf8ZUtIUtIoggOOC_pUU70JHV93cvv618yPaECtiHvNXp4bRYMzCqei-fa0.mp4",
+      "manifest_stream_number": 0,
+      "is_dash_periods": true,
+      "http_headers": {
+       "User-Agent": "facebookexternalhit/1.1",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "downloader_options": {
+       "http_chunk_size": 262144000
+      },
+      "protocol": "https",
+      "audio_ext": "m4a",
+      "video_ext": "none",
+      "vbr": 0,
+      "abr": 77.872,
+      "resolution": "audio only",
+      "aspect_ratio": null,
+      "format": "1849522073081902a - audio only (DASH audio)"
+     }
+    ],
+    "format": "1832290218138421v - 720x1280 (DASH video)+1849522073081902a - audio only (DASH audio)",
+    "format_id": "1832290218138421v+1849522073081902a",
+    "ext": "mp4",
+    "protocol": "https+https",
+    "language": null,
+    "format_note": "DASH video+DASH audio",
+    "filesize_approx": null,
+    "tbr": 1587.991,
+    "width": 720,
+    "height": 1280,
+    "resolution": "720x1280",
+    "fps": null,
+    "dynamic_range": "SDR",
+    "vcodec": "vp09.00.31.08.01.01.01.01.00",
+    "vbr": 1510.119,
+    "stretched_ratio": null,
+    "aspect_ratio": 0.56,
+    "acodec": "mp4a.40.5",
+    "abr": 77.872,
+    "asr": 48000,
+    "audio_channels": null,
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": ""
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "unreel",
+  "description": "unreel's MCP server and watch skill: read a video or post into a record and answer questions about it with times.",
+  "author": { "name": "Ben Epstein" },
+  "repository": "https://github.com/BenEpstein/unreel",
+  "icon": "./docs/images/logo.png"
+}

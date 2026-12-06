@@ -1,0 +1,67 @@
+{
+ "link": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014974/NASA_Pandora_SmallSat_Infographic.png",
+ "recorded": "2026-12-03",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014974/NASA_Pandora_SmallSat_Infographic.png",
+   "code": 0,
+   "out": {
+    "id": "NASA_Pandora_SmallSat_Infographic",
+    "title": "NASA_Pandora_SmallSat_Infographic",
+    "timestamp": 1792036111,
+    "direct": true,
+    "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014974/NASA_Pandora_SmallSat_Infographic.png",
+    "ext": "png",
+    "webpage_url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014974/NASA_Pandora_SmallSat_Infographic.png",
+    "original_url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014974/NASA_Pandora_SmallSat_Infographic.png",
+    "webpage_url_basename": "NASA_Pandora_SmallSat_Infographic.png",
+    "webpage_url_domain": "assets.science.nasa.gov",
+    "extractor": "generic",
+    "extractor_key": "Generic",
+    "playlist": null,
+    "playlist_index": null,
+    "display_id": "NASA_Pandora_SmallSat_Infographic",
+    "fulltitle": "NASA_Pandora_SmallSat_Infographic",
+    "upload_date": "20261015",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "protocol": "https",
+    "video_ext": "png",
+    "audio_ext": "none",
+    "vbr": null,
+    "abr": null,
+    "tbr": null,
+    "resolution": null,
+    "dynamic_range": "SDR",
+    "aspect_ratio": null,
+    "filesize_approx": null,
+    "http_headers": {
+     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+     "Accept-Language": "en-us,en;q=0.5",
+     "Sec-Fetch-Mode": "navigate"
+    },
+    "format_id": "0",
+    "format": "0 - unknown",
+    "epoch": 1796263951,
+    "requested_downloads": [
+     {
+      "_filename": "NASA_Pandora_SmallSat_Infographic [NASA_Pandora_SmallSat_Infographic].png",
+      "filename": "NASA_Pandora_SmallSat_Infographic [NASA_Pandora_SmallSat_Infographic].png",
+      "__write_download_archive": false
+     }
+    ],
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": "WARNING: [generic] Falling back on generic information extractor\nWARNING: [generic] URL could be a direct video link, returning it as such.\n"
+  }
+ ]
+}

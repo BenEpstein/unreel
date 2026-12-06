@@ -1,0 +1,115 @@
+{
+ "link": "https://www.instagram.com/reel/DcOX3hWFiey/",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://www.instagram.com/reel/DcOX3hWFiey/",
+   "code": 0,
+   "out": {
+    "id": "DcOX3hWFiey",
+    "title": "Video by nasa",
+    "description": "With your powers combined…\n\nThis colorful picture of the cosmos is the product of teamwork between our @NASAHubble, @NASAWebb, and @NASAChandraXray telescopes. Scientists brought their data together to get a vibrant look at this star-forming region known as the Tarantula Nebula, located 160,000 light-years from Earth.\n\nChandra’s X-ray data fills in the deep blue parts of the image, showing the gas blown away by the stellar winds created by the nebula’s young stars. Webb’s infrared data shows up as red, displaying the thousands of stars and the dust that gives rise to them. Hubble’s visible data is represented in green, showing warmer gas and other stars.\n\nCredit: NASA\n\n#NASA #Universe #Nebula",
+    "channel": "nasa",
+    "uploader_id": "528817151",
+    "uploader": "NASA",
+    "timestamp": 1787148707,
+    "like_count": 573008,
+    "comment_count": 4307,
+    "http_headers": {
+     "Referer": "https://www.instagram.com/"
+    },
+    "formats": [],
+    "thumbnails": [
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=c75.0.1129.1129a_dst-jpg_e35_s1080x1080_tt6",
+      "id": "0"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=c75.0.1129.1129a_dst-jpg_e35_s150x150_tt6",
+      "id": "1"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=c75.0.1129.1129a_dst-jpg_e35_s240x240_tt6",
+      "id": "2"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=c75.0.1129.1129a_dst-jpg_e35_s320x320_tt6",
+      "id": "3"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=c75.0.1129.1129a_dst-jpg_e35_s480x480_tt6",
+      "id": "4"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=c75.0.1129.1129a_dst-jpg_e35_s640x640_sh2.08_tt6",
+      "id": "5"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=c75.0.1129.1129a_dst-jpg_e35_s750x750_sh2.08_tt6",
+      "id": "6"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_s1080x1080_tt6",
+      "id": "7"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_s240x240_tt6",
+      "id": "8"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_s320x320_tt6",
+      "id": "9"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_s480x480_tt6",
+      "id": "10"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_s640x640_sh2.08_tt6",
+      "id": "11"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_s720x720_tt6",
+      "id": "12"
+     },
+     {
+      "url": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_tt6",
+      "id": "13"
+     }
+    ],
+    "webpage_url": "https://www.instagram.com/reel/DcOX3hWFiey/",
+    "original_url": "https://www.instagram.com/reel/DcOX3hWFiey/",
+    "webpage_url_basename": "DcOX3hWFiey",
+    "webpage_url_domain": "instagram.com",
+    "extractor": "Instagram",
+    "extractor_key": "Instagram",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnail": "https://instagram.xx.fbcdn.net/v/t51.82787-15/780550892_18639053554049152_7611034912661011809_n.jpg?stp=dst-jpg_e35_tt6",
+    "display_id": "DcOX3hWFiey",
+    "fulltitle": "Video by nasa",
+    "upload_date": "20260819",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244084,
+    "requested_downloads": [
+     {
+      "_filename": "Video by nasa [DcOX3hWFiey].NA",
+      "filename": "Video by nasa [DcOX3hWFiey].NA",
+      "__write_download_archive": false
+     }
+    ],
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": "WARNING: [Instagram] There is no video in this post\nWARNING: No video formats found!\nWARNING: Requested format is not available\n"
+  }
+ ]
+}

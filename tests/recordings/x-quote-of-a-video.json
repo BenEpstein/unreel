@@ -1,0 +1,254 @@
+{
+ "link": "https://x.com/i/status/2124890189747134973",
+ "recorded": "2026-12-03",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://x.com/i/status/2124890189747134973",
+   "code": 0,
+   "out": {
+    "id": "2123135409366458368",
+    "title": "NOAA - How about some oysters in your stuffing?  Quoting @NOAAFisheries: Sti...",
+    "description": "How about some oysters in your stuffing?  Quoting @NOAAFisheries: Still working on your Thanksgiving menu? We’ve got you covered with some delicious (and cozy) seafood recipes. Visit our Thanksgiving recipe list to find inspiration for every occasion: https://t.co/TDPKWicrtE   #ChooseAmericanSeafood #Thanksgiving #SeafoodRecipes https://t.co/PMp1HFTvCB",
+    "uploader": "NOAA",
+    "timestamp": 1795448274,
+    "channel_id": "14342564",
+    "uploader_id": "NOAA",
+    "uploader_url": "https://twitter.com/NOAA",
+    "view_count": 8590,
+    "like_count": 17,
+    "repost_count": 4,
+    "comment_count": 5,
+    "age_limit": 0,
+    "tags": [],
+    "formats": [
+     {
+      "url": "https://video.twimg.com/ext_tw_video/2123135409366458368/pu/vid/avc1/320x400/A2ScKVk6b9YChuE-.mp4",
+      "format_id": "http-632",
+      "tbr": 632,
+      "width": 320,
+      "height": 400,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": "320x400",
+      "dynamic_range": "SDR",
+      "aspect_ratio": 0.8,
+      "filesize_approx": 395000,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "http-632 - 320x400"
+     },
+     {
+      "url": "https://video.twimg.com/ext_tw_video/2123135409366458368/pu/vid/avc1/480x600/dHMML9dmdPE-I6DH.mp4",
+      "format_id": "http-950",
+      "tbr": 950,
+      "width": 480,
+      "height": 600,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": "480x600",
+      "dynamic_range": "SDR",
+      "aspect_ratio": 0.8,
+      "filesize_approx": 593750,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "http-950 - 480x600"
+     },
+     {
+      "url": "https://video.twimg.com/ext_tw_video/2123135409366458368/pu/vid/avc1/720x900/HFK5xQF5j5UXrQH0.mp4",
+      "format_id": "http-2176",
+      "tbr": 2176,
+      "width": 720,
+      "height": 900,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "resolution": "720x900",
+      "dynamic_range": "SDR",
+      "aspect_ratio": 0.8,
+      "filesize_approx": 1360000,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "http-2176 - 720x900"
+     },
+     {
+      "format_id": "hls-403",
+      "format_index": null,
+      "url": "https://video.twimg.com/ext_tw_video/2123135409366458368/pu/pl/avc1/720x900/ZLBGwHYQOFnBriB7.m3u8",
+      "manifest_url": "https://video.twimg.com/ext_tw_video/2123135409366458368/pu/pl/wwFJOvDZem3kfBzR.m3u8",
+      "tbr": 403.678,
+      "ext": "mp4",
+      "fps": null,
+      "protocol": "m3u8_native",
+      "preference": null,
+      "quality": null,
+      "has_drm": false,
+      "width": 720,
+      "height": 900,
+      "vcodec": "avc1.64001F",
+      "acodec": "none",
+      "dynamic_range": "SDR",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "abr": 0,
+      "vbr": 403.678,
+      "resolution": "720x900",
+      "aspect_ratio": 0.8,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "hls-403 - 720x900"
+     }
+    ],
+    "subtitles": {},
+    "thumbnails": [
+     {
+      "id": "thumb",
+      "url": "https://pbs.twimg.com/media/HXbkaobWUAAkSvi.jpg",
+      "width": 150,
+      "height": 150,
+      "resolution": "150x150"
+     },
+     {
+      "id": "small",
+      "url": "https://pbs.twimg.com/media/HXbkaobWUAAkSvi.jpg",
+      "width": 544,
+      "height": 680,
+      "resolution": "544x680"
+     },
+     {
+      "id": "medium",
+      "url": "https://pbs.twimg.com/media/HXbkaobWUAAkSvi.jpg",
+      "width": 960,
+      "height": 1200,
+      "resolution": "960x1200"
+     },
+     {
+      "id": "large",
+      "url": "https://pbs.twimg.com/media/HXbkaobWUAAkSvi.jpg",
+      "width": 1080,
+      "height": 1350,
+      "resolution": "1080x1350"
+     },
+     {
+      "id": "orig",
+      "url": "https://pbs.twimg.com/media/HXbkaobWUAAkSvi.jpg",
+      "width": 1080,
+      "height": 1350,
+      "resolution": "1080x1350"
+     }
+    ],
+    "duration": 5.0,
+    "_format_sort_fields": [
+     "res",
+     "proto:m3u8",
+     "br",
+     "size"
+    ],
+    "display_id": "2124890189747134973",
+    "_old_archive_ids": [
+     "twitter 2124890189747134973"
+    ],
+    "webpage_url": "https://x.com/i/status/2124890189747134973",
+    "original_url": "https://x.com/i/status/2124890189747134973",
+    "webpage_url_basename": "2124890189747134973",
+    "webpage_url_domain": "x.com",
+    "extractor": "twitter",
+    "extractor_key": "Twitter",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnail": "https://pbs.twimg.com/media/HXbkaobWUAAkSvi.jpg",
+    "fulltitle": "NOAA - How about some oysters in your stuffing?  Quoting @NOAAFisheries: Sti...",
+    "duration_string": "5",
+    "upload_date": "20261123",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796254372,
+    "requested_downloads": [
+     {
+      "url": "https://video.twimg.com/ext_tw_video/2123135409366458368/pu/vid/avc1/720x900/HFK5xQF5j5UXrQH0.mp4",
+      "format_id": "http-2176",
+      "tbr": 2176,
+      "width": 720,
+      "height": 900,
+      "protocol": "https",
+      "ext": "mp4",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "resolution": "720x900",
+      "dynamic_range": "SDR",
+      "aspect_ratio": 0.8,
+      "filesize_approx": 1360000,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format": "http-2176 - 720x900",
+      "_filename": "NOAA - How about some oysters in your stuffing？  Quoting @NOAAFisheries： Sti... [2123135409366458368].mp4",
+      "filename": "NOAA - How about some oysters in your stuffing？  Quoting @NOAAFisheries： Sti... [2123135409366458368].mp4",
+      "__write_download_archive": false
+     }
+    ],
+    "url": "https://video.twimg.com/ext_tw_video/2123135409366458368/pu/vid/avc1/720x900/HFK5xQF5j5UXrQH0.mp4",
+    "format_id": "http-2176",
+    "tbr": 2176,
+    "width": 720,
+    "height": 900,
+    "protocol": "https",
+    "ext": "mp4",
+    "video_ext": "mp4",
+    "audio_ext": "none",
+    "vbr": null,
+    "abr": null,
+    "resolution": "720x900",
+    "dynamic_range": "SDR",
+    "aspect_ratio": 0.8,
+    "filesize_approx": 1360000,
+    "http_headers": {
+     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+     "Accept-Language": "en-us,en;q=0.5",
+     "Sec-Fetch-Mode": "navigate"
+    },
+    "format": "http-2176 - 720x900",
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": ""
+  }
+ ]
+}

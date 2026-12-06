@@ -1,0 +1,116 @@
+{
+ "link": "https://t.me/telegram/443",
+ "recorded": "2026-12-02",
+ "yt_dlp": "2026.11.23",
+ "answers": [
+  {
+   "link": "https://t.me/telegram/443",
+   "code": 0,
+   "out": {
+    "id": "443",
+    "webpage_url": "https://t.me/telegram/443",
+    "duration": 16,
+    "thumbnail": "https://cdn1.telesco.pe/file/BXmb5XCfD5BpC3rEiGBBofLlmrVriUFVxFMCmUXIan9nxAUVYBpl-VgWL6YXyyqTuSUKulxv37oYxEaL9757lQrg4L1SsFy1QWtuqXH4Yj-Cx15Cxhle3YixXuPjCrzeXYMZRWDrIGLuEAyK3xOr4jTomQ2nBdswPBWYViN8JLsK8QAJR99skXyB8X91xjpcB96S1aVQeiiaNWoT88P_yoTgB54IEdUcKQjiZgtSxA1j2AGXO1aQXXA2eZc6pHvPMzCMxAiA0yY6R2L6NybNUVTmHAK-loUVUXJuZ6WdawhklLYxal6hvf-PLC6GcF60HdlVv2cbgtslFA9kjvhYIw",
+    "formats": [
+     {
+      "url": "https://cdn1.telesco.pe/file/7fde212b67.mp4",
+      "ext": "mp4",
+      "protocol": "https",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "vbr": null,
+      "abr": null,
+      "tbr": null,
+      "resolution": null,
+      "dynamic_range": "SDR",
+      "aspect_ratio": null,
+      "filesize_approx": null,
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format_id": "0",
+      "format": "0 - unknown"
+     }
+    ],
+    "title": "Custom AI Styles. The text editor allows anyone to use their own prompts to build unique styles.  Each custom style has a shareable link so others users can add it to their editor.  May Features 1 • 2 • 3 • 4 • 5 • More",
+    "description": "Custom AI Styles. The text editor allows anyone to use their own prompts to build unique styles.  Each custom style has a shareable link so others users can add it to their editor.  May Features 1 • 2 • 3 • 4 • 5 • More",
+    "channel": "Telegram News ✔",
+    "channel_id": "telegram",
+    "timestamp": 1778774959,
+    "original_url": "https://t.me/telegram/443",
+    "webpage_url_basename": "443",
+    "webpage_url_domain": "t.me",
+    "extractor": "telegram:embed",
+    "extractor_key": "TelegramEmbed",
+    "playlist": null,
+    "playlist_index": null,
+    "thumbnails": [
+     {
+      "url": "https://cdn1.telesco.pe/file/BXmb5XCfD5BpC3rEiGBBofLlmrVriUFVxFMCmUXIan9nxAUVYBpl-VgWL6YXyyqTuSUKulxv37oYxEaL9757lQrg4L1SsFy1QWtuqXH4Yj-Cx15Cxhle3YixXuPjCrzeXYMZRWDrIGLuEAyK3xOr4jTomQ2nBdswPBWYViN8JLsK8QAJR99skXyB8X91xjpcB96S1aVQeiiaNWoT88P_yoTgB54IEdUcKQjiZgtSxA1j2AGXO1aQXXA2eZc6pHvPMzCMxAiA0yY6R2L6NybNUVTmHAK-loUVUXJuZ6WdawhklLYxal6hvf-PLC6GcF60HdlVv2cbgtslFA9kjvhYIw",
+      "id": "0"
+     }
+    ],
+    "display_id": "443",
+    "fulltitle": "Custom AI Styles. The text editor allows anyone to use their own prompts to build unique styles.  Each custom style has a shareable link so others users can add it to their editor.  May Features 1 • 2 • 3 • 4 • 5 • More",
+    "duration_string": "16",
+    "upload_date": "20260514",
+    "release_year": null,
+    "requested_subtitles": null,
+    "_has_drm": null,
+    "epoch": 1796244168,
+    "requested_downloads": [
+     {
+      "url": "https://cdn1.telesco.pe/file/7fde212b67.mp4",
+      "ext": "mp4",
+      "protocol": "https",
+      "video_ext": "mp4",
+      "audio_ext": "none",
+      "dynamic_range": "SDR",
+      "http_headers": {
+       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "en-us,en;q=0.5",
+       "Sec-Fetch-Mode": "navigate"
+      },
+      "format_id": "0",
+      "format": "0 - unknown",
+      "_filename": "Custom AI Styles. The text editor allows anyone to use their own prompts to build unique styles.  Each custom style has a shareable link so others users can add it to their editor.  May Features 1 • 2 • 3 • 4 • 5 • More [443].mp4",
+      "filename": "Custom AI Styles. The text editor allows anyone to use their own prompts to build unique styles.  Each custom style has a shareable link so others users can add it to their editor.  May Features 1 • 2 • 3 • 4 • 5 • More [443].mp4",
+      "__write_download_archive": false
+     }
+    ],
+    "url": "https://cdn1.telesco.pe/file/7fde212b67.mp4",
+    "ext": "mp4",
+    "protocol": "https",
+    "video_ext": "mp4",
+    "audio_ext": "none",
+    "vbr": null,
+    "abr": null,
+    "tbr": null,
+    "resolution": null,
+    "dynamic_range": "SDR",
+    "aspect_ratio": null,
+    "filesize_approx": null,
+    "http_headers": {
+     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+     "Accept-Language": "en-us,en;q=0.5",
+     "Sec-Fetch-Mode": "navigate"
+    },
+    "format_id": "0",
+    "format": "0 - unknown",
+    "_type": "video",
+    "_version": {
+     "version": "2026.11.23",
+     "current_git_head": null,
+     "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+     "repository": "yt-dlp/yt-dlp"
+    }
+   },
+   "err": ""
+  }
+ ]
+}
