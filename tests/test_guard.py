@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import ANY
 
 import pytest
@@ -295,6 +296,21 @@ def test_a_job_that_never_gets_headroom_fails_and_names_why(job):
     assert "free disk" in caught.value.detail
 
 
+def test_a_job_waits_for_disk_at_most_disk_wait_s_of_one_unbroken_shortage(job, monkeypatch):
+    made = job(disk_wait_s=20)
+    clock = [0.0]
+    low = "free disk 1.0 GB is under 20 GB"
+    disk_at = {0: low, 10: low, 20: None, 30: low, 40: low, 50: low}
+    monkeypatch.setattr(guard, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(guard, "disk_problem", lambda _settings: disk_at[clock[0]])
+    monkeypatch.setattr(guard, "headroom_problem", lambda _settings: disk_at[clock[0]] or "memory pressure level 2")
+    monkeypatch.setattr(Job, "sleep", lambda self, seconds: clock.__setitem__(0, clock[0] + seconds))
+    with pytest.raises(Failure) as caught:
+        made.wait_for_headroom()
+    assert (caught.value.reason, clock[0]) == ("no_headroom", 50)
+    assert low in caught.value.detail
+
+
 def test_a_child_inherits_the_turn_so_it_blocks_the_next_job_if_its_worker_dies(job, tmp_path):
     made = job()
     inode = (tmp_path / "lock").stat().st_ino
@@ -387,6 +403,7 @@ def test_a_reused_pid_that_names_a_group_whose_leader_exited_is_not_killed(group
 JOB = """
 import os, sys, time
 from pathlib import Path
+from types import SimpleNamespace
 from unreel import machine
 from unreel.model.guard import Job
 from unreel.settings import Settings
@@ -424,6 +441,7 @@ def test_a_server_left_by_a_dead_worker_and_a_dead_ocr_is_killed(tmp_path):
 TWO_TOOLS = """
 import os, sys, threading, time
 from pathlib import Path
+from types import SimpleNamespace
 from unreel import machine
 from unreel.model.guard import Job
 from unreel.settings import Settings

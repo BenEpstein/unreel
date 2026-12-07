@@ -133,10 +133,16 @@ def _kill_orphan(file: Path) -> dict[str, Any] | None:
     return {"rule": "stale_child", "pid": group, "found": found}
 
 
-def headroom_problem(settings: Settings) -> str | None:
+def disk_problem(settings: Settings) -> str | None:
     free = machine.free_disk(settings.library)
     if free < settings.min_free_disk_gb * GB:
         return f"free disk {free / GB:.1f} GB is under {settings.min_free_disk_gb} GB"
+    return None
+
+
+def headroom_problem(settings: Settings) -> str | None:
+    if problem := disk_problem(settings):
+        return problem
     level = int(subprocess.check_output(["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"]))
     if level != 1:
         return f"memory pressure level {level} (1 is normal)"
@@ -228,10 +234,18 @@ class Job:
     def wait_for_headroom(self) -> None:
         began = time.monotonic()
         waited_for = None
+        disk_since = None
         while problem := headroom_problem(self.settings):
             if problem != waited_for:
                 self.record.events.emit("guard", rule="headroom", waiting_for=problem)
                 waited_for = problem
+            now = time.monotonic()
+            if disk := disk_problem(self.settings):
+                disk_since = now if disk_since is None else disk_since
+                if now - disk_since >= self.settings.disk_wait_s:
+                    raise Failure("no_headroom", f"{disk} after {self.settings.disk_wait_s} s of waiting for it")
+            else:
+                disk_since = None
             try:
                 self.sleep(10)
             except Failure as f:

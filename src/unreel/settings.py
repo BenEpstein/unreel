@@ -105,6 +105,11 @@ RULES = {
     "min_free_disk_gb": Rule(
         at_least(0), "a job waits while free disk is under it. Keep it over max_download plus scratch_cap_gb"
     ),
+    "disk_wait_s": Rule(
+        at_least(0),
+        "the longest one wait of a job for free disk over min_free_disk_gb, then it fails as no_headroom. It waits "
+        "holding the turn, and free disk seldom comes back by itself",
+    ),
     "job_time_limit_s": Rule(at_least(1), "the longest a job may run once it has its turn, waiting for headroom too"),
     "max_waiting": Rule(
         at_least(1), "while this many jobs wait their turn, a request that would start one more is refused"
@@ -203,6 +208,7 @@ class Settings:
     max_duration_s: int = 12 * 3600
     memory_limit_mb: int = limits.MEMORY_LIMIT_MB
     min_free_disk_gb: int = 20
+    disk_wait_s: int = 600
     job_time_limit_s: int = 3600
     max_waiting: int = 20
     max_waiting_per_device: int = 15
