@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import ctypes
 import errno
+import select
 import socket
 import stat
 import subprocess
@@ -614,12 +615,19 @@ def test_the_door_launchd_starts_answers_a_request_longer_than_its_idle_then_end
     asker = threading.Thread(target=ask)
     began = time.monotonic()
     asker.start()
+    a_connection_waits(listening)
     asyncio.run(
         asyncio.wait_for(door.on_demand(Starlette(routes=[Route("/", slow)], lifespan=lifespan), [listening], 0.3), 10)
     )
     asker.join()
     assert got == [("answered", True)]
     assert 0.5 + 0.3 <= time.monotonic() - began < 5
+
+
+def a_connection_waits(listening: socket.socket) -> None:
+    """launchd starts the door for a connection that waits on its socket. A door a test starts before its asker
+    connects counts down its idle time against how fast a thread makes its first request, and can end unasked."""
+    assert select.select([listening], [], [], 10)[0]
 
 
 class Launchd:
@@ -702,6 +710,7 @@ def test_a_door_launchd_starts_that_cannot_reach_tailscale_answers_why_then_ends
 
     asker = threading.Thread(target=ask)
     asker.start()
+    a_connection_waits(listening)
     door.serve(mcp.server, launchd=True)
     asker.join()
     [(code, said)] = got
@@ -716,6 +725,7 @@ def test_a_door_started_by_hand_takes_a_call_on_its_own_funnel_socket_as_through
     def bind(path: str) -> socket.socket:
         listener = by_hand(path)
         bound.set()
+        a_connection_waits(listener)
         return listener
 
     monkeypatch.setattr(door, "by_hand_funnel_socket", bind)
@@ -776,6 +786,7 @@ def test_an_open_event_stream_is_answered_405_and_never_keeps_the_door_launchd_s
 
     listener = threading.Thread(target=listen)
     listener.start()
+    a_connection_waits(listening)
     asyncio.run(asyncio.wait_for(door.on_demand(gate, [listening], 0.3), 5))
     listener.join()
     assert got == [(405, "POST")]
