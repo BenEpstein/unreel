@@ -8,10 +8,18 @@ import tlc
 import check
 import ci_local
 
+# No command runs inside it: its quotes hold no `(` and no backtick.
+NAMES_A_VALUE = re.compile(r'echo "\w+=[^"`(]*" >> "\$GITHUB_OUTPUT"')
+
 
 def runs(job):
-    """Every command of the job but the one that names what its cache keeps."""
-    return [shlex.split(step["run"]) for step in job["steps"] if "run" in step and step.get("id") != "kept"]
+    """Every command of the job but a step that only names values for a later step, such as what a cache keeps."""
+    commands = [step["run"] for step in job["steps"] if "run" in step]
+    return [
+        shlex.split(command)
+        for command in commands
+        if not all(NAMES_A_VALUE.fullmatch(line) for line in command.splitlines())
+    ]
 
 
 def test_github_runs_the_fast_steps_of_the_macs_check_word_for_word_after_fetching_what_they_need():

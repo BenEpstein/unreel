@@ -625,8 +625,9 @@ def test_the_door_launchd_starts_answers_a_request_longer_than_its_idle_then_end
 
 
 def a_connection_waits(listening: socket.socket) -> None:
-    """launchd starts the door for a connection that waits on its socket. A door a test starts before its asker
-    connects counts down its idle time against how fast a thread makes its first request, and can end unasked."""
+    """The door's idle time counts from its start, so a door a test starts before its asker connects ends unasked when
+    the asker's thread is slower than the idle. launchd starts the door for a connection that already waits, and a door
+    started by hand never ends idle but in a test."""
     assert select.select([listening], [], [], 10)[0]
 
 
