@@ -83,3 +83,31 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked python hooks/go.py fetch
       - run: uv run --locked hooks/go.py test
+
+  stress:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run --locked python tests/formal/tlc.py fetch
+      - run: |
+          K="request_longer_than_its_idle or cannot_reach_tailscale or own_funnel_socket_as_through_funnel or open_event_stream"
+          (while true; do uv run --locked pytest -q -n 4 --part 3/4 -p no:cacheprovider > /dev/null 2>&1; done) &
+          sleep 25
+          for variant in fixed as-on-main fixed-again; do
+            if [ "$variant" = as-on-main ]; then cp tests/test_door.py /tmp/fixed.py; sed -i '' '/^ *a_connection_waits(listen/d' tests/test_door.py; fi
+            if [ "$variant" = fixed-again ]; then cp /tmp/fixed.py tests/test_door.py; fi
+            failed=0
+            for i in $(seq 1 20); do
+              uv run --locked pytest -q -p no:cacheprovider tests/test_door.py -k "$K" > /tmp/out.txt 2>&1 || { failed=$((failed+1)); grep -a "^FAILED\|ConnectError\|passed" /tmp/out.txt | cut -c1-160; }
+            done
+            tail -1 /tmp/out.txt
+            echo "STRESS $variant: $failed of 20 runs failed"
+          done
+          kill %1 || true
