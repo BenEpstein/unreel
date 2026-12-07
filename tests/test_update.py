@@ -5,6 +5,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.version import Version
 from program import program
 
 from unreel import cli, machine, update
@@ -170,4 +171,4 @@ def test_update_from_a_checkout_is_refused(tmp_path, monkeypatch):
 def test_status_names_the_yt_dlp_version_the_lock_pins(tmp_path):
     lock = tomllib.loads((CHECKOUT / "uv.lock").read_text())
     pinned = next(package["version"] for package in lock["package"] if package["name"] == "yt-dlp")
-    assert cli.status(Settings(library=tmp_path / "library"))["yt_dlp_version"] == pinned
+    assert Version(cli.status(Settings(library=tmp_path / "library"))["yt_dlp_version"]) == Version(pinned)
