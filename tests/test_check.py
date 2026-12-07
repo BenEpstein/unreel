@@ -359,6 +359,21 @@ def test_side_by_side_every_worker_takes_the_one_order_and_a_failure_is_named(tm
     assert "1 failed, 20 passed" in done["last"]
 
 
+def test_the_parts_github_splits_the_tests_into_hold_every_test_once_and_a_part_that_is_none_is_refused(tmp_path):
+    pytest = [*suite(tmp_path, SIDE_BY_SIDE), "--collect-only"]
+    (tmp_path / "test_other.py").write_text("def test_one():\n    pass\n\ndef test_two():\n    pass\n")
+
+    def tests(*part: str) -> list[str]:
+        said = subprocess.run([*pytest, *part], capture_output=True, text=True, check=True).stdout
+        return sorted(line for line in said.splitlines() if "::" in line)
+
+    parts = [tests("--part", f"{n}/3") for n in (1, 2, 3)]
+    assert sorted(test for part in parts for test in part) == tests()
+    assert [len(part) for part in parts] in ([7, 8, 8], [8, 7, 8], [8, 8, 7])
+    refused = subprocess.run([*pytest, "--part", "4/3"], capture_output=True, text=True)
+    assert (refused.returncode, "want a part of the tests such as 2/5, not 4/3" in refused.stderr) == (4, True)
+
+
 class FakeGitHub:
     """`gh` as `post` calls it: a PR of the given body, none, or a failure."""
 

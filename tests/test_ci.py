@@ -1,3 +1,4 @@
+import re
 import shlex
 import subprocess
 
@@ -7,17 +8,58 @@ import tlc
 import check
 import ci_local
 
+# No command runs inside it: its quotes hold no `(` and no backtick.
+NAMES_A_VALUE = re.compile(r'echo "\w+=[^"`(]*" >> "\$GITHUB_OUTPUT"')
+
+
+def runs(job):
+    """Every command of the job but a step that only names values for a later step, such as what a cache keeps."""
+    commands = [step["run"] for step in job["steps"] if "run" in step]
+    return [
+        shlex.split(command)
+        for command in commands
+        if not all(NAMES_A_VALUE.fullmatch(line) for line in command.splitlines())
+    ]
+
 
 def test_github_runs_the_fast_steps_of_the_macs_check_word_for_word_after_fetching_what_they_need():
-    steps = ci_local.workflow("check")["jobs"]["check"]["steps"]
-    runs = [shlex.split(step["run"]) for step in steps if "run" in step]
+    jobs = ci_local.workflow("check")["jobs"]
+    parts = jobs["tests"]["strategy"]["matrix"]["part"]
+    assert parts == list(range(1, len(parts) + 1))
+    sync = ["uv", "sync", "--locked"]
     go_fetch = ["uv", "run", "--locked", "python", "hooks/go.py", "fetch"]
-    assert runs == [["uv", "sync", "--locked"], shlex.split(tlc.FETCH), go_fetch, *check.STEPS.values()]
+    part = shlex.split(f"--part ${{{{ matrix.part }}}}/{len(parts)}")
+    steps = {**check.STEPS, "tests": [*check.STEPS["tests"], *part]}
+    assert {name: runs(job) for name, job in jobs.items()} == {
+        "lint": [sync, steps.pop("lint"), steps.pop("format"), steps.pop("types")],
+        "tests": [sync, shlex.split(tlc.FETCH), steps.pop("tests")],
+        "go": [sync, go_fetch, steps.pop("go")],
+    }
+    assert steps == {}
 
 
-def test_every_job_of_both_workflows_runs_on_a_runner_ci_local_stands_in_for():
+# A sixth Mac job would wait for one of the 5 GitHub runs at once for an account.
+def test_every_part_of_the_tests_is_a_job_of_its_own_and_one_push_starts_no_more_than_5_mac_jobs():
+    jobs = ci_local.workflow("check")["jobs"]
+    tests = ci_local.each("tests", jobs["tests"])
+    assert [(name, runs(job)[-1][-2:]) for name, job in tests] == [
+        (f"tests ({n})", ["--part", f"{n}/4"]) for n in (1, 2, 3, 4)
+    ]
+    on_a_mac = [
+        job
+        for name, matrix in jobs.items()
+        for _, job in ci_local.each(name, matrix)
+        if job["runs-on"] != "ubuntu-24.04"
+    ]
+    assert len(on_a_mac) <= 5
+
+
+def test_every_job_of_both_workflows_runs_on_a_runner_and_an_action_ci_local_stands_in_for_pinned_by_its_commit():
     jobs = [job for name in ("check", "release") for job in ci_local.workflow(name)["jobs"].values()]
     assert {job["runs-on"] for job in jobs} <= ci_local.RUNNER
+    uses = [step["uses"].split("@") for job in jobs for step in job["steps"] if "uses" in step]
+    assert {action for action, _ in uses} <= set(ci_local.USES)
+    assert all(re.fullmatch("[0-9a-f]{40}", commit) for _, commit in uses)
 
 
 def test_only_the_release_jobs_run_in_the_sandbox():

@@ -4,11 +4,12 @@ import os
 import subprocess
 import sys
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from threading import Thread
 from types import SimpleNamespace
 
 import pytest
+from local_server import LocalServer
 
 from unreel.addresses import PRIVATE_EXIT, is_public, own_networks
 from unreel.fetch import info, media
@@ -111,7 +112,7 @@ def site(tmp_path, net):
         def log_message(self, *_):
             pass
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Site)
+    server = LocalServer(("127.0.0.1", 0), Site)
     Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
     lock = os.open(tmp_path / "lock", os.O_CREAT | os.O_WRONLY)
     record = Record(Settings(library=tmp_path / "library"), "abc")

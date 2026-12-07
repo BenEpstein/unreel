@@ -12,8 +12,59 @@ concurrency:
   group: check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every test runs on a Mac: unreel loads macOS's own libraries. One push starts 5 Mac jobs, the most GitHub runs at
+# once for an account, so a sixth would wait for one of them.
 jobs:
-  check:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          # Restoring uv's cache takes longer than the downloads it saves.
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked mypy
+
+  tests:
+    runs-on: macos-15
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          # Restoring uv's cache takes longer than the downloads it saves.
+          enable-cache: false
+      - id: kept
+        run: |
+          echo "ocr=${TMPDIR%/}/unreel-ocr-tests" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+      # What a Mac keeps from one run of the tests to the next: TLC's outcome for each spec and config, and the OCR
+      # tool built from each source by each compiler. Each is named by what made it, so a changed one is made again,
+      # and saved again once the tests, the source or the runner's image changes.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/unreel/tla/outcomes
+            ${{ steps.kept.outputs.ocr }}
+          key: tests-${{ matrix.part }}of4-${{ steps.kept.outputs.image }}-${{ hashFiles('tests/formal/**', 'tests/test_formal.py', 'tests/test_screen_drawn.py', 'src/unreel/model/ocr.swift', 'uv.lock') }}
+          restore-keys: tests-${{ matrix.part }}of4-
+      - run: uv sync --locked
+      - run: uv run --locked python tests/formal/tlc.py fetch
+      - run: uv run --locked pytest -q -n 4 --part ${{ matrix.part }}/4
+
+  go:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
@@ -21,11 +72,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          # Restoring uv's cache takes longer than the downloads it saves.
+          enable-cache: false
+      # Go, the Funnel node's modules and what Go built from them.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/unreel/go
+          key: go-${{ hashFiles('src/unreel/setup.py', 'src/unreel/funnel.py', 'src/unreel/funnel_go/go.mod', 'src/unreel/funnel_go/go.sum') }}
       - run: uv sync --locked
-      - run: uv run --locked python tests/formal/tlc.py fetch
       - run: uv run --locked python hooks/go.py fetch
-      - run: uv run --locked ruff check .
-      - run: uv run --locked ruff format --check .
-      - run: uv run --locked mypy
-      - run: uv run --locked pytest -q -n 4
       - run: uv run --locked hooks/go.py test

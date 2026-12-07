@@ -341,6 +341,10 @@ _Avoid_: budget, row
 Lint, format, types, tests and the Funnel node's Go tests, with no network and no model: what every push runs.
 _Avoid_: quick check
 
+**Part**:
+One of the equal shares GitHub splits the tests into, each run on a Mac runner of its own: `pytest --part 2/4`. A file's tests go round the parts by name, so every test is in one part.
+_Avoid_: shard
+
 **Break**:
 One small edit to a line a branch changes, made on purpose by `hooks/breaks.py` to see whether a test catches it. A break no test catches is a test that cannot fail.
 _Avoid_: mutant
