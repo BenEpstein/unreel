@@ -261,6 +261,17 @@ def test_a_limit_or_a_broken_job_reaches_attention_with_its_id(log: Log) -> None
     assert len(entries) == 3
 
 
+def test_a_guard_trips_once_per_job_however_often_its_wait_is_logged(log: Log) -> None:
+    at = NOW - DAY - timedelta(minutes=30)
+    for id, lines in (("a", 3), ("b", 1), ("a", 1)):
+        log.emit(at, id, "worker_start", pid=1, attempt=1)
+        for gb in range(lines):
+            log.emit(at, id, "guard", rule="headroom", waiting_for=f"free disk 19.{gb} GB is under 20 GB")
+            at += timedelta(minutes=30)
+        log.emit(at, id, "worker_end", state="failed", duration_s=600.0)
+    assert log.report()["now"]["limits"]["guard_trips"] == {"top": [{"rule": "headroom", "n": 3}], "total": 3}
+
+
 @pytest.mark.parametrize("reason", ["fetch_error", "not_set_up"])
 def test_a_site_or_machine_failure_reaches_attention(log: Log, reason: str) -> None:
     log.job(NOW - timedelta(hours=1), "first", reason=reason)
