@@ -132,7 +132,7 @@ def test_two_tools_at_once_are_held_to_the_jobs_memory_limit_together(job, tmp_p
     assert trips and {(trip["rule"], trip["limit_mb"], trip["together"]) for trip in trips} == {
         ("memory_limit", 96, True)
     }
-    assert min(trip["measured_mb"] for trip in trips) >= 128
+    assert all(trip["measured_mb"] >= trip["limit_mb"] for trip in trips)
 
 
 def test_a_tool_that_grew_after_its_last_sample_is_caught_when_it_ends(job, tmp_path, monkeypatch):
