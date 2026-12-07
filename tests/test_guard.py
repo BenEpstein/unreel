@@ -300,7 +300,7 @@ def test_a_job_waits_for_disk_at_most_disk_wait_s_of_one_unbroken_shortage(job, 
     made = job(disk_wait_s=20)
     clock = [0.0]
     low = "free disk 1.0 GB is under 20 GB"
-    disk_at = {0: low, 10: low, 20: None, 30: low, 40: low, 50: low}
+    disk_at = {0.0: low, 10.0: low, 20.0: None, 30.0: low, 40.0: low, 50.0: low}
     monkeypatch.setattr(guard, "time", SimpleNamespace(monotonic=lambda: clock[0]))
     monkeypatch.setattr(guard, "disk_problem", lambda _settings: disk_at[clock[0]])
     monkeypatch.setattr(guard, "headroom_problem", lambda _settings: disk_at[clock[0]] or "memory pressure level 2")
