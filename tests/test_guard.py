@@ -403,7 +403,6 @@ def test_a_reused_pid_that_names_a_group_whose_leader_exited_is_not_killed(group
 JOB = """
 import os, sys, time
 from pathlib import Path
-from types import SimpleNamespace
 from unreel import machine
 from unreel.model.guard import Job
 from unreel.settings import Settings
@@ -441,7 +440,6 @@ def test_a_server_left_by_a_dead_worker_and_a_dead_ocr_is_killed(tmp_path):
 TWO_TOOLS = """
 import os, sys, threading, time
 from pathlib import Path
-from types import SimpleNamespace
 from unreel import machine
 from unreel.model.guard import Job
 from unreel.settings import Settings
