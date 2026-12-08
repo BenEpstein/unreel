@@ -56,6 +56,7 @@ class LoggedJob:
     reason: str | None = None
     state: str = ""
     job_s: float | None = None
+    trips: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -137,11 +138,19 @@ class Log:
             case "suspect_dropped":
                 self.record(id).suspects.pop(row["note"], None)
             case "guard" if not row.get("cleared"):
-                self.guards.append(Guard(at, id, row["rule"]))
+                self._trip(Guard(at, id, row["rule"]), job)
             case "machine_read_failed":
-                self.guards.append(Guard(at, id, event))
+                self._trip(Guard(at, id, event), job)
             case "control_reel" if not row["ok"]:
                 self.control_misses.append(at)
+
+    def _trip(self, guard: Guard, job: LoggedJob | None) -> None:
+        if job and guard.rule in job.trips:
+            self.guards[job.trips[guard.rule]] = guard
+            return
+        if job:
+            job.trips[guard.rule] = len(self.guards)
+        self.guards.append(guard)
 
     def _worker_line(self, job: LoggedJob, row: dict[str, Any]) -> None:
         if row["event"] == "worker_turn":

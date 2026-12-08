@@ -65,7 +65,8 @@ Fields:
     readable_done_pct      the same without unreadable links (dead, restricted, no video...) and stopped jobs
     job_s, queue_wait_s    time of a finished job without its wait, and the wait for a turn
     free_mb, swap_used_mb  the machine when the job got its turn
-  now.limits         guard trips by rule, jobs past 90% of their memory limit, Instagram blocks, control reel misses
+  now.limits         guard trips by rule, once per job, jobs past 90% of their memory limit, Instagram blocks,
+                     control reel misses
   now.slowest, last_failure   one id each, for `unreel log`
   trend.periods      the newest 5 days or weeks (--by), with `total` periods in the log
     jobs, done_pct, failures   volume and failure mix
