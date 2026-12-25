@@ -452,8 +452,8 @@ def fetch_go(folder: Path) -> None:
         GO_SHA256,
         GO_SIZE,
     )
-    # The tarball goes only once Go is unpacked, so one still here is an unpack cut short.
-    if tarball.file.exists() or not _go(folder).exists():
+    unpack_cut_short = tarball.file.exists()
+    if unpack_cut_short or not _go(folder).exists():
         _download(tarball)
         subprocess.run(["tar", "-xzf", str(tarball.file), "-C", str(folder)], check=True)
         tarball.file.unlink()

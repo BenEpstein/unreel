@@ -310,15 +310,13 @@ def test_a_go_whose_unpack_was_cut_short_is_unpacked_again(tmp_path, monkeypatch
         at.mkdir(parents=True)
     program(staged / "bin" / "go", GO)
     (staged / "last").write_text("the last file")
+    packed = tmp_path / "packed.tar.gz"
+    subprocess.run(["tar", "-czf", str(packed), "-C", str(staged.parent), "go"], check=True)
 
     def download(tarball: setup.Download) -> None:
-        subprocess.run(["tar", "-czf", str(tarball.file), "-C", str(staged.parent), "go"], check=True)
+        shutil.copyfile(packed, tarball.file)
 
-    run = subprocess.run
-
-    def cut_short(command: list[str], **options: Any) -> Any:
-        if command[:2] != ["tar", "-xzf"]:
-            return run(command, **options)
+    def cut_short(*_: object, **__: object) -> None:
         program(folder / "go" / "bin" / "go", GO)
         raise KeyboardInterrupt
 

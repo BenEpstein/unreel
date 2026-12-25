@@ -130,22 +130,18 @@ def build(settings: Settings, drafts: list[Draft]) -> dict[str, Any]:
             "no benchmark file is marked for the references. Mark one with `hooks/benchmark.py add --reference`"
         )
     home.mkdir(parents=True, exist_ok=True)
-    index = [entry for draft in drafts for entry in _write(settings, draft)]
-    write_json(home / "index.json", index)
-    return _instructed(home, index)
+    return _add(settings, drafts, [])
 
 
-def _instructed(home: Path, entries: list[dict[str, Any]]) -> dict[str, Any]:
-    minutes = sum(entry["end"] - entry["start"] for entry in entries) / 60
+def _add(settings: Settings, drafts: list[Draft], entries: list[dict[str, Any]]) -> dict[str, Any]:
+    home = folder(settings)
+    added = [entry for draft in drafts for entry in _write(settings, draft)]
+    write_json(home / "index.json", [*entries, *added])
+    minutes = sum(entry["end"] - entry["start"] for entry in added) / 60
     if not (instructions := home / INSTRUCTIONS_NAME).exists():
-        said = Template(INSTRUCTIONS.read_text()).substitute(files=len(entries), minutes=round(minutes), folder=home)
+        said = Template(INSTRUCTIONS.read_text()).substitute(files=len(added), minutes=round(minutes), folder=home)
         instructions.write_text(said)
-    return {
-        "references": str(home),
-        "files": len(entries),
-        "audio_minutes": round(minutes, 1),
-        "read": INSTRUCTIONS_NAME,
-    }
+    return {"references": str(home), "files": len(added), "audio_minutes": round(minutes, 1), "read": INSTRUCTIONS_NAME}
 
 
 CUE = re.compile(r"^(?:(\d+):)?(\d\d):(\d\d\.\d+) --> (?:(\d+):)?(\d\d):(\d\d\.\d+)")
@@ -193,9 +189,7 @@ def add_drafts(settings: Settings, draft: Draft) -> dict[str, Any]:
         raise SystemExit(
             f"the references have {draft.name} already, and it may be a person's work: nothing was changed"
         )
-    added = _write(settings, draft)
-    write_json(index, [*entries, *added])
-    return _instructed(home, added)
+    return _add(settings, [draft], entries)
 
 
 def add_whole(settings: Settings, name: str, id: str, audio_s: float, text: str) -> dict[str, Any]:

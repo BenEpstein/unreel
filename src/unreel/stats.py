@@ -57,6 +57,7 @@ class LoggedJob:
     state: str = ""
     job_s: float | None = None
     trips: dict[str, int] = field(default_factory=dict)
+    suspects: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -117,12 +118,14 @@ class Log:
                 record = self.record(id)
                 record.source = record.source or row["source"]
                 if row["decision"] == "new":
-                    record.suspects.clear()
+                    record.suspects = {}
             case "worker_start":
                 if job:
                     self._close(job, "killed")
                 record = self.record(id)
-                record.jobs.append(LoggedJob(id, at, at, bool(record.jobs), version=row.get("version")))
+                record.jobs.append(
+                    LoggedJob(id, at, at, bool(record.jobs), version=row.get("version"), suspects=record.suspects)
+                )
             case "worker_turn" | "worker_end" | "tool":
                 if job:
                     self._worker_line(job, row)
@@ -394,13 +397,13 @@ def _period(at: datetime, by: Period) -> str:
 def _trend_row(log: Log, label: str, by: Period, flags: int) -> dict[str, Any]:
     jobs = [job for job in log.jobs if _period(job.ended, by) == label]
     failed = [job for job in jobs if job.state != "done"]
-    done_ids = {job.id for job in jobs if job.state == "done"}
+    suspects_of_done = {job.id: job.suspects for job in jobs if job.state == "done"}
     chunks = [chunk for chunk in log.chunks if _period(chunk.at, by) == label]
     links = [job for job in jobs if not log.records[job.id].is_file]
     fetch_failed = sum(job.state != "done" and _failed(job) in FETCH_REASONS for job in links)
     reasons = Counter(_failed(job) for job in failed)
     versions = Counter(job.version for job in jobs if job.version)
-    suspect = sum(bool(log.records[id].suspects) for id in done_ids)
+    suspect = sum(map(bool, suspects_of_done.values()))
     return {
         "period": label,
         "jobs": len(jobs),
@@ -420,8 +423,8 @@ def _trend_row(log: Log, label: str, by: Period, flags: int) -> dict[str, Any]:
             "retries": sum(job.repeat for job in jobs),
         },
         "trust": {
-            "suspect_pct": share(suspect, len(done_ids)),
-            "flags_per_100": share(flags, len(done_ids)),
+            "suspect_pct": share(suspect, len(suspects_of_done)),
+            "flags_per_100": share(flags, len(suspects_of_done)),
         },
         "versions": _top(versions, "version"),
     }

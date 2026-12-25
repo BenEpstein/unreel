@@ -27,7 +27,7 @@ from .pins import Model, ScreenRole
 
 Ocr = Literal["apple-vision", "surya-2.5", "text-layer"]
 SeenIn = Literal["marks", "metadata", "pages"]
-HebrewFrom = Literal["speech", "marks", "metadata", "pages"]
+HebrewFrom = Literal["speech", SeenIn]
 VISION: Ocr = pins.VISION
 SURYA: Ocr = "surya-2.5"
 TEXT_LAYER: Ocr = "text-layer"

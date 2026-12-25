@@ -270,7 +270,8 @@ def _too_long(record: dict[str, Any], tokens: int) -> str:
         *(at for picture in record["pictures"] for at in (picture["from"], picture["to"])),
     ]
     first, last = min(times), max(times)
-    span = max(60, int((last - first) * room) // 60 * 60)
+    fits = int((last - first) * room)
+    span = fits // 60 * 60 or max(1, fits)
     return (
         f"{said} Its lines run from {first:g} to {last:g} s: call show with from and to, about {span} s apart, "
         f"such as from={first:g} and to={first + span:g}"

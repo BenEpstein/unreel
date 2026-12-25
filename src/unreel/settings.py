@@ -440,8 +440,9 @@ def save(values: dict[str, Any]) -> list[dict[str, Any]]:
         except tomllib.TOMLDecodeError:
             saved = False
         if not saved:
-            by_hand = f"the default of {name}, remove it" if value is None else f"{line}, write it"
-            raise SystemExit(f"{path}: could not save {by_hand} there by hand")
+            if value is None:
+                raise SystemExit(f"{path}: could not remove {name}, remove it there by hand")
+            raise SystemExit(f"{path}: could not save {line}, write it there by hand")
     new = _parse(after, path)
     path.parent.mkdir(parents=True, exist_ok=True)
     written = path.with_name(path.name + ".tmp")

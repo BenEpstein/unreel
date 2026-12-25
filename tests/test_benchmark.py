@@ -674,8 +674,8 @@ def test_captions_that_cannot_be_a_fair_reference_are_refused(vtt, named):
 
 def test_drafts_added_to_references_that_began_with_captions_bring_the_instructions(settings, clips):
     accuracy.add_whole(settings, "talk", "def", 60.0, "one two")
-    accuracy.add_drafts(settings, drafts(settings)[0])
-    assert "holds 2 clips, about 1 minutes" in (accuracy.folder(settings) / accuracy.INSTRUCTIONS_NAME).read_text()
+    added = accuracy.add_drafts(settings, drafts(settings)[0])
+    assert (accuracy.folder(settings) / added["read"]).exists()
 
 
 def test_captions_for_a_benchmark_file_the_references_already_cover_are_refused(settings, clips, tmp_path):

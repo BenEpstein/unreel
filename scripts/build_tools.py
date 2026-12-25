@@ -212,9 +212,8 @@ def funnel_notices(folder: Path) -> str:
         # Go's own packages have no module, and unreel's own has no version.
         if not module or not module[1]:
             continue
-        name, version, folder_of_module = module
-        root = Path(folder_of_module)
-        _, files = modules.setdefault(f"{name} {version}", (root, licence_files(root)))
+        root = Path(module[2])
+        _, files = modules.setdefault(f"{module[0]} {module[1]}", (root, licence_files(root)))
         at = Path(package)
         while at != root:
             files += [file for file in licence_files(at) if file not in files]

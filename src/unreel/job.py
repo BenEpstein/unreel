@@ -70,7 +70,6 @@ def work(settings: Settings, id: str, device: str | None = None) -> None:
 def _read_machine(record: Record, read: Callable[[], dict[str, Any]]) -> dict[str, Any]:
     try:
         return read()
-    # machine.version ends a command with SystemExit when unreel was installed from a folder. A job goes on without it.
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, SystemExit) as error:
         record.events.emit("machine_read_failed", detail=f"{type(error).__name__}: {error}"[:300])
         return {}

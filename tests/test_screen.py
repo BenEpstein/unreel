@@ -171,8 +171,7 @@ def test_upscaled_frames_keep_their_names_even_as_ffmpeg_numbers_and_each_its_ow
     for n, (name, size) in enumerate(sizes.items(), start=1):
         Image.new("L", size, n * 60).save(frames / name)
 
-    def ffmpeg(self, cmd, log):
-        """As the real one: every picture of one run comes out in the first one's size."""
+    def ffmpeg_scaling_all_to_the_first_size(self, cmd, log):
         out = Path(cmd[-1])
         read = [Image.open(file) for file in sorted(Path(cmd[cmd.index("-i") + 1]).parent.glob("*.jpg"))]
         width, height = read[0].size
@@ -180,7 +179,7 @@ def test_upscaled_frames_keep_their_names_even_as_ffmpeg_numbers_and_each_its_ow
             picture.resize((width * 2, height * 2)).save(out.parent / (out.name % i))
         return Result(0, "", "", 0)
 
-    monkeypatch.setattr(Job, "run", ffmpeg)
+    monkeypatch.setattr(Job, "run", ffmpeg_scaling_all_to_the_first_size)
     made = {file.name: Image.open(file) for file in screen.upscaled_2x(job, frames).iterdir()}
     assert {name: picture.size for name, picture in made.items()} == {
         "000000002.jpg": (80, 40),

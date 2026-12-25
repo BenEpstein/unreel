@@ -345,14 +345,14 @@ def test_a_done_share_below_three_standard_errors_of_its_usual_reaches_attention
     assert [entry["key"] for entry in result["attention"]] == keys
 
 
-def test_a_clean_reread_of_a_forgotten_record_is_not_suspect(log: Log) -> None:
+def test_a_clean_reread_of_a_forgotten_record_is_not_suspect_and_its_first_read_stays_so(log: Log) -> None:
     several(log, "talk", [10.0] * 10, NOW - 8 * DAY)
     for i in range(10):
         log.emit(NOW - 8 * DAY, f"talk{i}", "suspect", chunk=0, note="few words")
         log.emit(NOW - 7 * DAY, f"talk{i}", "forgotten", by="keep_days")
-    assert log.report()["trend"]["periods"][-1]["trust"]["suspect_pct"]["value"] == 100.0
     several(log, "talk", [10.0] * 10, NOW - timedelta(hours=2))
-    assert log.report()["trend"]["periods"][-1]["trust"]["suspect_pct"]["value"] == 0.0
+    periods = log.report()["trend"]["periods"]
+    assert [period["trust"]["suspect_pct"]["value"] for period in periods] == [100.0, 0.0]
 
 
 def test_the_last_failure_is_the_one_that_ended_last_not_a_killed_one_found_later(log: Log) -> None:
