@@ -10,6 +10,7 @@ A bot hands `unreel '<link>'` a link to a public post of Instagram or X: an imag
 - `post-show` lists each picture with `item` and `file`, no `from` or `to`.
 - `post-x-text` reads an X text post: its text, no picture.
 - `post-x-long` keeps a long X post's full text, past the 280 characters X cuts at.
+- `post-x-article` reads an X Article post to its title, opening and cover, with a gap that says the rest needs a login.
 
 ## How to get to it (user POV)
 
