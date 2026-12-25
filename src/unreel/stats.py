@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Literal, NamedTuple, TypedDict
 
 from .settings import Settings
-from .source import is_url
+from .source import is_instagram, is_url
 from .store import REASONS
 
 SCHEMA = 4
@@ -116,6 +116,8 @@ class Log:
             case "request" if id:
                 record = self.record(id)
                 record.source = record.source or row["source"]
+                if row["decision"] == "new":
+                    record.suspects.clear()
             case "worker_start":
                 if job:
                     self._close(job, "killed")
@@ -341,7 +343,7 @@ def _now(log: Log, start: datetime, end: datetime) -> tuple[dict[str, Any], list
     near = [job for job in jobs if job.near_limit]
     timed = [job for job in done if job.job_s is not None]
     slowest = max(timed, key=lambda job: job.job_s or 0.0, default=None)
-    last_failure = failed[-1] if failed else None
+    last_failure = max(failed, key=lambda job: job.ended, default=None)
     rules = Counter(guard.rule for guard in guards)
     section: dict[str, Any] = {
         "done": len(done),
@@ -354,7 +356,9 @@ def _now(log: Log, start: datetime, end: datetime) -> tuple[dict[str, Any], list
                 "ids": list(dict.fromkeys(job.id for job in near))[:TOP],
                 "total": len(near),
             },
-            "instagram_blocked": sum(_failed(job) == "blocked" for job in failed),
+            "instagram_blocked": sum(
+                _failed(job) == "blocked" and is_instagram(log.records[job.id].source or "") for job in failed
+            ),
             "control_reel_misses": sum(start <= at <= end for at in log.control_misses),
         },
         "slowest": slowest and {"id": slowest.id, "job_s": slowest.job_s},

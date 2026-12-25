@@ -56,7 +56,7 @@ COVERED = {
         "unreel.model.screen:Beside.call_off": "0c5db3084a1e",
         "unreel.model.screen:_read_source": "aa6dad5b35f2",
         "unreel.model.screen:_vision": "c5a08e1d9cac",
-        "unreel.model.screen:_ocr": "4632831c74ce",
+        "unreel.model.screen:_ocr": "bf437ac96b7e",
         "unreel.model.screen:stage": "5a182cacdbd6",
         "unreel.model.words:transcribe": "74e0dc7e6298",
         "unreel.model.words:_hear": "c905d7ada492",

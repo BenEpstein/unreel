@@ -314,13 +314,17 @@ def test_a_go_whose_unpack_was_cut_short_is_unpacked_again(tmp_path, monkeypatch
     def download(tarball: setup.Download) -> None:
         subprocess.run(["tar", "-czf", str(tarball.file), "-C", str(staged.parent), "go"], check=True)
 
-    def cut_short(*_: object, **__: object) -> None:
+    run = subprocess.run
+
+    def cut_short(command: list[str], **options: Any) -> Any:
+        if command[:2] != ["tar", "-xzf"]:
+            return run(command, **options)
         program(folder / "go" / "bin" / "go", GO)
         raise KeyboardInterrupt
 
     monkeypatch.setattr(setup, "_download", download)
     with monkeypatch.context() as killed, pytest.raises(KeyboardInterrupt):
-        killed.setattr(setup.subprocess, "run", cut_short)
+        killed.setattr("unreel.setup.subprocess.run", cut_short)
         setup.fetch_go(folder)
     setup.fetch_go(folder)
     assert (folder / "go" / "last").read_text() == "the last file"

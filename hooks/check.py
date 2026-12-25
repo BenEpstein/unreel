@@ -627,9 +627,10 @@ def main_check(checkout: Path, rerun: str | None) -> int:
     if v.state != "Green":
         kept_theirs = "" if installs else "Your agents keep the unreel they had. "
         said += f"\n\n{kept_theirs}If main broke, open a revert PR of the merge before `{head[:7]}`."
-    keep(file, {"at": at, "state": v.state, "said": said, "wall_s": wall(began), "rerun": rerun})
     print(said)
+    # A kept result is reused with no status posted, so it is kept only once its status is.
     set_status(head, v.status, v.headline)
+    keep(file, {"at": at, "state": v.state, "said": said, "wall_s": wall(began), "rerun": rerun})
     return 0 if v.state == "Green" else 1
 
 

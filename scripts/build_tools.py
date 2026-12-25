@@ -197,7 +197,7 @@ def funnel_notices(folder: Path) -> str:
     """unreel's licence, Go's, and each linked module's: at its root, and in each linked package's folder up to it,
     where a module keeps the notice of code it took in."""
     go = setup._go(folder)
-    each = "{{with .Module}}{{.Path}} {{.Version}} {{.Dir}}{{end}}\t{{.Dir}}"
+    each = "{{with .Module}}{{.Path}}\t{{.Version}}\t{{.Dir}}\t{{end}}{{.Dir}}"
     listed = subprocess.run(
         [go, "list", "-deps", f"-tags={funnel.tags()}", "-f", each, "."],
         cwd=funnel.SOURCE,
@@ -208,11 +208,13 @@ def funnel_notices(folder: Path) -> str:
     ).stdout
     modules: dict[str, tuple[Path, list[Path]]] = {}
     for line in listed.splitlines():
-        module, _, package = line.partition("\t")
-        if not module or not (fields := module.split(" "))[1]:
+        *module, package = line.split("\t")
+        # Go's own packages have no module, and unreel's own has no version.
+        if not module or not module[1]:
             continue
-        root = Path(fields[2])
-        _, files = modules.setdefault(f"{fields[0]} {fields[1]}", (root, licence_files(root)))
+        name, version, folder_of_module = module
+        root = Path(folder_of_module)
+        _, files = modules.setdefault(f"{name} {version}", (root, licence_files(root)))
         at = Path(package)
         while at != root:
             files += [file for file in licence_files(at) if file not in files]

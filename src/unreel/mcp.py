@@ -257,6 +257,8 @@ def _too_long(record: dict[str, Any], tokens: int) -> str:
     if _is_post(record):
         items = [each["item"] for each in _placed(record)]
         first, last = min(items), max(items)
+        if first == last:
+            return f"{said} Its item {first} alone is too long, and from and to take whole items, so no part of it fits"
         count = max(1, int((last - first + 1) * room))
         return (
             f"{said} It is a post of items {first} to {last}: call show with from and to as items, about {count} "

@@ -430,6 +430,8 @@ def save(values: dict[str, Any]) -> list[dict[str, Any]]:
     for name, value in values.items():
         if value is None:
             after = re.sub(rf"(?m)^{name}\s*=.*\n?", "", after)
+            if name in tomllib.loads(after):
+                raise SystemExit(f"{path}: could not remove {name}, remove it there by hand")
             continue
         line = f"{name} = {json.dumps(value, ensure_ascii=False)}"
         if name in tomllib.loads(after):

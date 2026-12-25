@@ -641,8 +641,8 @@ def _draft(settings: Settings, benchmark_file: BenchmarkFile, out: Path) -> accu
         raise SystemExit(f"the run {out} has no transcript of {benchmark_file['name']}")
     if benchmark_file["kit"] is None:
         raise SystemExit(
-            f"{benchmark_file['name']} is not marked for the references. "
-            "Mark it with `hooks/benchmark.py add --reference`"
+            f"{benchmark_file['name']} is not marked for the references, and only a new file can be: add its media "
+            "under another name with `hooks/benchmark.py add <name> <file> --reference passages`, then run that"
         )
     media = settings.benchmark / "media" / benchmark_file["file"]
     return accuracy.Draft(

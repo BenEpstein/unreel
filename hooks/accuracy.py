@@ -132,10 +132,20 @@ def build(settings: Settings, drafts: list[Draft]) -> dict[str, Any]:
     home.mkdir(parents=True, exist_ok=True)
     index = [entry for draft in drafts for entry in _write(settings, draft)]
     write_json(home / "index.json", index)
-    minutes = sum(entry["end"] - entry["start"] for entry in index) / 60
-    said = Template(INSTRUCTIONS.read_text()).substitute(files=len(index), minutes=round(minutes), folder=home)
-    (home / INSTRUCTIONS_NAME).write_text(said)
-    return {"references": str(home), "files": len(index), "audio_minutes": round(minutes, 1), "read": INSTRUCTIONS_NAME}
+    return _instructed(home, index)
+
+
+def _instructed(home: Path, entries: list[dict[str, Any]]) -> dict[str, Any]:
+    minutes = sum(entry["end"] - entry["start"] for entry in entries) / 60
+    if not (instructions := home / INSTRUCTIONS_NAME).exists():
+        said = Template(INSTRUCTIONS.read_text()).substitute(files=len(entries), minutes=round(minutes), folder=home)
+        instructions.write_text(said)
+    return {
+        "references": str(home),
+        "files": len(entries),
+        "audio_minutes": round(minutes, 1),
+        "read": INSTRUCTIONS_NAME,
+    }
 
 
 CUE = re.compile(r"^(?:(\d+):)?(\d\d):(\d\d\.\d+) --> (?:(\d+):)?(\d\d):(\d\d\.\d+)")
@@ -185,8 +195,7 @@ def add_drafts(settings: Settings, draft: Draft) -> dict[str, Any]:
         )
     added = _write(settings, draft)
     write_json(index, [*entries, *added])
-    minutes = sum(entry["end"] - entry["start"] for entry in added) / 60
-    return {"references": str(home), "files": len(added), "audio_minutes": round(minutes, 1), "read": INSTRUCTIONS_NAME}
+    return _instructed(home, added)
 
 
 def add_whole(settings: Settings, name: str, id: str, audio_s: float, text: str) -> dict[str, Any]:

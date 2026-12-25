@@ -26,8 +26,8 @@ from .limits import PDF_MAX_CHARACTERS, PDF_MAX_PAGES
 from .pins import Model, ScreenRole
 
 Ocr = Literal["apple-vision", "surya-2.5", "text-layer"]
-SeenIn = Literal["marks", "metadata"]
-HebrewFrom = Literal["speech", "marks", "metadata"]
+SeenIn = Literal["marks", "metadata", "pages"]
+HebrewFrom = Literal["speech", "marks", "metadata", "pages"]
 VISION: Ocr = pins.VISION
 SURYA: Ocr = "surya-2.5"
 TEXT_LAYER: Ocr = "text-layer"
@@ -480,9 +480,11 @@ def count_marked(seen: list[list[VisionLine]]) -> int:
     return sum(any(is_mark(line) for line in lines) for lines in seen)
 
 
-def hebrew_seen(seen: list[list[VisionLine]], metadata_text: str) -> SeenIn | None:
+def hebrew_seen(seen: list[list[VisionLine]], metadata_text: str, pages_text: str = "") -> SeenIn | None:
     if HEBREW_LETTERS.search(metadata_text):
         return "metadata"
+    if HEBREW_LETTERS.search(pages_text):
+        return "pages"
     marked = count_marked(seen)
     if marked and marked >= min(MARKED_PICTURES, len(seen)) and marked >= MARKED_SHARE * len(seen):
         return "marks"
@@ -493,30 +495,35 @@ def upscaled_2x(job: Job, frames: Path) -> Path:
     bigger = frames.with_name("frames2x")
     shutil.rmtree(bigger, ignore_errors=True)
     bigger.mkdir()
-    names = sorted(frame.name for frame in frames.glob("*.jpg"))
-    cut = job.run(
-        [
-            job.settings.ffmpeg,
-            "-v",
-            "error",
-            "-nostdin",
-            "-pattern_type",
-            "glob",
-            "-i",
-            frames / "*.jpg",
-            "-vf",
-            "scale=iw*2:ih*2:flags=lanczos",
-            "-q:v",
-            "2",
-            bigger / "upscaled-%09d.jpg",
-        ],
-        frames.with_name("upscale"),
-    )
-    made = sorted(bigger.glob("upscaled-*.jpg"))
-    if cut.code != 0 or len(made) != len(names):
-        raise Failure("unreadable_media", cut.err.strip()[-300:] or f"ffmpeg upscaled {len(made)} of {len(names)}")
-    for frame, name in zip(made, names, strict=True):
-        frame.rename(bigger / name)
+    # ffmpeg scales every picture of one run to the size of its first, so each size gets its own run.
+    by_size: dict[tuple[int, int], list[str]] = {}
+    for frame in sorted(frames.glob("*.jpg")):
+        with Image.open(frame) as opened:
+            by_size.setdefault(opened.size, []).append(frame.name)
+    for names in by_size.values():
+        cut = job.run(
+            [
+                job.settings.ffmpeg,
+                "-v",
+                "error",
+                "-nostdin",
+                "-pattern_type",
+                "glob",
+                "-i",
+                _linked(frames, names, "one-size") / "*.jpg",
+                "-vf",
+                "scale=iw*2:ih*2:flags=lanczos",
+                "-q:v",
+                "2",
+                bigger / "upscaled-%09d.jpg",
+            ],
+            frames.with_name("upscale"),
+        )
+        made = sorted(bigger.glob("upscaled-*.jpg"))
+        if cut.code != 0 or len(made) != len(names):
+            raise Failure("unreadable_media", cut.err.strip()[-300:] or f"ffmpeg upscaled {len(made)} of {len(names)}")
+        for frame, name in zip(made, names, strict=True):
+            frame.rename(bigger / name)
     return bigger
 
 
@@ -652,7 +659,11 @@ def _ocrs(surya: bool) -> list[Ocr]:
 
 
 def _hebrew_off_gap(seen_in: SeenIn) -> str:
-    why = {"marks": "Vision left the marks of unread Hebrew", "metadata": "the metadata has Hebrew letters"}[seen_in]
+    why = {
+        "marks": "Vision left the marks of unread Hebrew",
+        "metadata": "the metadata has Hebrew letters",
+        "pages": "the pages' own text has Hebrew letters",
+    }[seen_in]
     return (
         f"{SCREEN_NOT_READ} in Hebrew, {why} and Hebrew is off: "
         f"run `{machine.command()} setup --with-hebrew`, then --reread-screen"
@@ -755,8 +766,8 @@ def _read_pdf(job: Job, pdf: Path, hebrew_speech: bool, metadata_text: str) -> S
     if scanned:
         need_files(s.ocr_tool)
         # Hebrew in the pages' own text has the OCR read the scanned pages as Hebrew too.
-        said = " ".join([metadata_text, *(text for _, lines in own for text, _ in lines)])
-        ocr = _ocr(job, frames, scanned, hebrew_speech, said, None)
+        pages_text = " ".join(text for _, lines in own for text, _ in lines)
+        ocr = _ocr(job, frames, scanned, hebrew_speech, metadata_text, None, pages_text)
         saved = _keep(job, frames, _every_item(ocr.shown))
     else:
         ocr, saved = OcrRead([], [], 0, [], None, [], "screen", None), 0
@@ -796,6 +807,7 @@ def _ocr(
     hebrew_speech: bool,
     metadata_text: str,
     words_ended: threading.Event | None,
+    pages_text: str = "",
 ) -> OcrRead:
     record, s = job.record, job.settings
     hebrew: HebrewFrom | None
@@ -805,7 +817,7 @@ def _ocr(
         hebrew = "speech"
     else:
         seen, peak = _vision(job, frames, count, words_ended, looks=True)
-        hebrew = hebrew_seen([seen[name]["lines"] for name in sorted(seen)], metadata_text)
+        hebrew = hebrew_seen([seen[name]["lines"] for name in sorted(seen)], metadata_text, pages_text)
         if hebrew and not s.with_hebrew and s.screen_model == VISION:
             gaps.append(_hebrew_off_gap(hebrew))
     role: ScreenRole = "hebrew_screen" if hebrew is not None and s.with_hebrew else "screen"

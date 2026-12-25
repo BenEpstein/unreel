@@ -488,6 +488,19 @@ def test_main_only_syncs_when_its_exact_files_passed_and_runs_the_fast_tests_whe
 
 
 @pytest.mark.usefixtures("main_head")
+def test_a_check_of_main_whose_status_did_not_reach_github_posts_it_when_run_again(repo, monkeypatch):
+    def offline(*_: object) -> None:
+        raise SystemExit("gh: error connecting to api.github.com")
+
+    Mac(monkeypatch)
+    monkeypatch.setattr(check, "set_status", offline)
+    with pytest.raises(SystemExit, match="error connecting"):
+        check.main_check(repo, None)
+    mac = Mac(monkeypatch)
+    assert (check.main_check(repo, None), mac.ran[-1]) == (0, "status success")
+
+
+@pytest.mark.usefixtures("main_head")
 @pytest.mark.parametrize(
     ("mac", "said"),
     [

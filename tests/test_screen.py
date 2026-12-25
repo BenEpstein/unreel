@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 import tool
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageStat
 from program import program
 
 from unreel import fetch, machine
@@ -164,22 +164,30 @@ def test_vision_lines_under_surya_text_or_unsure_are_dropped(vision_lines, surya
     ]
 
 
-def test_upscaled_frames_keep_their_names_even_where_they_look_like_ffmpeg_numbers(job, monkeypatch):
+def test_upscaled_frames_keep_their_names_even_as_ffmpeg_numbers_and_each_its_own_shape(job, monkeypatch):
     frames = job.record.scratch / "frames"
     frames.mkdir()
-    names = ["000000002.jpg", "000002002.jpg", "000004002.jpg"]
-    for name in names:
-        (frames / name).write_text(name)
+    sizes = {"000000002.jpg": (40, 20), "000002002.jpg": (20, 60), "000004002.jpg": (40, 20)}
+    for n, (name, size) in enumerate(sizes.items(), start=1):
+        Image.new("L", size, n * 60).save(frames / name)
 
     def ffmpeg(self, cmd, log):
+        """As the real one: every picture of one run comes out in the first one's size."""
         out = Path(cmd[-1])
-        for i, name in enumerate(names, start=1):
-            (out.parent / (out.name % i)).write_text(f"2x {name}")
+        read = [Image.open(file) for file in sorted(Path(cmd[cmd.index("-i") + 1]).parent.glob("*.jpg"))]
+        width, height = read[0].size
+        for i, picture in enumerate(read, start=1):
+            picture.resize((width * 2, height * 2)).save(out.parent / (out.name % i))
         return Result(0, "", "", 0)
 
     monkeypatch.setattr(Job, "run", ffmpeg)
-    bigger = screen.upscaled_2x(job, frames)
-    assert {f.name: f.read_text() for f in bigger.iterdir()} == {name: f"2x {name}" for name in names}
+    made = {file.name: Image.open(file) for file in screen.upscaled_2x(job, frames).iterdir()}
+    assert {name: picture.size for name, picture in made.items()} == {
+        "000000002.jpg": (80, 40),
+        "000002002.jpg": (40, 120),
+        "000004002.jpg": (80, 40),
+    }
+    assert [round(ImageStat.Stat(made[name]).mean[0], -1) for name in sizes] == [60, 120, 180]
 
 
 SPOKEN = [{"start": 0.0, "end": 4.0, "text": "hello"}]
@@ -1845,7 +1853,18 @@ def test_a_frame_left_from_an_earlier_read_is_not_read_again(job, tools, tmp_pat
     assert [picture.name for picture in job.record.pictures.iterdir()] == ["item-1.jpg"]
 
 
-def test_hebrew_in_a_pages_own_text_has_surya_read_the_scanned_pages(job, tools, tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "with_hebrew, ran, ocr, gaps",
+    [
+        (True, ["unreel-ocr", "surya", "ffmpeg", "unreel-ocr"], "text-layer+surya-2.5+apple-vision", []),
+        (False, ["unreel-ocr"], "text-layer+apple-vision", ["the pages' own text has Hebrew letters"]),
+    ],
+    ids=["hebrew_on", "hebrew_off"],
+)
+def test_hebrew_in_a_pages_own_text_has_surya_read_the_scanned_pages_or_is_named_as_why_not(
+    job, tools, tmp_path, monkeypatch, with_hebrew, ran, ocr, gaps
+):
+    job.record.settings = dataclasses.replace(job.settings, with_hebrew=with_hebrew)
     tools.surya = [CAPTION]
     real = tools.run
 
@@ -1859,8 +1878,9 @@ def test_hebrew_in_a_pages_own_text_has_surya_read_the_scanned_pages(job, tools,
 
     monkeypatch.setattr(Job, "run", staticmethod(run))
     read_pdf(job, tmp_path, [None, None])
-    assert tools.names() == ["unreel-ocr", "surya", "ffmpeg", "unreel-ocr"]
-    assert read_json(job.record.metadata_file)["screen"]["ocr"] == "text-layer+surya-2.5+apple-vision"
+    assert tools.names() == ran
+    assert read_json(job.record.metadata_file)["screen"]["ocr"] == ocr
+    assert job.record.status()["gaps"] == ["no audio track: a PDF", *map(hebrew_off_gap, gaps)]
 
 
 def test_a_scanned_page_is_rendered_with_its_shorter_side_at_screen_max_side(job, tools, tmp_path, monkeypatch):
