@@ -4,6 +4,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import pytest
+from model_warning import MODEL_WORDS
 
 from unreel.model import limits, words
 from unreel.settings import FIXED, Settings
@@ -16,7 +17,6 @@ MODEL_FILES = ("whisper_cli", "llama_server", "ocr_tool", r"pins\.(DEFAULTS?|VAD
 PROGRAMS = ("whisper-cli", "llama-server", "unreel-ocr", r"unreel\.model\.surya_child")
 GUARD_WORDS = ("rusage", "footprint", "killpg")
 YT_DLP_FORMATS = (r'"-f"', r'"-S"', "--format")
-MODEL_LIBRARIES = {"surya", "torch", "mlx"}
 NAMES_OUTSIDE = {
     "settings.py": (*LIMITS, *MODEL_FILES, "whisper-cli", "llama-server", "unreel-ocr"),
     "setup.py": MODEL_FILES,
@@ -62,7 +62,8 @@ def imports(file: Path) -> list[str]:
         if isinstance(node, ast.Import):
             found += [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
-            found += [f"{'.' * node.level}{node.module or ''}.{alias.name}" for alias in node.names]
+            module = "." * node.level + (f"{node.module}." if node.module else "")
+            found += [module + alias.name for alias in node.names]
     return found
 
 
@@ -73,7 +74,7 @@ def test_only_a_child_file_loads_a_model_library_and_no_file_imports_a_child_fil
             parts = name.split(".")
             if any(part.endswith("_child") for part in parts):
                 wrong.append(f"{file.name} imports {name}: run it as its own process with guard.Job.run")
-            if parts[0] in MODEL_LIBRARIES and not file.stem.endswith("_child"):
+            if MODEL_WORDS.search(parts[0]) and not file.stem.endswith("_child"):
                 wrong.append(f"{file.name} imports {name}: load it in a *_child.py file, run with guard.Job.run")
     assert wrong == [], "a model runs in its own process, so its memory limit can stop it"
 

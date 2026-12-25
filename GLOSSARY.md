@@ -180,7 +180,7 @@ One program a stage runs, such as yt-dlp or whisper.cpp.
 _Avoid_: step, command (that is one of unreel's own)
 
 **Child file**:
-A file of unreel's own that runs only as a tool, in its own process, so that its memory limit can stop it. Its name ends in `_child`, such as `surya_child.py`. No other file imports it, and only a child file imports a model library.
+A file of unreel's own that loads a model library, such as `surya_child.py`. It runs only as a tool, in its own process, so that its memory limit can stop the model.
 
 **Turn**:
 One job at a time on the Mac. The others wait their turn.
