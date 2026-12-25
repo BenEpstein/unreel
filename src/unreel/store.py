@@ -249,6 +249,24 @@ class Record:
             shutil.rmtree(self.scratch)
         return self.update(state="failed", error=error)
 
+    def crash(self) -> Status:
+        log = self.worker_log
+        said = log.read_text(errors="replace").strip()[-300:] if log.exists() else ""
+        return self.fail(
+            Failure("crashed", f"the worker died. worker.log ends with: {said}" if said else "the worker died")
+        )
+
+    def fail_if_worker_died(self) -> Status | None:
+        status = self.status()
+        if status is None or status["state"] != "running" or (lock := try_lock(self.lock_file)) is None:
+            return status
+        try:
+            status = self.status()
+            assert status is not None
+            return self.crash() if status["state"] == "running" else status
+        finally:
+            os.close(lock)
+
     def _restore_before_reread(self, before: dict[str, Any], failure: Failure) -> Status:
         self.events.emit("reread_failed", reason=failure.reason, detail=failure.detail)
         write_json(self.metadata_file, before["metadata"])
@@ -285,7 +303,7 @@ class Record:
             os.close(lock)
 
     def view(self) -> dict[str, Any]:
-        status = self.status()
+        status = self.fail_if_worker_died()
         assert status is not None
         return {
             "id": self.id,
@@ -340,6 +358,8 @@ def admit(
             "gaps": [],
         }
     refuse_change(status, lang, metadata or {})
+    if status["state"] == "running":
+        return "crashed", None
     if reread_screen:
         if status["state"] != "done":
             raise SystemExit(f"{status['id']} is {status['state']}: --reread-screen is for a finished record")
@@ -355,8 +375,6 @@ def admit(
         }
     if status["state"] == "done":
         return "already_done", None
-    if status["state"] == "running":
-        return "crashed", None
     return "retry", {
         **status,
         **queued,

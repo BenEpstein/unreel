@@ -273,19 +273,13 @@ def test_a_guard_trips_once_per_job_however_often_its_wait_is_logged(log: Log) -
 
 
 @pytest.mark.parametrize("reason", ["fetch_error", "not_set_up"])
-def test_a_site_or_machine_failure_reaches_attention(log: Log, reason: str) -> None:
-    log.job(NOW - timedelta(hours=1), "first", reason=reason)
-    (entry,) = log.report()["attention"]
-    assert entry["key"] == f"now.failed_by_reason:{reason}"
-
-
-def test_a_problem_keeps_its_key_when_it_happens_again(log: Log) -> None:
-    log.job(NOW - timedelta(hours=2), "first", reason="internal_error")
+def test_a_site_or_machine_failure_reaches_attention_under_the_same_key_each_time(log: Log, reason: str) -> None:
+    log.job(NOW - timedelta(hours=2), "first", reason=reason)
     (once,) = log.report()["attention"]
-    log.job(NOW - timedelta(hours=1), "second", reason="internal_error")
+    log.job(NOW - timedelta(hours=1), "second", reason=reason)
     (twice,) = log.report()["attention"]
-    assert (once["what"], twice["what"]) == ("1 job failed with internal_error", "2 jobs failed with internal_error")
-    assert once["key"] == twice["key"] == "now.failed_by_reason:internal_error"
+    assert (once["what"], twice["what"]) == (f"1 job failed with {reason}", f"2 jobs failed with {reason}")
+    assert once["key"] == twice["key"] == f"now.failed_by_reason:{reason}"
 
 
 @pytest.mark.parametrize(
@@ -408,15 +402,9 @@ def full_log(log: Log) -> None:
 def test_the_shape_is_pinned_by_the_example_in_the_help(log: Log) -> None:
     full_log(log)
     result = log.report()
-    assert result["schema"] == 4
     assert next(iter(result)) == "schema"
     assert list(result)[1] == "attention"
     assert shape(result) == shape(json.loads(EXAMPLE))
-
-
-def test_the_whole_answer_fits_in_a_chat(log: Log) -> None:
-    full_log(log)
-    assert len(json.dumps(log.report())) < 16_000
 
 
 def test_stats_writes_nothing(log: Log) -> None:

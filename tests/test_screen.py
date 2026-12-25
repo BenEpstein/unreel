@@ -658,18 +658,18 @@ def test_a_reread_that_fails_keeps_the_screen_the_record_had(
     kept_the_record(job.record, gaps, reason, detail)
 
 
-@pytest.mark.parametrize("state", ["running", "failed"])
-def test_only_a_finished_record_can_have_its_screen_read_again(state):
-    status = {"id": "abc", "state": state, "lang": None, "attempts": 1}
+def test_only_a_finished_record_can_have_its_screen_read_again():
+    status = {"id": "abc", "state": "failed", "lang": None, "attempts": 1}
     with pytest.raises(SystemExit, match="for a finished record"):
         admit(status, Source("abc", "url", "https://example.com/a"), None, True, {})
 
 
-def test_a_reread_whose_worker_died_keeps_the_screen_the_record_had(job, monkeypatch, tmp_path):
+@pytest.mark.parametrize("reread_screen", [False, True], ids=["read", "read with --reread-screen"])
+def test_a_reread_whose_worker_died_keeps_the_screen_the_record_had(job, monkeypatch, tmp_path, reread_screen):
     source, gaps = finished_for_reread(job, tmp_path)
     monkeypatch.setattr("unreel.cli.source_for", lambda arg: source)
     monkeypatch.setattr("unreel.cli._start_worker", lambda record, lock, device: None)
-    request(job.settings, source.ref, None)
+    request(job.settings, source.ref, None, reread_screen)
     kept_the_record(job.record, gaps, "crashed", "the worker died")
 
 

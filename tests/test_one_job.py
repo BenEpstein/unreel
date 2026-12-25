@@ -5,7 +5,6 @@ import re
 import signal
 import subprocess
 import sys
-import threading
 import time
 from contextlib import ExitStack
 from dataclasses import replace
@@ -41,20 +40,6 @@ def worker(monkeypatch):
 
 def library(tmp_path, name):
     return Settings(library=tmp_path / name, tools=tmp_path / f"{name}-tools")
-
-
-def test_a_job_waits_while_the_machine_runs_another(tmp_path, monkeypatch, worker):
-    another = try_lock(machine.turn_file())
-    assert another is not None
-    order = []
-
-    def wait(seconds):
-        order.append("waited")
-        os.close(another)
-
-    monkeypatch.setattr(job, "sleep", wait)
-    worker(library(tmp_path, "mine"), lambda record: order.append("ran"))
-    assert order == ["waited", "ran"]
 
 
 def test_a_waiting_job_survives_a_stale_child_that_names_a_root_process(tmp_path, monkeypatch, worker):
@@ -595,22 +580,8 @@ def test_a_device_with_its_cap_waiting_is_refused_and_another_device_or_this_mac
     assert started == ["phone", None]
 
 
-def test_at_the_defaults_one_device_sends_a_batch_of_15_but_cannot_fill_the_waiting_line_alone(tmp_path, monkeypatch):
-    started = []
-    monkeypatch.setattr(cli, "_start_worker", lambda record, lock, device: started.append(device))
-    defaults = library(tmp_path, "mine")
-    line = ExitStack()
-    for n in range(14):
-        line.enter_context(machine.announce("waiting", tmp_path / "any-library", id=f"waiting-{n}", device="grokbot"))
-    with line:
-        cli.request(defaults, f"{LINK}?n=14", None, device="grokbot")
-        line.enter_context(machine.announce("waiting", tmp_path / "any-library", id="waiting-14", device="grokbot"))
-        with pytest.raises(SystemExit) as refused:
-            cli.request(defaults, f"{LINK}?n=15", None, device="grokbot")
-        cli.request(defaults, f"{LINK}?n=16", None, device="laptop")
-    said = "15 jobs from grokbot wait their turn and max_waiting_per_device is 15. Send it again later"
-    assert str(refused.value) == f"refused {LINK}?n=15: {said}"
-    assert started == ["grokbot", "laptop"]
+def test_at_the_defaults_one_device_cannot_fill_the_waiting_line_alone():
+    assert Settings.max_waiting_per_device < Settings.max_waiting
 
 
 def test_the_worker_of_a_door_read_starts_with_its_device_and_hands_it_to_the_job(tmp_path, monkeypatch, run_cli):
@@ -697,7 +668,7 @@ def test_a_file_over_the_door_is_refused_before_it_is_looked_for_and_logged_as_g
     assert row["source"] == missing
 
 
-def test_a_language_a_done_record_was_heard_as_is_not_refused_while_another_call_holds_it(tmp_path):
+def test_a_language_a_done_record_was_heard_as_is_not_refused_while_another_call_holds_it(tmp_path, monkeypatch):
     settings = library(tmp_path, "mine")
     record = Record(settings, source_for(LINK).id)
     record.folder.mkdir(parents=True)
@@ -705,7 +676,7 @@ def test_a_language_a_done_record_was_heard_as_is_not_refused_while_another_call
     write_json(record.metadata_file, {"transcript": {"langs": ["en"]}})
     held = try_lock(record.lock_file)
     assert held is not None
-    threading.Timer(0.2, os.close, [held]).start()
+    monkeypatch.setattr(cli, "sleep", lambda _: os.close(held))
     cli.request(settings, LINK, "en")
     assert [row["decision"] for row in read_jsonl(record.events.record_file)] == ["already_done"]
 

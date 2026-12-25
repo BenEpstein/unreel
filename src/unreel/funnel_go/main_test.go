@@ -434,18 +434,13 @@ func TestATailscaleSettingInTheEnvironmentIsRefused(t *testing.T) {
 	}
 }
 
-// The same networks test_settings.py refuses in funnel_from: a setting the node cannot read would stop it at each start.
+// Networks settings.py refuses in funnel_from too: a setting the node cannot read would stop it at each start.
 func TestGoRefusesTheNetworksSettingsRefuses(t *testing.T) {
-	for _, net := range []string{"160.79.104.5", "160.79.104.0/255.255.248.0", "160.79.104.0/021", "fe80::%en0/64"} {
+	for _, net := range []string{"160.79.104.5", "160.79.104.0/255.255.248.0", "160.79.104.0/021", "fe80::%en0/64",
+		"160.79.104.0/21 nonsense"} {
 		if _, err := networks(net); err == nil {
 			t.Errorf("%s was taken as a network", net)
 		}
-	}
-}
-
-func TestABadNetworkIsRefused(t *testing.T) {
-	if _, err := networks("160.79.104.0/21 nonsense"); err == nil {
-		t.Fatal("nonsense was taken as a network")
 	}
 }
 

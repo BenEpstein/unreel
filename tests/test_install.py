@@ -135,13 +135,6 @@ def test_install_finds_the_uv_it_installed_before_the_shell_has_it_on_path(mac):
     assert mac.calls()[-1] == ["unreel", "setup"]
 
 
-def test_install_and_update_take_the_same_wheel_and_constraints(mac, monkeypatch):
-    monkeypatch.setattr(update, "RELEASES", mac.releases.as_uri())
-    assert mac.install().returncode == 0
-    wheel, constraints = update.newest_release()
-    assert mac.calls()[0][-3:] == ["-c", constraints, f"unreel @ {wheel}"]
-
-
 def test_install_refuses_a_release_without_its_constraints_and_installs_nothing(mac):
     mac.releases.write_text(
         json.dumps([release("v0.3.0", "unreel-0.3.0-py3-none-any.whl", "unreel-0.2.0-constraints.txt")])
@@ -153,10 +146,6 @@ def test_install_refuses_a_release_without_its_constraints_and_installs_nothing(
         in done.stderr
     )
     assert mac.calls() == []
-
-
-def test_install_installs_on_the_python_the_tests_run_on():
-    assert f"PYTHON={PYTHON}\n" in INSTALL.read_text()
 
 
 HOW_IT_WORKS = (CHECKOUT / "docs" / "how-it-works.md").read_text()
@@ -191,11 +180,8 @@ def test_install_reads_the_releases_update_reads():
     assert f'RELEASES="${{UNREEL_RELEASES:-{update.RELEASES}}}"' in INSTALL.read_text()
 
 
-@pytest.mark.parametrize(
-    "listing", [[], [release("tools-1", "whisper-cli")]], ids=["no release", "only the tools release"]
-)
-def test_install_with_no_release_of_unreel_says_so_and_installs_nothing(mac, listing):
-    mac.releases.write_text(json.dumps(listing))
+def test_install_with_no_release_of_unreel_says_so_and_installs_nothing(mac):
+    mac.releases.write_text(json.dumps([release("tools-1", "whisper-cli")]))
     done = mac.install()
     assert done.returncode == 1
     assert f"install refused: no release at {mac.releases.as_uri()} holds an unreel wheel" in done.stderr

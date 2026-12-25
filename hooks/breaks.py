@@ -313,7 +313,8 @@ def run_tests(
             return None
         finally:
             LIVE.discard(run.pid)
-            with contextlib.suppress(ProcessLookupError):
+            # macOS answers EPERM when the group holds only zombies.
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(run.pid, signal.SIGKILL)
 
 
@@ -322,7 +323,7 @@ def stop_on_signals() -> None:
 
     def stop(signum: int, _: object) -> None:
         for pid in list(LIVE):
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(pid, signal.SIGKILL)
         os._exit(128 + signum)
 

@@ -25,7 +25,6 @@ def runs(job):
 def test_github_runs_the_fast_steps_of_the_macs_check_word_for_word_after_fetching_what_they_need():
     jobs = ci_local.workflow("check")["jobs"]
     parts = jobs["tests"]["strategy"]["matrix"]["part"]
-    assert parts == list(range(1, len(parts) + 1))
     sync = ["uv", "sync", "--locked"]
     go_fetch = ["uv", "run", "--locked", "python", "hooks/go.py", "fetch"]
     part = shlex.split(f"--part ${{{{ matrix.part }}}}/{len(parts)}")

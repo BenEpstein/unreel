@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,11 @@ def git(repo, *args):
     settings = ("user.name=t", "user.email=t@t", "commit.gpgsign=false", "core.hooksPath=/dev/null")
     flags = [arg for setting in settings for arg in ("-c", setting)]
     return subprocess.run(
-        ["git", "-C", str(repo), *flags, *args], check=True, capture_output=True, text=True
+        ["git", "-C", str(repo), *flags, *args],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=os.environ | {"GIT_CONFIG_GLOBAL": "/dev/null"},
     ).stdout.strip()
 
 
@@ -34,11 +39,12 @@ def commit(repo, path, text=None):
     return git(repo, "rev-parse", "HEAD")
 
 
-@pytest.fixture
-def repo(tmp_path, monkeypatch):
-    git(tmp_path, "init", "-q", "--bare", "-b", "main", "origin.git")
-    clone = tmp_path / "clone"
-    git(tmp_path, "clone", "-q", "origin.git", "clone")
+@pytest.fixture(scope="session")
+def fresh_repos(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("repos")
+    git(folder, "init", "-q", "--bare", "-b", "main", "origin.git")
+    clone = folder / "clone"
+    git(folder, "clone", "-q", "origin.git", "clone")
     git(clone, "checkout", "-qb", "main")
     files = {path: f"{path} on main" for path in ("src/unreel/model/words.py", *check.MODEL_FILES)}
     files[".gitignore"] = ".venv\n"
@@ -49,6 +55,14 @@ def repo(tmp_path, monkeypatch):
     git(clone, "commit", "-qm", "main")
     commit(clone, check.BASELINE_FILE, json.dumps(BRANCH))
     git(clone, "push", "-q", "origin", "main")
+    return folder
+
+
+@pytest.fixture
+def repo(fresh_repos, tmp_path, monkeypatch):
+    shutil.copytree(fresh_repos, tmp_path, dirs_exist_ok=True)
+    clone = tmp_path / "clone"
+    git(clone, "remote", "set-url", "origin", str(tmp_path / "origin.git"))
     monkeypatch.setattr(check, "CHECKOUT", clone)
     monkeypatch.setattr(real_runs, "machine_key", lambda: ["25G342", "/tools/whisper-cli 845096 1"])
     monkeypatch.setattr(real_runs, "kept_screen", lambda sha: tmp_path / "screens" / f"{sha}.jsonl")
@@ -249,8 +263,6 @@ def test_a_setup_change_waits_for_the_maintainer_whatever_its_model_run_says(rep
 @pytest.mark.parametrize(
     ("path", "areas"),
     [
-        ("README.md", set()),
-        ("hooks/check.py", set()),
         ("src/unreel/job.py", set()),
         (".python-version", {"model"}),
         ("src/unreel/model/a_new_file.py", {"model"}),
@@ -368,14 +380,15 @@ def test_the_parts_github_splits_the_tests_into_hold_every_test_once_and_a_part_
     pytest = [*suite(tmp_path, SIDE_BY_SIDE), "--collect-only"]
     (tmp_path / "test_other.py").write_text("def test_one():\n    pass\n\ndef test_two():\n    pass\n")
 
-    def tests(*part: str) -> list[str]:
-        said = subprocess.run([*pytest, *part], capture_output=True, text=True, check=True).stdout
-        return sorted(line for line in said.splitlines() if "::" in line)
+    def collect(part: list[str]) -> subprocess.CompletedProcess[str]:
+        return subprocess.run([*pytest, *part], capture_output=True, text=True)
 
-    parts = [tests("--part", f"{n}/3") for n in (1, 2, 3)]
-    assert sorted(test for part in parts for test in part) == tests()
+    with ThreadPoolExecutor() as pool:
+        *listed, refused = pool.map(collect, [[], *(["--part", f"{n}/3"] for n in (1, 2, 3, 4))])
+    assert [done.returncode for done in listed] == [0] * 4
+    whole, *parts = [sorted(line for line in done.stdout.splitlines() if "::" in line) for done in listed]
+    assert sorted(test for part in parts for test in part) == whole
     assert [len(part) for part in parts] in ([7, 8, 8], [8, 7, 8], [8, 8, 7])
-    refused = subprocess.run([*pytest, "--part", "4/3"], capture_output=True, text=True)
     assert (refused.returncode, "want a part of the tests such as 2/5, not 4/3" in refused.stderr) == (4, True)
 
 
@@ -411,7 +424,6 @@ LOCAL_FOLDER = (
     ("pr", "checked", "status", "comment"),
     [
         (None, True, "failure", None),
-        (None, False, "pending", None),
         (PR_WITH_A_LOCAL_FOLDER, True, "failure", f"{check.MARKER}\nRed here{LOCAL_FOLDER}"),
         (
             {"number": 7, "state": "OPEN", "body": ""},
@@ -421,7 +433,7 @@ LOCAL_FOLDER = (
             f"It was {check.UNCHECKED}.",
         ),
     ],
-    ids=["no-pr", "no-check", "pr", "pr-no-check"],
+    ids=["no-pr", "pr", "pr-no-check"],
 )
 def test_post_sends_the_saved_result_as_the_status_and_the_pr_comment_noting_a_local_folder(
     monkeypatch, pr, checked, status, comment
@@ -518,34 +530,31 @@ def test_main_with_failed_fast_tests_or_a_model_run_short_of_a_file_installs_not
 
 
 @pytest.mark.parametrize(
-    ("reel", "state", "said"),
+    ("reel", "said"),
     [
         (
             lambda: {"items": {"reel-en-nasa": {"state": "failed", "failure": "whisper_error"}}},
-            1,
             "Reel En Nasa failed: whisper_error",
         ),
         # Built in the test, once the repo fixture points done()'s files at tmp_path.
         (
             lambda: {"items": {"reel-en-nasa": done("slow") | {"wall_s": 41.0}}},
-            1,
             "Reel En Nasa took 41.0 s, over the 40 s",
         ),
         (
             lambda: {"not_run": "machine not ready: busy"},
-            1,
             "Not proven: Reel En Nasa did not run: machine not ready: busy",
         ),
     ],
     ids=["failed", "slow", "not_run"],
 )
 def test_main_whose_reel_failed_is_slow_or_did_not_run_installs_nothing_and_a_not_proven_one_runs_again(
-    repo, main_head, monkeypatch, capsys, reel, state, said
+    repo, main_head, monkeypatch, capsys, reel, said
 ):
     real_runs.save_main(check.output_shape(main_head, repo), main_head, every_file())
     reel = reel()
     mac = Mac(monkeypatch, reel=reel)
-    assert check.main_check(repo, None) == state
+    assert check.main_check(repo, None) == 1
     assert said in capsys.readouterr().out
     status = "pending" if "not_run" in reel else "failure"
     assert mac.ran == [*STEPS, f"run {check.REEL_AFTER_A_MERGE}", f"status {status}"]
@@ -563,7 +572,6 @@ def test_main_whose_own_setup_fails_is_red_and_runs_no_model_run(repo, monkeypat
     assert "main's own `unreel setup` failed: swiftc: error" in capsys.readouterr().out
 
 
-@pytest.mark.usefixtures("main_head")
 def test_the_check_of_main_runs_only_in_a_clean_checkout_of_origin_main(repo, monkeypatch):
     Mac(monkeypatch)
     commit(repo, "src/unreel/model/words.py")

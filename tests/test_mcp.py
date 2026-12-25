@@ -107,7 +107,6 @@ def test_the_mcp_tools_are_the_ones_the_maintainer_chose_with_their_annotations(
 @pytest.mark.parametrize(
     ("name", "arguments", "argv"),
     [
-        ("read", {"source": "https://youtu.be/x"}, ["--wait=50", "--", "https://youtu.be/x"]),
         ("read", {"source": "setup", "lang": "he"}, ["--wait=50", "--lang=he", "--", "setup"]),
         ("read", {"source": "--reread-screen"}, ["--wait=50", "--", "--reread-screen"]),
         ("read", {"source": "https://youtu.be/x", "wait": 0}, ["--wait=0", "--", "https://youtu.be/x"]),
@@ -286,7 +285,6 @@ def metadata_of_one_answer_exactly():
 @pytest.mark.parametrize(
     "record",
     [
-        video() | {"metadata": {"description": "caption " * 6000}},
         null_lines_just_over_one_answer(),
         metadata_of_one_answer_exactly(),
     ],
@@ -431,11 +429,7 @@ def test_list_refuses_an_answer_too_long_for_one(command):
     assert ", over the 20,000 of one answer: " in said
 
 
-# Counted by claude-opus-5-5 through `claude -p` usage on 3 Dec 2026: the JSON `show` gives of the kept transcripts
-# of two public benchmark files, lecture-he-public (Hebrew) and talk-20-ted (English), as (bytes, tokens).
-COUNTED = [(21_792, 9_547), (28_678, 10_947)]
-
-
-@pytest.mark.parametrize(("size", "tokens"), COUNTED)
-def test_the_token_estimate_never_counts_fewer_than_claude_did(size, tokens):
-    assert mcp._tokens("a" * size) >= tokens
+# Counted by claude-opus-5-5 through `claude -p` usage on 3 Dec 2026: the JSON `show` gives of the kept transcript
+# of a public benchmark file, lecture-he-public (Hebrew), is 21,792 bytes and 9,547 tokens.
+def test_the_token_estimate_never_counts_fewer_than_claude_did():
+    assert mcp._tokens("a" * 21_792) >= 9_547

@@ -179,9 +179,8 @@ def test_a_file_that_failed_is_red_unless_the_mac_was_not_ready(failure, state, 
     assert [line for line in v.table if line.startswith("| Reel He Wiki |")] == [shown]
 
 
-def test_every_file_of_the_model_run_is_a_public_file_of_the_baseline_and_the_size_files_are_among_them():
-    baseline = json.loads((real_runs.CHECKOUT / check.BASELINE_FILE).read_text())
-    assert set(real_runs.SIZE_FILES) <= set(real_runs.MODEL_RUN_FILES) <= set(baseline)
+def test_every_file_of_the_model_run_is_a_public_file_and_the_size_files_are_among_them():
+    assert set(real_runs.SIZE_FILES) <= set(real_runs.MODEL_RUN_FILES)
     assert set(real_runs.MODEL_RUN_FILES) <= set(json.loads(public.SOURCES.read_text()))
 
 

@@ -15,7 +15,7 @@ SKILL = ".claude/skills/formal-checks/SKILL.md"
     ("spec", "constants"),
     [
         *(pytest.param(spec, {}, id=spec) for spec in tlc.COVERED),
-        pytest.param("Turn", {"Req": "{1, 2}"}, id="Turn-one-record-twice"),
+        pytest.param("Turn", {"Req": "{1, 2}", "Checks": "{40}"}, id="Turn-one-record-twice-and-a-check"),
     ],
 )
 def test_a_spec_keeps_every_rule_in_every_order_of_its_steps(spec, constants):
@@ -59,6 +59,18 @@ def test_a_spec_keeps_every_rule_in_every_order_of_its_steps(spec, constants):
         ),
         pytest.param(
             "Turn", {"AwaitAnnounce": False, "Max": "1"}, "WaitingCapped", id="no wait for the worker to announce"
+        ),
+        pytest.param(
+            "Turn",
+            {"Checks": "{40}", "CheckLocks": False},
+            "CrashedMeansDead",
+            id="a check fails a record its worker holds",
+        ),
+        pytest.param(
+            "Turn",
+            {"Checks": "{40}", "CheckAgain": False},
+            "EndIsKept",
+            id="a check trusts the status it read before the lock",
         ),
         pytest.param("Turn", {"StopProbes": False}, "StopEndsWhatItFound", id="stop sees run files only"),
         pytest.param(

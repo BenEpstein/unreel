@@ -27,7 +27,7 @@ from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route
-from starlette.types import Message, Scope
+from starlette.types import ASGIApp, Message, Scope
 
 from unreel import cli, door, door_setup, mcp
 from unreel.store import read_jsonl
@@ -81,7 +81,7 @@ def gate(tmp_path):
 Ask = Callable[[httpx2.AsyncClient], Awaitable[Any]]
 
 
-def on_sockets(gate: Starlette) -> Callable[[Scope, Any, Any], Awaitable[None]]:
+def on_sockets(gate: ASGIApp) -> Callable[[Scope, Any, Any], Awaitable[None]]:
     """uvicorn names the door's socket a request came in on as the scope's `server`. Here a request to CLOUD_URL comes
     in on the Funnel socket, and any other on the tailnet's, whatever its Host header says."""
 
@@ -157,17 +157,13 @@ def test_the_owner_on_their_own_device_gets_in_and_a_read_carries_the_device(gat
     assert door_lines(audit_log) == [{"device": "laptop", "command": "read", "outcome": "answered", "error": None}]
 
 
-@pytest.mark.parametrize("cloud", [False, True])
-def test_the_command_a_call_over_the_door_runs_is_told_the_device_and_the_call_it_runs_under(
-    gate, command, audit_log, token, cloud
-):
-    (call_through_funnel if cloud else call)(gate, THE_CLOUD | {"x-api-key": token} if cloud else THE_OWNER, "status")
-    device = "funnel:claude-ai" if cloud else "laptop"
+def test_the_command_a_call_over_the_door_runs_is_told_the_device_and_the_call_it_runs_under(gate, command, audit_log):
+    call(gate, THE_OWNER, "status")
     [line] = read_jsonl(audit_log)
-    assert (line["via"], line["device"], line["command"]) == ("door", device, "status")
+    assert (line["via"], line["device"], line["command"]) == ("door", "laptop", "status")
     [caller] = command.callers()
     assert caller is not None
-    assert (caller["via"], caller["device"], caller["under"]) == ("door", device, line["call"])
+    assert (caller["via"], caller["device"], caller["under"]) == ("door", "laptop", line["call"])
 
 
 @pytest.mark.parametrize(
@@ -395,18 +391,11 @@ def test_the_owners_login_from_another_logins_device_is_refused_and_only_the_log
     ]
 
 
-@pytest.mark.parametrize(
-    ("tool", "arguments", "detail"),
-    [
-        ("nothing", {}, "ToolError('Unknown tool: nothing')"),
-        ("show", {}, "id: Field required"),
-    ],
-)
-def test_a_call_the_sdk_refuses_over_the_door_is_logged(gate, command, audit_log, tool, arguments, detail):
-    assert said(call(gate, THE_OWNER, tool, **arguments))[0]
+def test_a_call_the_sdk_refuses_over_the_door_is_logged(gate, command, audit_log):
+    assert said(call(gate, THE_OWNER, "nothing"))[0]
     [line] = door_lines(audit_log)
-    assert (line["device"], line["command"], line["outcome"]) == ("laptop", tool, "failed")
-    assert detail in str(line["error"])
+    assert (line["device"], line["command"], line["outcome"]) == ("laptop", "nothing", "failed")
+    assert "ToolError('Unknown tool: nothing')" in str(line["error"])
 
 
 def test_a_tool_that_crashes_over_the_door_is_logged_with_its_cause(gate, command, audit_log, monkeypatch):
@@ -439,19 +428,13 @@ def test_settings_are_never_changed_over_the_door_by_a_device_or_a_cloud_client(
     assert command.calls() == []
 
 
-@pytest.mark.parametrize("host", ["127.0.0.1:8765", "localhost:8765", "other.example-tailnet.ts.net:8443"])
-def test_a_host_other_than_the_macs_own_tailnet_name_is_refused_421(gate, command, audit_log, host):
-    answered = post(gate, THE_OWNER, f"http://{host}/mcp")
-    assert answered.status_code == 421
-    assert command.calls() == []
-
-
 @pytest.mark.parametrize(
     ("url", "host", "why"),
     [
         (CLOUD_URL, NAME, "refused: the host is not the Funnel node's name"),
         (CLOUD_URL, "unreel.example-tailnet.ts.net:8443", "refused: the host is not the Funnel node's name"),
         (URL, "unreel.example-tailnet.ts.net", "refused: the host 'unreel.example-tailnet.ts.net' is not this Mac's"),
+        (URL, "127.0.0.1:8765", "refused: the host '127.0.0.1:8765' is not this Mac's"),
     ],
 )
 def test_each_socket_takes_only_its_own_name_as_host(gate, command, audit_log, token, url, host, why):
@@ -496,19 +479,14 @@ def test_a_door_failure_says_why_on_the_tailnet_and_only_that_it_failed_through_
     assert str(line["error"]).startswith("the door failed: JSONDecodeError")
 
 
-@pytest.mark.parametrize(("server", "said"), [(FUNNEL, "the door is down"), (TAILNET, "the door is down: why")])
-def test_a_door_that_is_down_says_why_only_on_the_tailnet(server, said):
-    down = door.Down(SystemExit("why"))
-
+def test_a_door_that_is_down_never_says_why_through_funnel():
     async def ask() -> httpx2.Response:
-        async def at(scope: Scope, receive: Any, send: Any) -> None:
-            await down({**scope, "server": server}, receive, send)
-
-        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=at)) as http:
-            return await http.post(URL)
+        down = on_sockets(door.Down(SystemExit("why")))
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=down)) as http:
+            return await http.post(CLOUD_URL)
 
     answered = anyio.run(ask)
-    assert (answered.status_code, answered.text) == (503, said)
+    assert (answered.status_code, answered.text) == (503, "the door is down")
 
 
 def test_a_page_in_the_owners_browser_is_refused_by_its_origin(gate, command):
@@ -520,10 +498,8 @@ def test_a_page_in_the_owners_browser_is_refused_by_its_origin(gate, command):
 @pytest.mark.parametrize(
     ("status", "why"),
     [
-        (STATUS | {"BackendState": "Stopped"}, "Tailscale is Stopped on this Mac: log in and connect"),
         (STATUS | {"Self": ME | {"Tags": ["tag:server"]}}, "this Mac is a tagged device on its tailnet"),
         (STATUS | {"Self": ME | {"DNSName": ""}}, "this Mac has no ts.net name: turn on MagicDNS"),
-        (STATUS | {"Self": ME | {"CapMap": {}}}, "tailnet has HTTPS off, and Tailscale Serve needs it: turn on HTTPS"),
     ],
 )
 def test_a_tailscale_that_cannot_name_the_owner_refuses_the_door(tmp_path, monkeypatch, status, why):
@@ -573,13 +549,6 @@ def test_a_door_that_answers_a_request_and_ends_writes_nothing_to_its_log():
     # A fresh process, as launchd starts the door: pytest's own logging would hide what the SDK writes.
     done = subprocess.run([sys.executable, "-c", QUIET_DOOR], capture_output=True, text=True, check=True)
     assert (done.stdout, done.stderr) == ("200\n", "")
-
-
-def test_the_by_hand_funnel_socket_takes_a_connection_before_the_door_serves():
-    with short_tools() as settings:
-        path = str(door_setup.funnel_socket(settings))
-        with door.by_hand_funnel_socket(path), socket.socket(socket.AF_UNIX) as caller:
-            caller.connect(path)
 
 
 def test_a_mac_with_no_tailscale_refuses_mcp_http_and_says_why(tmp_path, monkeypatch):

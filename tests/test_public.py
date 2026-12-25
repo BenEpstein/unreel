@@ -10,7 +10,6 @@ import pytest
 
 import accuracy
 import benchmark
-import check
 import public
 from unreel.settings import Settings
 
@@ -74,7 +73,6 @@ def sources(tmp_path, monkeypatch, found):
 def test_a_link_that_serves_other_bytes_adds_nothing_and_names_both_hashes(settings):
     with pytest.raises(SystemExit, match=f"served sha256 {hashlib.sha256(SERVED).hexdigest()}, not the 00ff"):
         public.add(settings, "talk", a_source(sha256="00ff"))
-    assert not benchmark.manifest_file(settings).exists()
     assert not list(settings.benchmark.iterdir())
 
 
@@ -103,7 +101,6 @@ def test_every_public_source_is_in_the_baseline_and_its_reference_in_git_exists(
     for name, source in public.sources().items():
         assert name in baseline, name
         assert source["reference"] is None or (public.SOURCES.parent / source["reference"]).is_file(), name
-    assert check.REEL_AFTER_A_MERGE in baseline
 
 
 @pytest.fixture

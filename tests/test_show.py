@@ -5,7 +5,7 @@ import pytest
 from unreel.cli import show
 from unreel.settings import Settings
 from unreel.source import source_for
-from unreel.store import write_jsonl
+from unreel.store import held, write_jsonl
 
 REEL = "https://www.instagram.com/reel/ABC123/"
 
@@ -61,7 +61,9 @@ def test_a_finished_record_holds_its_lines_metadata_and_gaps(tmp_path):
     ],
 )
 def test_a_record_not_done_answers_with_its_state(tmp_path, state, read, expected):
-    assert read(show(library(tmp_path, "abc", state), "abc")) == expected
+    settings = library(tmp_path, "abc", state)
+    with held(tmp_path / "abc" / ".lock"):
+        assert read(show(settings, "abc")) == expected
 
 
 def test_a_silent_reel_has_an_empty_transcript_not_a_missing_one(tmp_path):
