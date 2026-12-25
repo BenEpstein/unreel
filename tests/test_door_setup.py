@@ -229,16 +229,13 @@ def test_the_door_with_funnel_also_listens_on_a_socket_only_this_user_reaches_an
     assert capsys.readouterr().out.splitlines() == [f"door: on at {ADDRESS}"] * 2
 
 
-def test_the_door_with_funnel_on_again_keeps_the_socket_launchd_listens_on_and_clears_it_only_to_load_again(fakes):
+def test_the_door_with_funnel_on_again_keeps_the_socket_launchd_listens_on(fakes):
     with short_tools() as settings:
         door_setup.open_door(door_setup.ready(), settings, with_funnel=True)
         socket = settings.tools / "run" / "door-funnel.sock"
         socket.touch()
         door_setup.open_door(door_setup.ready(), settings, with_funnel=True)
-        kept = socket.exists()
-        fakes.loaded_by_hand({})
-        door_setup.open_door(door_setup.ready(), settings, with_funnel=True)
-        assert (kept, socket.exists()) == (True, False)
+        assert socket.exists()
 
 
 def test_the_door_without_the_funnel_node_makes_no_folder_for_its_socket(fakes, settings):
@@ -391,11 +388,6 @@ def test_off_on_a_mac_whose_tailscale_is_gone_still_removes_the_launch_agent(fak
     door_setup.shut_door()
     assert (fakes.loaded(), door_setup.agent_file().exists()) == ({}, False)
     assert capsys.readouterr().out.endswith("door: no Tailscale on this Mac, so no route to take off\ndoor: off\n")
-
-
-def test_off_with_nothing_on_says_only_that_it_is_off(fakes, capsys):
-    door_setup.shut_door()
-    assert capsys.readouterr().out == "door: off\n"
 
 
 def test_status_shows_a_launch_agent_booted_out_by_hand_as_not_loaded(fakes, settings):

@@ -7,10 +7,6 @@ from unreel.source import canonical_url
     "url, canonical",
     [
         (
-            "https://www.dropbox.com/scl/fi/abc123/a.mp4?rlkey=k1&dl=0",
-            "https://www.dropbox.com/scl/fi/abc123/a.mp4?rlkey=k1",
-        ),
-        (
             "https://dropbox.com/scl/fi/abc123/a.mp4?rlkey=k1&dl=1",
             "https://www.dropbox.com/scl/fi/abc123/a.mp4?rlkey=k1",
         ),

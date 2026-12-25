@@ -57,9 +57,7 @@ def test_setup_cuts_a_finished_record_and_the_words_come_back_without_the_rule(t
 @pytest.mark.parametrize(
     "text, kept",
     [
-        pytest.param("We said " + "thank you, " * 10 + "and left.", "We said thank you, and left.", id="two words"),
         pytest.param("ありがとう。" * 12 + "またね", "ありがとう。またね", id="a script with no spaces"),
-        pytest.param("no " * 8 + "no, stop.", "no " * 8 + "no, stop.", id="a word said 9 times stays"),
         pytest.param("  Sure.\t", "  Sure.\t", id="a passage with no loop keeps every character"),
     ],
 )

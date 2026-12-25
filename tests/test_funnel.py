@@ -19,12 +19,6 @@ from unreel.settings import Settings
 ANTHROPIC = "160.79.104.0/21 153.61.208.0/20"
 REPO = Path(__file__).parents[1]
 NET = door_setup.Tailnet("tailscale", OWNER, NAME)
-OMITTED = (
-    "ts_omit_advertiseexitnode,ts_omit_advertiseroutes,ts_omit_appconnectors,ts_omit_c2n,ts_omit_capture,"
-    "ts_omit_clientupdate,ts_omit_debug,ts_omit_drive,ts_omit_identityfederation,ts_omit_logtail,ts_omit_netlog,"
-    "ts_omit_oauthkey,ts_omit_outboundproxy,ts_omit_portmapper,ts_omit_posture,ts_omit_relayserver,ts_omit_ssh,"
-    "ts_omit_syspolicy,ts_omit_taildrop,ts_omit_useexitnode,ts_omit_wakeonlan,ts_omit_webbrowser,ts_omit_webclient"
-)
 
 
 @pytest.fixture
@@ -191,11 +185,14 @@ def test_off_stops_the_node_then_signs_it_out_before_its_keys_are_deleted_and_tw
 
 
 @pytest.mark.parametrize(
-    ("trouble", "said"),
-    [("node-refuses", "the control server did not answer"), ("node-hangs", "Tailscale did not answer in 0.5 s")],
+    ("trouble", "limit", "said"),
+    [
+        ("node-refuses", 30, "the control server did not answer"),
+        ("node-hangs", 0.05, "Tailscale did not answer in 0.05 s"),
+    ],
 )
-def test_sign_out_keeps_the_keys_and_says_why_when_tailscale_does_not_take_it(short, monkeypatch, trouble, said):
-    monkeypatch.setattr(funnel, "SIGN_OUT_LIMIT_S", 0.5)
+def test_sign_out_keeps_the_keys_and_says_why_when_tailscale_does_not_take_it(short, monkeypatch, trouble, limit, said):
+    monkeypatch.setattr(funnel, "SIGN_OUT_LIMIT_S", limit)
     node(short)
     funnel.sign_in(short, NET)
     (funnel.program(short).parent / trouble).touch()
@@ -256,7 +253,7 @@ def test_go_runs_offline_with_none_of_the_callers_go_settings(tmp_path, monkeypa
     (folder / "path" / "pkg" / "mod").mkdir(parents=True)
     setup.test_node(folder)
     [call] = go_calls(folder)
-    assert call["args"] == ["test", "-count=1", f"-tags={OMITTED}", "."]
+    assert call["args"] == ["test", "-count=1", f"-tags={funnel.tags()}", "."]
     assert Path(call["cwd"]).resolve() == funnel.SOURCE.resolve()
     env = call["env"]
     assert {name: env[name] for name in ["GOFLAGS", "GOPROXY", "GONOSUMDB", "GOINSECURE", "GOTOOLCHAIN", "GOENV"]} == {
