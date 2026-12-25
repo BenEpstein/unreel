@@ -342,7 +342,7 @@ def test_a_job_with_no_headroom_runs_no_tool(setup, tmp_path, monkeypatch):
     monkeypatch.setattr(Job, "run", no_tool_runs)
 
     def no_headroom(self):
-        raise Failure("no_headroom", "memory pressure level 2 (1 is normal)")
+        raise Failure("no_headroom", "memory pressure is critical")
 
     monkeypatch.setattr(Job, "wait_for_headroom", no_headroom)
     with pytest.raises(Failure, match="no_headroom"):

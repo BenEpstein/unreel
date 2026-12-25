@@ -282,7 +282,7 @@ def test_a_job_waits_while_memory_is_critical_and_starts_at_a_warning(job, monke
     monkeypatch.setattr(Job, "sleep", lambda self, seconds: None)
     made.wait_for_headroom()
     waiting, cleared = [json.loads(line) for line in made.record.events.record_file.read_text().splitlines()]
-    assert (waiting["rule"], waiting["waiting_for"]) == ("headroom", "memory pressure level 4, critical")
+    assert (waiting["rule"], waiting["waiting_for"]) == ("headroom", "memory pressure is critical")
     assert cleared["cleared"] is True
     assert levels == []
 
@@ -303,7 +303,7 @@ def test_a_job_waits_for_disk_at_most_disk_wait_s_of_one_unbroken_shortage(job, 
     disk_at = {0.0: low, 10.0: low, 20.0: None, 30.0: low, 40.0: low, 50.0: low}
     monkeypatch.setattr(guard, "time", SimpleNamespace(monotonic=lambda: clock[0]))
     monkeypatch.setattr(guard, "disk_problem", lambda _settings: disk_at[clock[0]])
-    monkeypatch.setattr(guard, "headroom_problem", lambda _settings: disk_at[clock[0]] or "memory pressure level 2")
+    monkeypatch.setattr(guard, "headroom_problem", lambda _settings: disk_at[clock[0]] or "memory pressure is critical")
     monkeypatch.setattr(Job, "sleep", lambda self, seconds: clock.__setitem__(0, clock[0] + seconds))
     with pytest.raises(Failure) as caught:
         made.wait_for_headroom()

@@ -22,8 +22,9 @@ MB = 1024 * 1024
 GB = 1024 * MB
 TOOL_SLOTS = (0, 1)
 SAMPLE_S = 0.2
-# macOS says 2, "warning", once under half of the memory is available and until over 60% is again (xnu's
-# VM_PRESSURE_NORMAL_TO_WARNING and VM_PRESSURE_WARNING_TO_NORMAL): a 16 GB Mac with its everyday apps open.
+# DISPATCH_MEMORYPRESSURE_CRITICAL in <dispatch/source.h>. 2 is a warning, which everyday apps alone can cause: xnu
+# says it once compressed memory fills over half of what is not wired, and until it fills under 40%
+# (VM_PRESSURE_NORMAL_TO_WARNING, VM_PRESSURE_WARNING_TO_NORMAL).
 CRITICAL_PRESSURE = 4
 
 # struct rusage_info_v4 in <sys/resource.h>: a 16 byte uuid, then uint64 fields.
@@ -148,7 +149,7 @@ def headroom_problem(settings: Settings) -> str | None:
         return problem
     level = int(subprocess.check_output(["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"]))
     if level >= CRITICAL_PRESSURE:
-        return f"memory pressure level {level}, critical"
+        return "memory pressure is critical"
     return None
 
 
