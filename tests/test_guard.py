@@ -278,7 +278,7 @@ def test_reused_pid_is_not_killed():
 def test_a_job_waits_while_memory_is_critical_and_starts_at_a_warning(job, monkeypatch):
     made = job(min_free_disk_gb=0)
     levels = [b"4\n", b"2\n"]
-    monkeypatch.setattr(guard.subprocess, "check_output", lambda _command: levels.pop(0))
+    monkeypatch.setattr("unreel.model.guard.subprocess.check_output", lambda _command: levels.pop(0))
     monkeypatch.setattr(Job, "sleep", lambda self, seconds: None)
     made.wait_for_headroom()
     waiting, cleared = [json.loads(line) for line in made.record.events.record_file.read_text().splitlines()]
