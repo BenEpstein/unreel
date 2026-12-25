@@ -28,7 +28,7 @@ The turn, the Instagram stamp and the live tools folder's builds and default mod
 
 ## 1. Launch
 
-There is nothing to keep alive. Bring the checkout up to date and build its environment, which also makes `.venv/bin/unreel`, the command under test:
+There is nothing to keep alive. Fetch main, so `doctor` can compare this checkout with it, and build the environment, which also makes `.venv/bin/unreel`, the command under test:
 
 ```text
 git fetch origin && uv sync --locked
