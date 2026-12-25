@@ -6,7 +6,7 @@
 
 - `setup-ready`: on a set up Mac, `status` shows `missing` `[]` and `hebrew` `on`, and every tool a read needs runs.
 - `setup-fresh`: on a fresh Mac, the installer and `setup` download everything, and an English and a Hebrew video are read. `fresh_mac.py`.
-- `setup-again`: a second `setup` prints `ready.` and a `recheck` with the same counts, and changes no record.
+- `setup-again`: a second `setup` prints `ready.` and a `recheck` with the same `checked` and `repaired` 0, and changes no record.
 - `setup-refused`: `setup` is refused while a job runs or waits.
 
 ## How to get to it (user POV)
