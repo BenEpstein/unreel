@@ -22,7 +22,7 @@ def git(repo, *args):
     settings = ("user.name=t", "user.email=t@t", "commit.gpgsign=false", "core.hooksPath=/dev/null")
     flags = [arg for setting in settings for arg in ("-c", setting)]
     return subprocess.run(
-        ["/usr/bin/git", "-C", str(repo), *flags, *args], check=True, capture_output=True, text=True
+        ["git", "-C", str(repo), *flags, *args], check=True, capture_output=True, text=True
     ).stdout.strip()
 
 
@@ -40,9 +40,13 @@ def repo(tmp_path, monkeypatch):
     clone = tmp_path / "clone"
     git(tmp_path, "clone", "-q", "origin.git", "clone")
     git(clone, "checkout", "-qb", "main")
-    commit(clone, ".gitignore", ".venv\n")
-    for path in ("src/unreel/model/words.py", *check.MODEL_FILES):
-        commit(clone, path)
+    files = {path: f"{path} on main" for path in ("src/unreel/model/words.py", *check.MODEL_FILES)}
+    files[".gitignore"] = ".venv\n"
+    for path, text in files.items():
+        (clone / path).parent.mkdir(parents=True, exist_ok=True)
+        (clone / path).write_text(text)
+    git(clone, "add", "-A")
+    git(clone, "commit", "-qm", "main")
     commit(clone, check.BASELINE_FILE, json.dumps(BRANCH))
     git(clone, "push", "-q", "origin", "main")
     monkeypatch.setattr(check, "CHECKOUT", clone)
@@ -338,7 +342,8 @@ def suite(tmp_path: Path, tests: str) -> list[str]:
     shutil.copy(Path(__file__).with_name("conftest.py"), tmp_path)
     (tmp_path / "test_suite.py").write_text(tests)
     paths = f"{Path(__file__).parents[1] / 'hooks'} {Path(__file__).parent / 'fakes'}"
-    return [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", f"pythonpath={paths}", str(tmp_path)]
+    plugins = ["--disable-plugin-autoload", "-p", "xdist.plugin", "-p", "no:cacheprovider"]
+    return [sys.executable, "-m", "pytest", "-q", *plugins, "-o", f"pythonpath={paths}", str(tmp_path)]
 
 
 def test_the_tests_run_in_random_order_and_a_failure_keeps_the_seed_that_repeats_it(tmp_path):
@@ -468,6 +473,20 @@ def test_after_a_model_area_merge_main_runs_setup_the_model_run_and_the_reel_kee
     assert real_runs.main_output(check.output_shape(main_head, repo)) is None
 
 
+@pytest.mark.parametrize(
+    ("tests_passed", "rerun", "tests"), [(True, None, ["step"]), (True, "a broken .venv", STEPS), (False, None, STEPS)]
+)
+def test_main_only_syncs_when_its_exact_files_passed_and_runs_the_fast_tests_when_not_or_when_you_ask(
+    repo, main_head, monkeypatch, tests_passed, rerun, tests
+):
+    real_runs.save_main(check.output_shape(main_head, repo), main_head, every_file())
+    Mac(monkeypatch, tests_ok=tests_passed)
+    check.keep(check.fast_file(git(repo, "rev-parse", "HEAD^{tree}")), check.fast_tests())
+    mac = Mac(monkeypatch)
+    assert check.main_check(repo, rerun) == 0
+    assert mac.ran == [*tests, f"run {check.REEL_AFTER_A_MERGE}", f"install {main_head[:7]}", "status success"]
+
+
 @pytest.mark.usefixtures("main_head")
 @pytest.mark.parametrize(
     ("mac", "said"),
@@ -579,7 +598,7 @@ def installing(
         return "{}"
 
     def run(command, check=True, input=None, cwd=None, fds=()):
-        said = " ".join(map(str, command)).replace(str(installed), "unreel").replace("/usr/bin/git", "git")
+        said = " ".join(map(str, command)).replace(str(installed), "unreel")
         said = said.replace(f" {tmp_path} ", " checkout ")
         named = said.split(" -c ")[0].split(" -o ")[0].split(" --turn-fd ")[0]
         ran.append(named + (" holding the turn" if fds and said.endswith(f"--turn-fd {fds[0]}") else ""))
