@@ -1,4 +1,5 @@
 import pytest
+from yt_dlp.utils import DownloadError
 
 from unreel import fetch
 from unreel.fetch import classify
@@ -111,6 +112,19 @@ def test_a_repost_of_a_long_post_keeps_the_reposted_full_text(read_x):
     repost = answer("RT @NASA: " + CUT)
     repost["tweetResult"]["result"]["legacy"]["retweeted_status_result"] = {"result": original}
     assert read_x(repost)["description"] == FULL
+
+
+@pytest.mark.parametrize(
+    "nothing, reason",
+    [
+        pytest.param({"tweetResult": {}}, "dead", id="what X answers for a deleted post and for an id of no post"),
+        pytest.param({}, "fetch_error", id="an answer of another shape"),
+    ],
+)
+def test_an_answer_with_no_post_in_it_fails_and_is_never_an_empty_text_post(read_x, nothing, reason):
+    with pytest.raises(DownloadError) as said:
+        read_x(nothing)
+    assert classify(str(said.value)).reason == reason
 
 
 QUOTE = "Worth a read"

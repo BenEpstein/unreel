@@ -48,6 +48,11 @@ def update() -> int:
             f"update refused: this unreel runs from {sys.prefix}, not from `uv tool install`. "
             "A checkout updates with git pull and uv sync"
         )
+    if commit := machine.git_commit():
+        raise SystemExit(
+            f"update refused: this unreel was installed from the git commit {commit}, and the newest release can be "
+            "older. Install a newer commit the way this one was installed"
+        )
     entrypoints = tomllib.loads((Path(sys.prefix) / "uv-receipt.toml").read_text())["tool"]["entrypoints"]
     command = next(Path(entry["install-path"]) for entry in entrypoints if entry["name"] == "unreel")
     wheel, constraints = newest_release()

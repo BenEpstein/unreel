@@ -6,7 +6,7 @@ import pytest
 from unreel import cli
 from unreel.settings import Settings
 from unreel.source import Source
-from unreel.store import REASONS, Failure, Reason, Record, admit, read_json, suspect_notes, write_json
+from unreel.store import REASONS, Failure, Reason, Record, admit, read_json, suspect_notes, try_lock, write_json
 
 SOURCE = Source("abc", "url", "https://example.com/v")
 
@@ -179,6 +179,19 @@ def test_a_send_that_finds_the_worker_dead_says_crashed_and_the_next_send_reads_
     assert (status["state"], status["error"], status["attempts"], started) == ("running", None, 4, [SOURCE.id])
 
 
+def test_a_check_for_a_dead_worker_keeps_the_end_a_worker_wrote_just_before_it_let_its_record_go(tmp_path, monkeypatch):
+    record = Record(Settings(library=tmp_path), "abc")
+    record.folder.mkdir()
+    record.update(**stored("running"), progress=None)
+
+    def lock_once_the_worker_ends(path):
+        record.update(state="done")
+        return try_lock(path)
+
+    monkeypatch.setattr("unreel.store.try_lock", lock_once_the_worker_ends)
+    assert record.view()["state"] == "done"
+
+
 def test_a_reread_that_fails_puts_back_the_metadata_the_record_had(tmp_path):
     record = Record(Settings(library=tmp_path), "abc")
     record.folder.mkdir()
@@ -190,7 +203,7 @@ def test_a_reread_that_fails_puts_back_the_metadata_the_record_had(tmp_path):
 
 
 @pytest.mark.parametrize("worker_leaves, code", [("done", 0), ("failed", 1), ("running", 0)])
-def test_get_prints_the_state_and_exits_1_only_on_a_failure(tmp_path, monkeypatch, capsys, worker_leaves, code):
+def test_get_prints_the_state_and_exits_1_only_on_a_failure(tmp_path, monkeypatch, capsys, hold, worker_leaves, code):
     audio = tmp_path / "a.opus"
     audio.write_bytes(b"audio")
 
@@ -199,17 +212,24 @@ def test_get_prints_the_state_and_exits_1_only_on_a_failure(tmp_path, monkeypatc
             record.update(state="done")
         elif worker_leaves == "failed":
             record.fail(Failure("dead", "gone"))
+        else:
+            hold(lock)
 
     monkeypatch.setattr(cli, "_start_worker", worker)
     assert cli.get(Settings(library=tmp_path / "library"), str(audio), None, 0) == code
     assert json.loads(capsys.readouterr().out)["state"] == worker_leaves
 
 
-def test_get_waits_for_a_result_inside_its_wait(tmp_path, monkeypatch, capsys):
+def test_get_waits_for_a_result_inside_its_wait(tmp_path, monkeypatch, capsys, hold):
     audio = tmp_path / "a.opus"
     audio.write_bytes(b"audio")
     started = []
-    monkeypatch.setattr(cli, "_start_worker", lambda record, lock, device: started.append(record))
+
+    def worker(record, lock, device):
+        hold(lock)
+        started.append(record)
+
+    monkeypatch.setattr(cli, "_start_worker", worker)
     monkeypatch.setattr("unreel.cli.sleep", lambda _seconds: started[0].update(state="done"))
     assert cli.get(Settings(library=tmp_path / "library"), str(audio), None, 60) == 0
     assert json.loads(capsys.readouterr().out)["state"] == "done"

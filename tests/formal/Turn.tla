@@ -3,7 +3,8 @@
 (* The turn and the queue: cli.request admits a request and starts its     *)
 (* worker, job.work waits for the turn in wait_for_turn and runs the job,  *)
 (* machine.take_turn takes the turn now for setup, update, verify.py       *)
-(* guarded and fresh_mac, and job.stop ends the live library's workers.    *)
+(* guarded and fresh_mac, job.stop ends the live library's workers, and    *)
+(* show, list and status fail a record whose worker died.                  *)
 (*                                                                         *)
 (* Every lock is a flock, which the kernel drops when its process dies. A  *)
 (* worker inherits its request's record lock (pass_fds), and a tool its    *)
@@ -29,7 +30,10 @@ CONSTANTS
     ToolHoldsTurn,       \* Job.run passes the turn's fd to the tool
     TakeLooks,           \* take_turn refuses while a job waits
     TakeAdmits,          \* ...and looks under machine.admitting()
-    StopProbes           \* stop also waits for each record whose lock is held
+    StopProbes,          \* stop also waits for each record whose lock is held
+    Checks,               \* the checks of record A for a dead worker, by show, list, status or a read that waits
+    CheckLocks,           \* fail_if_worker_died fails a record only with its lock had
+    CheckAgain            \* ...and only if it still runs once the lock is had
 
 ASSUME Req \subseteq {1, 2, 3} /\ Max \in Nat \ {0}
 
@@ -57,6 +61,7 @@ variables
     cutShort = {},
     liveSkipped = FALSE,
     crashedLie = FALSE,
+    endLost = FALSE,
     tookAhead = FALSE;
 
 define
@@ -214,10 +219,33 @@ Look:       \* alive_runs("waiting", "job", "benchmark"), is_locked(r.lock_file)
 End:
     KillOrphans(TRUE);
 end process;
+
+\* Record.fail_if_worker_died, from show, list, status and a read that waits.
+process checker \in Checks
+begin
+CheckState:  \* status = self.status()
+    if status["A"] /= "running" then goto Done; end if;
+CheckLock:   \* try_lock(lock_file), else its worker lives
+    if ~CheckLocks then
+        skip;
+    elsif rlock["A"] = {} then
+        rlock["A"] := {self};
+    else
+        goto Done;
+    end if;
+Settle:     \* status = self.status(): still running, crash()
+    if status["A"] = "running" \/ ~CheckAgain then
+        if \E w \in Workers : Alive(w) /\ RecW(w) = "A" then crashedLie := TRUE; end if;
+        if status["A"] /= "running" then endLost := TRUE; end if;
+        status["A"] := "failed";
+    end if;
+Settled:    \* os.close(lock)
+    rlock["A"] := rlock["A"] \ {self};
+end process;
 end algorithm; *)
 \* BEGIN TRANSLATION
 VARIABLES status, rlock, admitter, turn, orphan, run, spawned, killed, asked, 
-          cutShort, liveSkipped, crashedLie, tookAhead, pc
+          cutShort, liveSkipped, crashedLie, endLost, tookAhead, pc
 
 (* define statement *)
 Alive(w) == spawned[w] /\ pc[w] /= "Done"
@@ -229,10 +257,10 @@ Admitted == {r \in Req : pc[r] \in {"Update", "Start", "Announced"}}
 VARIABLES liveAtTake, forgetting, found
 
 vars == << status, rlock, admitter, turn, orphan, run, spawned, killed, asked, 
-           cutShort, liveSkipped, crashedLie, tookAhead, pc, liveAtTake, 
-           forgetting, found >>
+           cutShort, liveSkipped, crashedLie, endLost, tookAhead, pc, 
+           liveAtTake, forgetting, found >>
 
-ProcSet == (Req) \cup (Workers) \cup {TakeId} \cup {StopId}
+ProcSet == (Req) \cup (Workers) \cup {TakeId} \cup {StopId} \cup (Checks)
 
 Init == (* Global variables *)
         /\ status = [rec \in Records |-> IF rec = "A" THEN "failed" ELSE "none"]
@@ -247,6 +275,7 @@ Init == (* Global variables *)
         /\ cutShort = {}
         /\ liveSkipped = FALSE
         /\ crashedLie = FALSE
+        /\ endLost = FALSE
         /\ tookAhead = FALSE
         (* Process worker *)
         /\ liveAtTake = [self \in Workers |-> {}]
@@ -256,7 +285,8 @@ Init == (* Global variables *)
         /\ pc = [self \in ProcSet |-> CASE self \in Req -> "Lock"
                                         [] self \in Workers -> "Spawned"
                                         [] self = TakeId -> "TakeLock"
-                                        [] self = StopId -> "Begin"]
+                                        [] self = StopId -> "Begin"
+                                        [] self \in Checks -> "CheckState"]
 
 Lock(self) == /\ pc[self] = "Lock"
               /\ IF rlock[Rec(self)] = {}
@@ -268,7 +298,8 @@ Lock(self) == /\ pc[self] = "Lock"
                          /\ rlock' = rlock
               /\ UNCHANGED << status, admitter, turn, orphan, run, spawned, 
                               killed, asked, cutShort, liveSkipped, crashedLie, 
-                              tookAhead, liveAtTake, forgetting, found >>
+                              endLost, tookAhead, liveAtTake, forgetting, 
+                              found >>
 
 Admit(self) == /\ pc[self] = "Admit"
                /\ admitter = {}
@@ -288,16 +319,16 @@ Admit(self) == /\ pc[self] = "Admit"
                                            ELSE /\ pc' = [pc EXCEPT ![self] = "Update"]
                                      /\ UNCHANGED << status, crashedLie >>
                /\ UNCHANGED << rlock, turn, orphan, run, spawned, killed, 
-                               asked, cutShort, liveSkipped, tookAhead, 
-                               liveAtTake, forgetting, found >>
+                               asked, cutShort, liveSkipped, endLost, 
+                               tookAhead, liveAtTake, forgetting, found >>
 
 Update(self) == /\ pc[self] = "Update"
                 /\ status' = [status EXCEPT ![Rec(self)] = "running"]
                 /\ pc' = [pc EXCEPT ![self] = "Start"]
                 /\ UNCHANGED << rlock, admitter, turn, orphan, run, spawned, 
                                 killed, asked, cutShort, liveSkipped, 
-                                crashedLie, tookAhead, liveAtTake, forgetting, 
-                                found >>
+                                crashedLie, endLost, tookAhead, liveAtTake, 
+                                forgetting, found >>
 
 Start(self) == /\ pc[self] = "Start"
                /\ spawned' = [spawned EXCEPT ![W(self)] = TRUE]
@@ -308,14 +339,15 @@ Start(self) == /\ pc[self] = "Start"
                /\ pc' = [pc EXCEPT ![self] = "Announced"]
                /\ UNCHANGED << status, admitter, turn, orphan, run, killed, 
                                asked, cutShort, liveSkipped, crashedLie, 
-                               tookAhead, liveAtTake, forgetting, found >>
+                               endLost, tookAhead, liveAtTake, forgetting, 
+                               found >>
 
 Announced(self) == /\ pc[self] = "Announced"
                    /\ ~AwaitAnnounce \/ run[W(self)] /= "none" \/ ~Alive(W(self))
                    /\ pc' = [pc EXCEPT ![self] = "Release"]
                    /\ UNCHANGED << status, rlock, admitter, turn, orphan, run, 
                                    spawned, killed, asked, cutShort, 
-                                   liveSkipped, crashedLie, tookAhead, 
+                                   liveSkipped, crashedLie, endLost, tookAhead, 
                                    liveAtTake, forgetting, found >>
 
 Release(self) == /\ pc[self] = "Release"
@@ -324,7 +356,8 @@ Release(self) == /\ pc[self] = "Release"
                  /\ pc' = [pc EXCEPT ![self] = "Done"]
                  /\ UNCHANGED << status, turn, orphan, run, spawned, killed, 
                                  asked, cutShort, liveSkipped, crashedLie, 
-                                 tookAhead, liveAtTake, forgetting, found >>
+                                 endLost, tookAhead, liveAtTake, forgetting, 
+                                 found >>
 
 request(self) == Lock(self) \/ Admit(self) \/ Update(self) \/ Start(self)
                     \/ Announced(self) \/ Release(self)
@@ -336,15 +369,15 @@ Spawned(self) == /\ pc[self] = "Spawned"
                        ELSE /\ pc' = [pc EXCEPT ![self] = "Announce"]
                  /\ UNCHANGED << status, rlock, admitter, turn, orphan, run, 
                                  spawned, killed, asked, cutShort, liveSkipped, 
-                                 crashedLie, tookAhead, liveAtTake, forgetting, 
-                                 found >>
+                                 crashedLie, endLost, tookAhead, liveAtTake, 
+                                 forgetting, found >>
 
 Announce(self) == /\ pc[self] = "Announce"
                   /\ run' = [run EXCEPT ![self] = "waiting"]
                   /\ pc' = [pc EXCEPT ![self] = "LiveCheck"]
                   /\ UNCHANGED << status, rlock, admitter, turn, orphan, 
                                   spawned, killed, asked, cutShort, 
-                                  liveSkipped, crashedLie, tookAhead, 
+                                  liveSkipped, crashedLie, endLost, tookAhead, 
                                   liveAtTake, forgetting, found >>
 
 LiveCheck(self) == /\ pc[self] = "LiveCheck"
@@ -361,7 +394,7 @@ LiveCheck(self) == /\ pc[self] = "LiveCheck"
                                          /\ UNCHANGED orphan
                    /\ UNCHANGED << status, rlock, admitter, turn, run, spawned, 
                                    killed, asked, cutShort, liveSkipped, 
-                                   crashedLie, tookAhead, liveAtTake, 
+                                   crashedLie, endLost, tookAhead, liveAtTake, 
                                    forgetting, found >>
 
 TryTurn(self) == /\ pc[self] = "TryTurn"
@@ -378,7 +411,7 @@ TryTurn(self) == /\ pc[self] = "TryTurn"
                             /\ UNCHANGED << turn, liveAtTake >>
                  /\ UNCHANGED << status, rlock, admitter, run, spawned, killed, 
                                  asked, cutShort, liveSkipped, crashedLie, 
-                                 tookAhead, forgetting, found >>
+                                 endLost, tookAhead, forgetting, found >>
 
 Recheck(self) == /\ pc[self] = "Recheck"
                  /\ IF LiveRecheck /\ Yields(self)
@@ -396,7 +429,8 @@ Recheck(self) == /\ pc[self] = "Recheck"
                             /\ turn' = turn
                  /\ UNCHANGED << status, rlock, admitter, run, spawned, killed, 
                                  asked, cutShort, liveSkipped, crashedLie, 
-                                 tookAhead, liveAtTake, forgetting, found >>
+                                 endLost, tookAhead, liveAtTake, forgetting, 
+                                 found >>
 
 Between(self) == /\ pc[self] = "Between"
                  /\ IF ~Live(RecW(self)) /\ \E w \in liveAtTake[self] : run[w] = "waiting"
@@ -407,14 +441,15 @@ Between(self) == /\ pc[self] = "Between"
                  /\ pc' = [pc EXCEPT ![self] = "Job"]
                  /\ UNCHANGED << status, rlock, admitter, turn, orphan, 
                                  spawned, killed, asked, cutShort, crashedLie, 
-                                 tookAhead, liveAtTake, forgetting, found >>
+                                 endLost, tookAhead, liveAtTake, forgetting, 
+                                 found >>
 
 Job(self) == /\ pc[self] = "Job"
              /\ run' = [run EXCEPT ![self] = "job"]
              /\ pc' = [pc EXCEPT ![self] = "Forget"]
              /\ UNCHANGED << status, rlock, admitter, turn, orphan, spawned, 
                              killed, asked, cutShort, liveSkipped, crashedLie, 
-                             tookAhead, liveAtTake, forgetting, found >>
+                             endLost, tookAhead, liveAtTake, forgetting, found >>
 
 Forget(self) == /\ pc[self] = "Forget"
                 /\ \E rec \in Records \ {RecW(self)}:
@@ -428,7 +463,8 @@ Forget(self) == /\ pc[self] = "Forget"
                 /\ pc' = [pc EXCEPT ![self] = "Forgot"]
                 /\ UNCHANGED << status, admitter, turn, orphan, run, spawned, 
                                 killed, asked, cutShort, liveSkipped, 
-                                crashedLie, tookAhead, liveAtTake, found >>
+                                crashedLie, endLost, tookAhead, liveAtTake, 
+                                found >>
 
 Forgot(self) == /\ pc[self] = "Forgot"
                 /\ IF forgetting[self] /= "none"
@@ -439,7 +475,8 @@ Forgot(self) == /\ pc[self] = "Forgot"
                 /\ pc' = [pc EXCEPT ![self] = "Pipeline"]
                 /\ UNCHANGED << admitter, turn, orphan, run, spawned, killed, 
                                 asked, cutShort, liveSkipped, crashedLie, 
-                                tookAhead, liveAtTake, forgetting, found >>
+                                endLost, tookAhead, liveAtTake, forgetting, 
+                                found >>
 
 Pipeline(self) == /\ pc[self] = "Pipeline"
                   /\ IF self \in asked
@@ -449,7 +486,7 @@ Pipeline(self) == /\ pc[self] = "Pipeline"
                   /\ pc' = [pc EXCEPT ![self] = "Exit"]
                   /\ UNCHANGED << rlock, admitter, turn, orphan, run, spawned, 
                                   killed, asked, cutShort, liveSkipped, 
-                                  crashedLie, tookAhead, liveAtTake, 
+                                  crashedLie, endLost, tookAhead, liveAtTake, 
                                   forgetting, found >>
 
 Stopped(self) == /\ pc[self] = "Stopped"
@@ -457,8 +494,8 @@ Stopped(self) == /\ pc[self] = "Stopped"
                  /\ pc' = [pc EXCEPT ![self] = "Exit"]
                  /\ UNCHANGED << rlock, admitter, turn, orphan, run, spawned, 
                                  killed, asked, cutShort, liveSkipped, 
-                                 crashedLie, tookAhead, liveAtTake, forgetting, 
-                                 found >>
+                                 crashedLie, endLost, tookAhead, liveAtTake, 
+                                 forgetting, found >>
 
 Exit(self) == /\ pc[self] = "Exit"
               /\ run' = [run EXCEPT ![self] = "none"]
@@ -466,8 +503,8 @@ Exit(self) == /\ pc[self] = "Exit"
               /\ rlock' = [rlock EXCEPT ![RecW(self)] = rlock[RecW(self)] \ {self}]
               /\ pc' = [pc EXCEPT ![self] = "Done"]
               /\ UNCHANGED << status, admitter, orphan, spawned, killed, asked, 
-                              cutShort, liveSkipped, crashedLie, tookAhead, 
-                              liveAtTake, forgetting, found >>
+                              cutShort, liveSkipped, crashedLie, endLost, 
+                              tookAhead, liveAtTake, forgetting, found >>
 
 worker(self) == Spawned(self) \/ Announce(self) \/ LiveCheck(self)
                    \/ TryTurn(self) \/ Recheck(self) \/ Between(self)
@@ -482,7 +519,7 @@ TakeLock == /\ pc[TakeId] = "TakeLock"
                        /\ turn' = turn
             /\ UNCHANGED << status, rlock, admitter, orphan, run, spawned, 
                             killed, asked, cutShort, liveSkipped, crashedLie, 
-                            tookAhead, liveAtTake, forgetting, found >>
+                            endLost, tookAhead, liveAtTake, forgetting, found >>
 
 TakeOrphans == /\ pc[TakeId] = "TakeOrphans"
                /\ IF TRUE
@@ -492,8 +529,8 @@ TakeOrphans == /\ pc[TakeId] = "TakeOrphans"
                /\ pc' = [pc EXCEPT ![TakeId] = "TakeAdmit"]
                /\ UNCHANGED << status, rlock, admitter, turn, run, spawned, 
                                killed, asked, cutShort, liveSkipped, 
-                               crashedLie, tookAhead, liveAtTake, forgetting, 
-                               found >>
+                               crashedLie, endLost, tookAhead, liveAtTake, 
+                               forgetting, found >>
 
 TakeAdmit == /\ pc[TakeId] = "TakeAdmit"
              /\ IF TakeAdmits
@@ -503,7 +540,7 @@ TakeAdmit == /\ pc[TakeId] = "TakeAdmit"
                         /\ UNCHANGED admitter
              /\ pc' = [pc EXCEPT ![TakeId] = "TakeLook"]
              /\ UNCHANGED << status, rlock, turn, orphan, run, spawned, killed, 
-                             asked, cutShort, liveSkipped, crashedLie, 
+                             asked, cutShort, liveSkipped, crashedLie, endLost, 
                              tookAhead, liveAtTake, forgetting, found >>
 
 TakeLook == /\ pc[TakeId] = "TakeLook"
@@ -519,15 +556,15 @@ TakeLook == /\ pc[TakeId] = "TakeLook"
                        /\ pc' = [pc EXCEPT ![TakeId] = "TakeEnd"]
                        /\ turn' = turn
             /\ UNCHANGED << status, rlock, orphan, run, spawned, killed, asked, 
-                            cutShort, liveSkipped, crashedLie, liveAtTake, 
-                            forgetting, found >>
+                            cutShort, liveSkipped, crashedLie, endLost, 
+                            liveAtTake, forgetting, found >>
 
 TakeEnd == /\ pc[TakeId] = "TakeEnd"
            /\ turn' = {}
            /\ pc' = [pc EXCEPT ![TakeId] = "Done"]
            /\ UNCHANGED << status, rlock, admitter, orphan, run, spawned, 
                            killed, asked, cutShort, liveSkipped, crashedLie, 
-                           tookAhead, liveAtTake, forgetting, found >>
+                           endLost, tookAhead, liveAtTake, forgetting, found >>
 
 take == TakeLock \/ TakeOrphans \/ TakeAdmit \/ TakeLook \/ TakeEnd
 
@@ -536,7 +573,7 @@ Begin == /\ pc[StopId] = "Begin"
          /\ pc' = [pc EXCEPT ![StopId] = "Look"]
          /\ UNCHANGED << status, rlock, admitter, turn, orphan, run, spawned, 
                          killed, asked, cutShort, liveSkipped, crashedLie, 
-                         tookAhead, liveAtTake, forgetting >>
+                         endLost, tookAhead, liveAtTake, forgetting >>
 
 Look == /\ pc[StopId] = "Look"
         /\ IF \/ \E w \in Workers : run[w] /= "none" /\ Live(RecW(w))
@@ -546,8 +583,8 @@ Look == /\ pc[StopId] = "Look"
               ELSE /\ pc' = [pc EXCEPT ![StopId] = "End"]
                    /\ asked' = asked
         /\ UNCHANGED << status, rlock, admitter, turn, orphan, run, spawned, 
-                        killed, cutShort, liveSkipped, crashedLie, tookAhead, 
-                        liveAtTake, forgetting, found >>
+                        killed, cutShort, liveSkipped, crashedLie, endLost, 
+                        tookAhead, liveAtTake, forgetting, found >>
 
 End == /\ pc[StopId] = "End"
        /\ IF TRUE
@@ -556,10 +593,63 @@ End == /\ pc[StopId] = "End"
                   /\ UNCHANGED orphan
        /\ pc' = [pc EXCEPT ![StopId] = "Done"]
        /\ UNCHANGED << status, rlock, admitter, turn, run, spawned, killed, 
-                       asked, cutShort, liveSkipped, crashedLie, tookAhead, 
-                       liveAtTake, forgetting, found >>
+                       asked, cutShort, liveSkipped, crashedLie, endLost, 
+                       tookAhead, liveAtTake, forgetting, found >>
 
 stopper == Begin \/ Look \/ End
+
+CheckState(self) == /\ pc[self] = "CheckState"
+                    /\ IF status["A"] /= "running"
+                          THEN /\ pc' = [pc EXCEPT ![self] = "Done"]
+                          ELSE /\ pc' = [pc EXCEPT ![self] = "CheckLock"]
+                    /\ UNCHANGED << status, rlock, admitter, turn, orphan, run, 
+                                    spawned, killed, asked, cutShort, 
+                                    liveSkipped, crashedLie, endLost, 
+                                    tookAhead, liveAtTake, forgetting, found >>
+
+CheckLock(self) == /\ pc[self] = "CheckLock"
+                   /\ IF ~CheckLocks
+                         THEN /\ TRUE
+                              /\ pc' = [pc EXCEPT ![self] = "Settle"]
+                              /\ rlock' = rlock
+                         ELSE /\ IF rlock["A"] = {}
+                                    THEN /\ rlock' = [rlock EXCEPT !["A"] = {self}]
+                                         /\ pc' = [pc EXCEPT ![self] = "Settle"]
+                                    ELSE /\ pc' = [pc EXCEPT ![self] = "Done"]
+                                         /\ rlock' = rlock
+                   /\ UNCHANGED << status, admitter, turn, orphan, run, 
+                                   spawned, killed, asked, cutShort, 
+                                   liveSkipped, crashedLie, endLost, tookAhead, 
+                                   liveAtTake, forgetting, found >>
+
+Settle(self) == /\ pc[self] = "Settle"
+                /\ IF status["A"] = "running" \/ ~CheckAgain
+                      THEN /\ IF \E w \in Workers : Alive(w) /\ RecW(w) = "A"
+                                 THEN /\ crashedLie' = TRUE
+                                 ELSE /\ TRUE
+                                      /\ UNCHANGED crashedLie
+                           /\ IF status["A"] /= "running"
+                                 THEN /\ endLost' = TRUE
+                                 ELSE /\ TRUE
+                                      /\ UNCHANGED endLost
+                           /\ status' = [status EXCEPT !["A"] = "failed"]
+                      ELSE /\ TRUE
+                           /\ UNCHANGED << status, crashedLie, endLost >>
+                /\ pc' = [pc EXCEPT ![self] = "Settled"]
+                /\ UNCHANGED << rlock, admitter, turn, orphan, run, spawned, 
+                                killed, asked, cutShort, liveSkipped, 
+                                tookAhead, liveAtTake, forgetting, found >>
+
+Settled(self) == /\ pc[self] = "Settled"
+                 /\ rlock' = [rlock EXCEPT !["A"] = rlock["A"] \ {self}]
+                 /\ pc' = [pc EXCEPT ![self] = "Done"]
+                 /\ UNCHANGED << status, admitter, turn, orphan, run, spawned, 
+                                 killed, asked, cutShort, liveSkipped, 
+                                 crashedLie, endLost, tookAhead, liveAtTake, 
+                                 forgetting, found >>
+
+checker(self) == CheckState(self) \/ CheckLock(self) \/ Settle(self)
+                    \/ Settled(self)
 
 (* Allow infinite stuttering to prevent deadlock on termination. *)
 Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
@@ -568,6 +658,7 @@ Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
 Next == take \/ stopper
            \/ (\E self \in Req: request(self))
            \/ (\E self \in Workers: worker(self))
+           \/ (\E self \in Checks: checker(self))
            \/ Terminating
 
 Spec == Init /\ [][Next]_vars
@@ -590,18 +681,19 @@ Dies(p) ==
     /\ cutShort' = IF p \in Req /\ pc[p] = "Announced" /\ run[W(p)] = "none" THEN cutShort \cup {p} ELSE cutShort
     /\ \/ orphan' = orphan
        \/ pc[p] = "Pipeline" /\ orphan' = TRUE
-    /\ UNCHANGED <<status, spawned, asked, liveSkipped, crashedLie, tookAhead, liveAtTake, forgetting, found>>
+    /\ UNCHANGED <<status, spawned, asked, liveSkipped, crashedLie, endLost, tookAhead, liveAtTake, forgetting, found>>
 
 (* The orphan ends by itself, or never: a hung tool. *)
 ToolEnds == orphan /\ orphan' = FALSE /\ UNCHANGED <<status, rlock, admitter, turn, run, spawned, killed, asked,
-    cutShort, liveSkipped, crashedLie, tookAhead, pc, liveAtTake, forgetting, found>>
+    cutShort, liveSkipped, crashedLie, endLost, tookAhead, pc, liveAtTake, forgetting, found>>
 
 TurnSpec == /\ Init
-            /\ [][Next \/ ToolEnds \/ \E p \in Req \cup Workers \cup {TakeId} : Dies(p)]_vars
+            /\ [][Next \/ ToolEnds \/ \E p \in Req \cup Workers \cup {TakeId} \cup Checks : Dies(p)]_vars
             /\ \A self \in Req : WF_vars(request(self))
             /\ \A self \in Workers : WF_vars(worker(self))
             /\ WF_vars(take)
             /\ WF_vars(stopper)
+            /\ \A self \in Checks : WF_vars(checker(self))
 
 (* One job holds the Mac: a worker, a command that took the turn now, or the tool a killed worker left. *)
 OneJob == Cardinality(turn) + (IF orphan THEN 1 ELSE 0) <= 1
@@ -612,8 +704,11 @@ LiveGoesFirst == ~liveSkipped
 (* A command that takes the turn now keeps it only when no job waits for it or is being admitted. *)
 TakeNowLeavesWaitingJobs == ~tookAhead
 
-(* A request marks a record crashed only when its worker is dead. *)
+(* a request or a check marks a record crashed only when its worker is dead. *)
 CrashedMeansDead == ~crashedLie
+
+(* A check never writes crashed over the end a worker wrote. *)
+EndIsKept == ~endLost
 
 (* Never more than max_waiting jobs wait, but one more for each request killed while its worker starts. *)
 WaitingCapped == Cardinality(Waiting) <= Max + Cardinality(cutShort)
