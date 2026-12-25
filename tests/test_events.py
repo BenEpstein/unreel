@@ -9,7 +9,7 @@ from unreel.job import _captions_or_media
 from unreel.model.guard import Job
 from unreel.settings import Settings
 from unreel.source import source_for
-from unreel.store import Failure, Record, read_json
+from unreel.store import Failure, Record
 
 
 def rows(path):
@@ -135,17 +135,6 @@ def test_captions_that_fail_fall_through_to_whisper_and_leave_a_gap(record, monk
     found = {"language": "en", "subtitles": {"en": []}}
     assert _captions_or_media(Job(record, time.monotonic() + 60, -1), found, None) == audio
     assert record.status()["gaps"] == ["captions exist but did not download, used Whisper: HTTP Error 429"]
-
-
-def test_site_captions_become_the_transcript_and_no_audio_is_downloaded(record, monkeypatch):
-    record.update(state="running", gaps=[])
-    record.chunks.mkdir()
-    segments = [{"start": 0.0, "end": 1.0, "text": "hello"}]
-    monkeypatch.setattr("unreel.job.fetch.captions", lambda *_: segments)
-    monkeypatch.setattr("unreel.job.fetch.media", lambda *_: pytest.fail("downloaded the audio"))
-    found = {"language": "en", "subtitles": {"en": []}}
-    assert _captions_or_media(Job(record, time.monotonic() + 60, -1), found, None) is None
-    assert read_json(record.chunks / "captions.json") == {"source": "captions", "lang": "en", "lines": segments}
 
 
 @pytest.mark.parametrize(

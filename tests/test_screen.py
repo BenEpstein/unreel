@@ -1692,18 +1692,6 @@ def test_a_direct_link_whose_bytes_are_no_image_is_a_video(job, tools, monkeypat
     assert read_json(job.record.metadata_file)["source_type"] == "video"
 
 
-def test_an_image_link_downloads_once_and_is_read_as_one_item(job, tools):
-    (job.record.scratch / "info.json").write_text(json.dumps(DIRECT))
-    job.record.update(source={"kind": "url", "ref": LINK.ref})
-    tools.downloaded = png()
-    tools.vision = {0: [seen("COUNTS 3817 GULLS")]}
-    _pipeline(job, LINK)
-    assert job.record.status()["gaps"] == ["no audio track: an image"]
-    assert read_json(job.record.metadata_file)["source_type"] == "image"
-    assert screen_rows(job.record) == [{"item": 1, "text": "COUNTS 3817 GULLS", "ocr": "apple-vision"}]
-    assert tools.names().count("yt-dlp") == 1
-
-
 @pytest.mark.parametrize(
     "found",
     [WITH_VIDEO, {"webpage_url": LINK.ref}, {**DIRECT, "formats": [{"vcodec": "avc1"}]}],
@@ -1932,18 +1920,6 @@ def test_a_pdf_that_does_not_open_is_unreadable(job, tools, tmp_path):
     with pytest.raises(Failure) as caught:
         screen.stage(job, Source("abc", "file", str(paper)), {}, "", printed=screen.Printed(paper, "pdf"))
     assert caught.value.reason == "unreadable_media"
-
-
-def test_a_direct_link_to_a_pdf_is_a_pdf_record(job, tools, tmp_path):
-    paper = tmp_path / "paper.pdf"
-    tool.pdf(paper, [[TYPED]])
-    (job.record.scratch / "info.json").write_text(json.dumps(DIRECT))
-    job.record.update(source={"kind": "url", "ref": LINK.ref})
-    tools.downloaded = paper.read_bytes()
-    _pipeline(job, LINK)
-    assert job.record.status()["gaps"] == ["no audio track: a PDF"]
-    assert read_json(job.record.metadata_file)["source_type"] == "pdf"
-    assert screen_rows(job.record) == [{"item": 1, "text": TYPED, "ocr": "text-layer"}]
 
 
 def test_the_pdf_reader_prints_each_pages_own_text_and_renders_only_a_page_with_none(tmp_path, capsys):

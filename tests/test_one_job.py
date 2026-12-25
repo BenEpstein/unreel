@@ -8,7 +8,7 @@ import sys
 import time
 from contextlib import ExitStack
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -17,6 +17,7 @@ import pytest
 
 from unreel import cli, job, machine, stats
 from unreel import settings as settings_module
+from unreel.events import last
 from unreel.model import pins
 from unreel.settings import Settings
 from unreel.source import source_for
@@ -61,12 +62,17 @@ def test_a_waiting_job_survives_a_stale_child_that_names_a_root_process(tmp_path
     assert (guard["rule"], guard["pid"]) == ("stale_child", launchd)
 
 
-def test_status_names_the_job_another_library_runs_and_reads_its_heartbeat(tmp_path, worker):
+def test_status_names_the_job_another_library_runs_and_reads_its_heartbeat(tmp_path, monkeypatch, worker):
     mine, theirs = library(tmp_path, "mine"), library(tmp_path, "theirs")
     seen = []
 
     def stages(record):
         record.events.heartbeat(pid=os.getpid())
+        beat = last(theirs.library_log, "heartbeat")
+        assert beat is not None
+        read_at = datetime.fromisoformat(beat["ts"]) + timedelta(seconds=90)
+        clock = SimpleNamespace(now=lambda: read_at, fromisoformat=datetime.fromisoformat)
+        monkeypatch.setattr(cli, "datetime", clock)
         seen.append(cli.status(mine))
 
     worker(theirs, stages)
@@ -82,7 +88,7 @@ def test_status_names_the_job_another_library_runs_and_reads_its_heartbeat(tmp_p
         "checkout": str(Path(__file__).resolve().parents[1]),
         "pid": os.getpid(),
     }
-    assert seen[0]["last_heartbeat"]["age_s"] == 0
+    assert seen[0]["last_heartbeat"]["age_s"] == 90
     after = cli.status(mine)
     assert (after["worker"], after["job"], after["last_heartbeat"]) == ("idle", None, None)
 

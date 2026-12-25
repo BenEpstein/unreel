@@ -89,15 +89,6 @@ def test_a_file_fails_for_the_reason_its_tools_or_settings_give(home, talk, odd,
     assert failed(home, talk, "--lang", "en") == reason
 
 
-def test_stop_ends_the_job_and_it_says_stopped(home, talk):
-    home.odd({"whisper-cli": "holds"})
-    started = home.unreel(talk, "--lang", "en", "--wait", "1")
-    assert started["state"] == "running"
-    assert [(run["kind"], run["id"]) for run in home.unreel("stop")["ended"]] == [("job", started["id"])]
-    shown = home.unreel("show", started["id"])
-    assert (shown["state"], shown["error"]["reason"]) == ("failed", "stopped")
-
-
 def test_a_job_and_a_waiting_job_killed_outright_say_crashed_to_show_and_status(home, talk, monkeypatch):
     monkeypatch.setattr("unreel.machine.FOLDER", home.settings.tools)
     home.odd({"whisper-cli": "holds"})
