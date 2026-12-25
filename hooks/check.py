@@ -91,7 +91,7 @@ def run(
 
 
 def git(*args: str) -> str:
-    return run(["/usr/bin/git", *args]).stdout.strip()
+    return run(["git", *args]).stdout.strip()
 
 
 def load(file: Path) -> Any:
@@ -171,7 +171,7 @@ def context() -> Context:
     base = git("merge-base", "HEAD", "origin/main")
     if base == head:
         base = git("rev-parse", "HEAD^")
-    changed = run(["/usr/bin/git", "diff", "-z", "--name-only", "--no-renames", base, "HEAD"]).stdout.split("\0")
+    changed = run(["git", "diff", "-z", "--name-only", "--no-renames", base, "HEAD"]).stdout.split("\0")
     paths = tuple(path for path in changed if areas_of(path))
     owed = tuple(area for area in OWES if any(area in areas_of(path) for path in paths))
     baseline = json.loads(git("show", f"{base}:{BASELINE_FILE}"))
@@ -183,12 +183,12 @@ def still_checked_out(c: Context) -> None:
         raise SystemExit(f"check: the checkout moved from {c.commit} to {head} during the run. Run again")
 
 
-def fast_file(c: Context) -> Path:
-    return FOLDER / "fast" / f"{c.tree}.json"
+def fast_file(tree: str) -> Path:
+    return FOLDER / "fast" / f"{tree}.json"
 
 
 def owed_diff(c: Context) -> str:
-    return run(["/usr/bin/git", "diff", "--full-index", "--no-renames", c.base, "HEAD", "--", *c.paths]).stdout
+    return run(["git", "diff", "--full-index", "--no-renames", c.base, "HEAD", "--", *c.paths]).stdout
 
 
 def real_file(c: Context) -> Path:
@@ -228,13 +228,13 @@ def reused(what: str, at: str) -> None:
 
 
 def fast_result(c: Context, rerun: str | None) -> Fast:
-    found: Fast | None = load(fast_file(c))
+    found: Fast | None = load(fast_file(c.tree))
     if found and not rerun:
         reused("fast tests", found["at"])
         return found
     fast = fast_tests(rerun=rerun)
     still_checked_out(c)
-    keep(fast_file(c), fast)
+    keep(fast_file(c.tree), fast)
     return fast
 
 
@@ -612,7 +612,12 @@ def main_check(checkout: Path, rerun: str | None) -> int:
         print(done["said"])
         return 0 if done["state"] == "Green" else 1
     at, began = now(), time.monotonic()
-    v = checked_main(checkout, head, shape)
+    fast: Fast | None = load(fast_file(there("rev-parse", "HEAD^{tree}")))
+    if rerun or not fast or fast_verdict(fast).worse:
+        fast = fast_tests(checkout)
+    else:
+        reused("fast tests", fast["at"])
+    v = checked_main(checkout, head, shape, fast)
     installs = v.state == "Green"
     if installs:
         install(checkout, head, v)
@@ -627,8 +632,8 @@ def main_check(checkout: Path, rerun: str | None) -> int:
     return 0 if v.state == "Green" else 1
 
 
-def checked_main(checkout: Path, head: str, shape: str) -> Verdict:
-    v = fast_verdict(fast_tests(checkout))
+def checked_main(checkout: Path, head: str, shape: str, fast: Fast) -> Verdict:
+    v = fast_verdict(fast)
     if v.worse:
         return v
     baseline = read_json(checkout / BASELINE_FILE)
