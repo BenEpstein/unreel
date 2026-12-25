@@ -203,9 +203,7 @@ def test_a_reread_that_fails_puts_back_the_metadata_the_record_had(tmp_path):
 
 
 @pytest.mark.parametrize("worker_leaves, code", [("done", 0), ("failed", 1), ("running", 0)])
-def test_get_prints_the_state_and_exits_1_only_on_a_failure(
-    tmp_path, monkeypatch, capsys, hold, worker_leaves, code
-):
+def test_get_prints_the_state_and_exits_1_only_on_a_failure(tmp_path, monkeypatch, capsys, hold, worker_leaves, code):
     audio = tmp_path / "a.opus"
     audio.write_bytes(b"audio")
 
