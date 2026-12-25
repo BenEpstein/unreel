@@ -66,7 +66,12 @@ Runs = Ran | NotRun
 
 
 def clean_env() -> dict[str, str]:
-    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "UNREEL_SETTINGS"}
+    dropped = ("UNREEL_SETTINGS", "VIRTUAL_ENV")
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k not in dropped}
+
+
+# The check's lock, which every command under it holds too: a killed check frees it once they end.
+LOCK: list[int] = []
 
 
 def sleep(seconds: float) -> None:
@@ -89,7 +94,12 @@ def wait_for_the_mac() -> None:
 
 def machine_problem(at: Path) -> str | None:
     done = subprocess.run(
-        [at / VENV_PYTHON, at / VERIFY, "doctor"], capture_output=True, text=True, cwd=at, env=clean_env()
+        [at / VENV_PYTHON, at / VERIFY, "doctor"],
+        capture_output=True,
+        text=True,
+        cwd=at,
+        env=clean_env(),
+        pass_fds=LOCK,
     )
     try:
         problems: list[str] = json.loads(done.stdout)["problems"]
@@ -117,7 +127,7 @@ def run_files(names: list[str], at: Path) -> Runs:
         "--long",
         "check.py",
     ]
-    done = subprocess.run(command, capture_output=True, text=True, env=clean_env())
+    done = subprocess.run(command, capture_output=True, text=True, env=clean_env(), pass_fds=LOCK)
     if not (found := re.search(r"^every run: (.+)$", done.stdout, re.MULTILINE)):
         return {"not_run": f"benchmark.py exit {done.returncode}: {(done.stderr or done.stdout).strip()[-300:]}"}
     return read_runs(Path(found[1]))
@@ -264,7 +274,9 @@ def download_check() -> list[LinkRead]:
     if problem := not_ready(CHECKOUT):
         return [{"name": "the download check", "outcome": "not_started", "seen": f"machine not ready: {problem}"}]
     command = [str(CHECKOUT / VENV_PYTHON), str(CHECKOUT / "hooks" / "links.py"), "check", "--json"]
-    running = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=clean_env())
+    running = subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=clean_env(), pass_fds=LOCK
+    )
     out, err = cast(IO[str], running.stdout), cast(IO[str], running.stderr)
     done: list[LinkRead] = []
     for line in out:

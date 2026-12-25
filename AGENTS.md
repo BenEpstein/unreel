@@ -32,7 +32,8 @@ never change its system settings.
 - A checkout tests with its own `.venv/bin/unreel`, against the same library,
   tools folder and turn as the installed `unreel`.
 - Nothing of unreel stays running once a command ends, but the door and the
-  Funnel node the owner of the Mac turned on. Nothing is scheduled
+  Funnel node the owner of the Mac turned on, and in a checkout the fast tests
+  a push started, until they post. Nothing is scheduled
   (LaunchAgent, cron) unless the owner of the Mac asks for it.
 - Never write to the live library from a test: use a scratch library, as the
   `verify` skill does.
@@ -47,7 +48,9 @@ never change its system settings.
   as a change that claims a speed or accuracy number.
 - No test needs a model.
 - The check, `unreel/check`, runs on the Mac: `hooks/check.py --help`, and
-  its PR comment says what a PR owes. `check.py prove` waits for the Mac up to
+  its PR comment says what a PR owes. A push returns before its fast tests
+  run: `unreel/check` is pending until they end, and names an error that
+  stopped them. `check.py prove` waits for the Mac up to
   `MAC_WAIT_S` in `hooks/real_runs.py`, so give it that long.
 - The benchmark is repo tooling, not a command of `unreel`:
   `hooks/benchmark.py --help`, from the checkout whose code it measures. A
@@ -119,7 +122,7 @@ error names the fix, a test, a line here.
 | A proof takes about a minute | `hooks/benchmark.py run` refuses a plan over 10 minutes without `--long '<why>'` |
 | Proof lives in the PR | `verify.py cleanup` prints the table to paste; the check notes a PR that names a local folder |
 | Every command and MCP tool call leaves one audit line, never a token or a flag's note | `cli.main` and `mcp.Server.call_tool` write it; `cli.AUDITED` and `mcp.audited` name the arguments kept, every one but a flag's note; `tests/test_audit.py` |
-| Nothing of unreel lives after a command ends, except what the owner of the Mac turned on: the door's launchd socket, its server until 60 s after the last request, and the Funnel node | `tests/test_off_is_off.py`, `door.OnDemand`, `launchd.remove` |
+| Nothing of unreel lives after a command ends, except what the owner of the Mac turned on: the door's launchd socket, its server until 60 s after the last request, and the Funnel node. A push's fast tests, `check.py fast`, are repo tooling and end once they post | `tests/test_off_is_off.py`, `door.OnDemand`, `launchd.remove` |
 | A page cookie lives one job, only for a site whose `Site` says `page_cookie` | `fetch.forget_page_cookie` when `job.work` ends and for the library once it holds the turn; `tests/sites/test_tiktok.py` |
 | Instagram 15 s apart | the Instagram stamp in `fetch.py`, for every link `source.is_instagram` names; `tests/test_instagram_stamp.py` |
 | Instagram only from an Instagram link | `fetch._refuse_followed_links`, for every link `fetch._extract` reads that is not Instagram's; `tests/test_followed.py` |
