@@ -266,12 +266,14 @@ def test_doctor_s_problems_are_named_without_their_details_and_no_report_stops_t
         real_runs.machine_problem(Path("/checkout"))
 
 
-def test_a_child_of_the_check_reads_the_live_settings_and_no_git_of_the_hook(monkeypatch):
+def test_a_child_of_the_check_reads_the_live_settings_and_no_git_or_venv_of_the_hook(monkeypatch):
     monkeypatch.setenv("UNREEL_SETTINGS", "/elsewhere.toml")
+    monkeypatch.setenv("VIRTUAL_ENV", "/repo/.venv")
     monkeypatch.setenv("GIT_DIR", "/repo/.git")
     monkeypatch.setenv("HOME", "/home")
     env = real_runs.clean_env()
-    assert ("UNREEL_SETTINGS" in env, "GIT_DIR" in env, env["HOME"]) == (False, False, "/home")
+    assert not {"UNREEL_SETTINGS", "GIT_DIR", "VIRTUAL_ENV"} & env.keys()
+    assert env["HOME"] == "/home"
 
 
 class LinksCheck:

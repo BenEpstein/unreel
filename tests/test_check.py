@@ -2,8 +2,10 @@ import io
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -12,10 +14,13 @@ import pytest
 import check
 import real_runs
 from unreel import machine
+from unreel.store import is_locked
 
 BARS = {"slower_by": 0.25, "slower_min_s": 0.5, "larger_by": 0.10, "screen_larger_min_mb": 25}
 BRANCH = {"bars": BARS} | {name: {"use": name.replace("-", " ").title()} for name in real_runs.MODEL_RUN_FILES}
 STEPS = ["step"] * len(check.STEPS)
+RUN = check.run
+HOOKS = str(Path(check.__file__).parent)
 
 
 def git(repo, *args):
@@ -81,17 +86,30 @@ def every_file(**changed: real_runs.Measured) -> real_runs.Ran:
 
 
 class Mac:
-    def __init__(self, monkeypatch, tests_ok=True, runs=None, downloads=(), reel=None):
+    def __init__(self, monkeypatch, tests_ok=True, runs=None, downloads=(), reel=None, no_sync=""):
         self.ran: list[str] = []
+        self.no_sync = no_sync
         self.tests_ok, self.runs, self.downloads = tests_ok, runs, list(downloads)
         self.reel = reel or {"items": {check.REEL_AFTER_A_MERGE: done("reel")}}
         monkeypatch.setattr(check, "step", self.step)
+        monkeypatch.setattr(check, "run", self.run)
         monkeypatch.setattr(real_runs, "run_files", self.run_files)
         monkeypatch.setattr(real_runs, "download_check", self.download_check)
         monkeypatch.setattr(check, "post", lambda *args: self.ran.append("post"))
-        monkeypatch.setattr(check, "set_status", lambda commit, status, headline: self.ran.append(f"status {status}"))
+        monkeypatch.setattr(check, "set_status", self.set_status)
         monkeypatch.setattr(check, "set_up", self.set_up)
         monkeypatch.setattr(check, "install", lambda checkout, head, v: self.ran.append(f"install {head[:7]}"))
+
+    def set_status(self, commit, status, headline):
+        self.ran.append(f"status {status}")
+        self.headline = headline
+
+    def run(self, command, **kw):
+        if command[:2] == ["uv", "sync"]:
+            if self.no_sync:
+                raise SystemExit(f"check: uv sync failed: {self.no_sync}")
+            return subprocess.CompletedProcess(command, 0, "", "")
+        return RUN(command, **kw)
 
     def set_up(self, checkout: Path) -> str:
         self.ran.append("setup")
@@ -105,12 +123,14 @@ class Mac:
 
     def run_files(self, names, at):
         self.ran.append(f"run {' '.join(names)}")
+        assert is_locked(check.FOLDER / "check.lock")
         if names == [check.REEL_AFTER_A_MERGE]:
             return self.reel
         return self.runs if self.runs is not None else every_file()
 
     def download_check(self):
         self.ran.append("downloads")
+        assert is_locked(check.FOLDER / "check.lock")
         return self.downloads
 
 
@@ -259,48 +279,134 @@ def test_only_the_model_area_the_download_files_and_the_lock_owe_a_real_run(path
     assert check.areas_of(path) == areas
 
 
-def test_a_push_runs_the_fast_tests_once_per_set_of_files_never_a_real_run_and_names_what_prove_owes(repo, monkeypatch):
+def test_a_push_leaves_the_fast_tests_to_the_background_which_read_the_commit_not_a_later_edit_and_post(
+    repo, monkeypatch
+):
     a_pr(repo, "uv.lock")
+    pushed = (repo / "uv.lock").read_text()
     mac = Mac(monkeypatch)
-    popen = subprocess.Popen
-    monkeypatch.setattr(subprocess, "Popen", lambda command, **kw: None if "post" in command else popen(command, **kw))
-    for _ in range(2):
+    left, read, popen = [], [], subprocess.Popen
+
+    def step(command, at=None):
+        read.append(at and (at / "uv.lock").read_text())
+        return mac.step(command)
+
+    monkeypatch.setattr(
+        subprocess, "Popen", lambda command, **kw: left.append(command) if "fast" in command else popen(command, **kw)
+    )
+    monkeypatch.setattr(check, "on_github", lambda commit, wait_s: True)
+    monkeypatch.setattr(check, "step", step)
+
+    def push():
         head = git(repo, "rev-parse", "HEAD")
         monkeypatch.setattr(sys, "stdin", io.StringIO(f"refs/heads/pr {head} refs/heads/pr {check.NO_COMMIT}\n"))
         assert check.push() == 0
-        git(repo, "commit", "-q", "--amend", "-m", "the same files, another message")
-    assert mac.ran == STEPS
-    saved = json.loads(check.commit_file(head).read_text())
+        git(repo, "push", "-qf", "origin", "pr")
+        assert left[-1][3] == head
+        return head
+
+    first = push()
+    assert (left[-1][2], read, mac.ran) == ("fast", [None] * 3, ["step"] * 3)
+    (repo / "uv.lock").write_text("edited after the push")
+    commit(repo, "src/unreel/fetch.py")
+    mac.ran.clear()
+    assert check.fast_command(first, "pr") == 0
+    assert mac.ran == ["status pending", *STEPS, "post"]
+    assert read[3:] == [pushed] * len(STEPS)
+    saved = json.loads(check.commit_file(first).read_text())
     assert saved["status"] == "pending"
     assert "`check.py prove` is owed: the download check, the model run, for `uv.lock`" in saved["comment"]
+
+    (repo / "uv.lock").write_text("not in the commit pushed")
+    head = git(repo, "rev-parse", "HEAD")
+    monkeypatch.setattr(sys, "stdin", io.StringIO(f"refs/heads/pr {head} refs/heads/pr {check.NO_COMMIT}\n"))
+    assert (check.push(), len(left)) == (0, 1)
+
+    git(repo, "checkout", "-qf", "--detach", first)
+    git(repo, "commit", "-q", "--amend", "-m", "the same files, another message")
+    git(repo, "checkout", "-qB", "pr")
+    mac.ran.clear()
+    again = push()
+    assert mac.ran == []
+    assert check.fast_command(again, "pr") == 0
+    assert mac.ran == ["post"]
+
+
+def test_a_waiting_commit_is_skipped_once_its_branch_has_a_newer_one(repo, monkeypatch):
+    a_pr(repo, "src/unreel/cli.py")
+    old = git(repo, "rev-parse", "HEAD")
+    commit(repo, "src/unreel/cli.py")
+    git(repo, "push", "-q", "origin", "pr")
+    mac = Mac(monkeypatch)
+    monkeypatch.setattr(check, "on_github", lambda commit, wait_s: True)
+    assert check.fast_command(old, "pr") == 0
+    assert (mac.ran, check.commit_file(old).exists()) == (["status pending"], False)
+
+
+def test_a_background_run_that_cannot_test_the_commit_says_why_on_it_and_keeps_no_result(repo, monkeypatch):
+    a_pr(repo, "src/unreel/cli.py")
+    git(repo, "push", "-q", "origin", "pr")
+    mac = Mac(monkeypatch, no_sync="no such wheel")
+    monkeypatch.setattr(check, "on_github", lambda commit, wait_s: True)
+    with pytest.raises(SystemExit, match="no such wheel"):
+        check.fast_command(git(repo, "rev-parse", "HEAD"), "pr")
+    assert mac.ran == ["status pending", "status pending"]
+    assert mac.headline == "Not proven: check: uv sync failed: no such wheel"
+    assert not list(check.FOLDER.glob("*/*.json"))
+
+
+def test_a_step_stopped_by_a_signal_is_no_failed_test():
+    with pytest.raises(SystemExit, match="was stopped, exit -15"):
+        check.step(["/bin/sh", "-c", "kill $$"])
+
+
+HOLDER = """import sys
+from pathlib import Path
+import check
+check.FOLDER = Path(sys.argv[1])
+with check.check_lock():
+    check.run(["/bin/sh", "-c", 'echo $$ > "$0" && exec sleep 60', sys.argv[1] + "/child"], cwd=check.FOLDER)
+"""
+
+
+def test_the_lock_of_a_killed_check_holds_until_the_tests_it_started_end(tmp_path):
+    def until(happens):
+        deadline = time.monotonic() + 30
+        while not happens():
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+
+    child, lock = tmp_path / "child", tmp_path / "check.lock"
+    holder = subprocess.Popen([sys.executable, "-c", HOLDER, str(tmp_path)], env=os.environ | {"PYTHONPATH": HOOKS})
+    until(lambda: child.exists() and child.read_text().strip())
+    holder.kill()
+    holder.wait()
+    assert is_locked(lock)
+    os.kill(int(child.read_text()), signal.SIGTERM)
+    until(lambda: not is_locked(lock))
 
 
 def test_on_main_the_check_compares_with_the_commit_before_not_with_itself(repo):
     before = git(repo, "rev-parse", "HEAD")
-    commit(repo, "src/unreel/job.py")
+    head = commit(repo, "src/unreel/job.py")
     git(repo, "push", "-q", "origin", "main")
-    c = check.context()
+    c = check.context(head)
     assert (c.base, c.owed, c.paths) == (before, (), ())
 
 
-@pytest.mark.parametrize("part", ["fast", "real"])
-def test_a_result_is_not_kept_when_the_checkout_moved_while_it_ran(repo, monkeypatch, part):
+def test_a_real_run_is_not_kept_when_the_checkout_moved_while_it_ran(repo, monkeypatch):
     a_pr(repo, "src/unreel/fetch.py")
     first = git(repo, "rev-parse", "HEAD")
     mac = Mac(monkeypatch)
-    ran = {"fast": "step", "real": "download_check"}[part]
-    module = check if part == "fast" else real_runs
-    runs = getattr(mac, ran)
 
-    def moves(*args):
-        if git(repo, "rev-parse", "HEAD") == first:
-            commit(repo, "src/unreel/fetch.py")
-        return runs(*args)
+    def moves():
+        commit(repo, "src/unreel/fetch.py")
+        return mac.download_check()
 
-    monkeypatch.setattr(module, ran, moves)
+    monkeypatch.setattr(real_runs, "download_check", moves)
     with pytest.raises(SystemExit, match=f"the checkout moved from {first} to "):
         check.prove(None)
-    assert not list(check.FOLDER.glob(f"{part}/*.json"))
+    assert not list(check.FOLDER.glob("real/*.json"))
 
 
 def test_an_untracked_file_anywhere_stops_the_check_before_it_tests_files_a_push_would_not_send(repo):
@@ -412,8 +518,8 @@ LOCAL_FOLDER = (
             {"number": 7, "state": "OPEN", "body": ""},
             False,
             "pending",
-            f"{check.MARKER}\n**Not proven: the check did not run on commit `1111111`, the PR's last commit.** "
-            f"It was {check.UNCHECKED}.",
+            f"{check.MARKER}\n**Not proven: the check has no result for commit `1111111`, the PR's last commit.** "
+            f"Its fast tests have not ended, or it was {check.UNCHECKED}.",
         ),
     ],
     ids=["no-pr", "no-check", "pr", "pr-no-check"],

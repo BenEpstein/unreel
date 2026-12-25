@@ -42,6 +42,7 @@ MARKER = "<!-- unreel-check -->"
 STATUS = "unreel/check"
 LAND_WAIT_S = 300
 LAND_POLL_S = 5
+LOCK_POLL_S = 1
 NO_COMMIT = "0" * 40
 REEL_AFTER_A_MERGE = "reel-en-nasa"
 REEL_LIMIT_S = 40
@@ -65,6 +66,7 @@ STEPS = {
     "tests": ["uv", "run", "--locked", "pytest", "-q", "-n", "4"],
     "go": ["uv", "run", "--locked", "hooks/go.py", "test"],
 }
+SHOWN_BY_THE_PUSH = ("lint", "format", "types")
 
 
 def now() -> str:
@@ -82,6 +84,7 @@ def run(
     cwd: Path | None = None,
     fds: tuple[int, ...] = (),
 ) -> subprocess.CompletedProcess[str]:
+    fds = (*fds, *real_runs.LOCK)
     done = subprocess.run(
         command, input=input, capture_output=True, text=True, cwd=cwd or CHECKOUT, env=clean_env(), pass_fds=fds
     )
@@ -164,18 +167,17 @@ def areas_of(path: str) -> set[Area]:
     return found
 
 
-def context() -> Context:
+def context(commit: str) -> Context:
     """The commit, and what it owes against main, judged by main's bars, never the bars the PR brings."""
-    head = checked_out()
     git("fetch", "-q", "origin", "main")
-    base = git("merge-base", "HEAD", "origin/main")
-    if base == head:
-        base = git("rev-parse", "HEAD^")
-    changed = run(["/usr/bin/git", "diff", "-z", "--name-only", "--no-renames", base, "HEAD"]).stdout.split("\0")
+    base = git("merge-base", commit, "origin/main")
+    if base == commit:
+        base = git("rev-parse", f"{commit}^")
+    changed = run(["/usr/bin/git", "diff", "-z", "--name-only", "--no-renames", base, commit]).stdout.split("\0")
     paths = tuple(path for path in changed if areas_of(path))
     owed = tuple(area for area in OWES if any(area in areas_of(path) for path in paths))
     baseline = json.loads(git("show", f"{base}:{BASELINE_FILE}"))
-    return Context(head, git("rev-parse", "HEAD^{tree}"), base, owed, paths, baseline)
+    return Context(commit, git("rev-parse", f"{commit}^{{tree}}"), base, owed, paths, baseline)
 
 
 def still_checked_out(c: Context) -> None:
@@ -188,7 +190,7 @@ def fast_file(c: Context) -> Path:
 
 
 def owed_diff(c: Context) -> str:
-    return run(["/usr/bin/git", "diff", "--full-index", "--no-renames", c.base, "HEAD", "--", *c.paths]).stdout
+    return run(["/usr/bin/git", "diff", "--full-index", "--no-renames", c.base, c.commit, "--", *c.paths]).stdout
 
 
 def real_file(c: Context) -> Path:
@@ -203,6 +205,8 @@ def step(command: list[str], cwd: Path | None = None) -> Step:
     began = time.monotonic()
     done = run(list(command), check=False, cwd=cwd)
     out = (done.stdout + done.stderr).strip()
+    if not 0 <= done.returncode <= 128:
+        raise SystemExit(f"check: {' '.join(command)} was stopped, exit {done.returncode}, so it has no result")
     if done.returncode:
         print(out[-4000:], file=sys.stderr)
     summary = out.rpartition(" short test summary info ")[2]
@@ -217,10 +221,39 @@ def step(command: list[str], cwd: Path | None = None) -> Step:
     return ran
 
 
-def fast_tests(at: Path | None = None, rerun: str | None = None) -> Fast:
+def fast_tests(at: Path, rerun: str | None = None) -> Fast:
     began = time.monotonic()
     steps = {name: step(command, at) for name, command in STEPS.items()}
     return {"at": now(), "steps": steps, "wall_s": wall(began), "rerun": rerun}
+
+
+@contextmanager
+def check_lock() -> Iterator[None]:
+    """One check at a time on this Mac, whichever checkout started it."""
+    waiting = False
+    while (lock := try_lock(FOLDER / "check.lock")) is None:
+        if not waiting:
+            print("check: waiting for the check of another commit", flush=True)
+            waiting = True
+        real_runs.sleep(LOCK_POLL_S)
+    real_runs.LOCK.append(lock)
+    try:
+        yield
+    finally:
+        real_runs.LOCK.remove(lock)
+        os.close(lock)
+
+
+def clone_at(commit: str) -> Path:
+    """The check's own clone, so an edit made while the fast tests run is not in them. It keeps its `.venv`."""
+    clone = FOLDER / "clone"
+    git("init", "-q", str(clone))
+    # Left by a check killed during its checkout. The check's lock says no other git runs here.
+    (clone / ".git" / "index.lock").unlink(missing_ok=True)
+    for args in (("fetch", "-q", str(CHECKOUT), commit), ("checkout", "-qf", "--detach", commit), ("clean", "-qffd")):
+        git("-C", str(clone), *args)
+    run(["uv", "sync", "--quiet", "--locked"], cwd=clone)
+    return clone
 
 
 def reused(what: str, at: str) -> None:
@@ -232,8 +265,7 @@ def fast_result(c: Context, rerun: str | None) -> Fast:
     if found and not rerun:
         reused("fast tests", found["at"])
         return found
-    fast = fast_tests(rerun=rerun)
-    still_checked_out(c)
+    fast = fast_tests(clone_at(c.commit), rerun)
     keep(fast_file(c), fast)
     return fast
 
@@ -445,7 +477,7 @@ def judged(c: Context, fast: Fast, real: Real | None) -> Judged:
             f"time, larger over {bars['larger_by']:.0%} more peak memory, over the whole job and in the OCR alone, the "
             f"OCR's only past {bars['screen_larger_min_mb']} MB more."
         )
-    lines.append(f"- A PR whose last commit is not `{c.commit[:7]}` was {UNCHECKED}.")
+    lines.append(f"- A PR whose last commit is not `{c.commit[:7]}` waits for its own fast tests, or was {UNCHECKED}.")
     return Judged(v, "\n".join(lines))
 
 
@@ -511,17 +543,17 @@ def local_paths_note(pr_body: str) -> str:
     return f"\n- **Local folder:** the PR names {named}, which only the Mac can open. Copy what matters into the PR."
 
 
-def post(commit: str, branch: str, wait_s: float = 0) -> None:
-    if not on_github(commit, wait_s):
+def post(commit: str, branch: str) -> None:
+    if not on_github(commit, 0):
         print(f"{commit[:7]} is not on GitHub, nothing posted. A push posts it, or run check.py post once it is pushed")
         return
     saved = load(commit_file(commit))
     if saved is None:
         saved = {
             "status": "pending",
-            "headline": "Not proven: the check did not run on this commit",
-            "comment": f"**Not proven: the check did not run on commit `{commit[:7]}`, the PR's last commit.** "
-            f"It was {UNCHECKED}.",
+            "headline": "Not proven: the check has no result for this commit",
+            "comment": f"**Not proven: the check has no result for commit `{commit[:7]}`, the PR's last commit.** "
+            f"Its fast tests have not ended, or it was {UNCHECKED}.",
         }
     set_status(commit, saved["status"], saved["headline"])
     found = pr_of(branch)
@@ -549,12 +581,32 @@ def current_branch() -> str:
 
 
 def prove(rerun: str | None) -> int:
-    c = context()
-    fast = fast_result(c, rerun)
-    real = real_result(c, rerun) if c.owed else None
-    v = save(c, fast, real)
-    post(c.commit, current_branch())
+    c, branch = context(checked_out()), current_branch()
+    with check_lock():
+        fast = fast_result(c, rerun)
+        real = real_result(c, rerun) if c.owed else None
+        v = save(c, fast, real)
+    post(c.commit, branch)
     return 1 if v.state == "Red" else 0
+
+
+def fast_command(commit: str, branch: str) -> int:
+    """What `push` leaves in the background. A run that dies leaves its commit pending, which no merge passes."""
+    if on_github(commit, LAND_WAIT_S) and not commit_file(commit).exists():
+        set_status(commit, "pending", f"Not proven: the fast tests, started {now()}, have no result yet")
+        try:
+            c = context(commit)
+            with check_lock():
+                if git("ls-remote", "origin", f"refs/heads/{branch}").split()[:1] != [commit]:
+                    print(f"no check: {commit[:7]} is no longer the last commit of {branch}")
+                    return 0
+                if not commit_file(commit).exists():
+                    save(c, fast_result(c, None), load(real_file(c)) if c.owed else None)
+        except (Exception, SystemExit) as error:
+            set_status(commit, "pending", f"Not proven: {error}")
+            raise
+    post(commit, branch)
+    return 0
 
 
 def push() -> int:
@@ -571,8 +623,12 @@ def push() -> int:
         return 0
     try:
         # A push never waits for the Mac, and runs no real run: it reads a kept one or names `check.py prove`.
-        c = context()
-        save(c, fast_result(c, None), load(real_file(c)) if c.owed else None)
+        c = context(checked_out())
+        if fast_file(c).exists():
+            save(c, fast_result(c, None), load(real_file(c)) if c.owed else None)
+        else:
+            for name in SHOWN_BY_THE_PUSH:
+                print(f"{name}: {'passes' if step(STEPS[name])['ok'] else 'FAILED'}")
     except SystemExit as error:
         print(f"CHECK FAILED, the push goes on with no result for this commit: {error}", file=sys.stderr)
         return 0
@@ -580,7 +636,7 @@ def push() -> int:
     log = FOLDER / f"{commit}.post.log"
     with log.open("w") as out:
         subprocess.Popen(
-            [sys.executable, __file__, "post", commit, "--branch", branch, "--wait", str(LAND_WAIT_S)],
+            [sys.executable, __file__, "fast", commit, "--branch", branch],
             stdin=subprocess.DEVNULL,
             stdout=out,
             stderr=subprocess.STDOUT,
@@ -588,7 +644,7 @@ def push() -> int:
             env=clean_env(),
             start_new_session=True,
         )
-    print(f"the status and PR comment post once the push lands, log: {log}")
+    print(f"`unreel/check` is pending once the push lands, then posts the result of the fast tests, log: {log}")
     return 0
 
 
@@ -612,7 +668,8 @@ def main_check(checkout: Path, rerun: str | None) -> int:
         print(done["said"])
         return 0 if done["state"] == "Green" else 1
     at, began = now(), time.monotonic()
-    v = checked_main(checkout, head, shape)
+    with check_lock():
+        v = checked_main(checkout, head, shape)
     installs = v.state == "Green"
     if installs:
         install(checkout, head, v)
@@ -756,10 +813,10 @@ def printed_state(out: str) -> str | None:
     return state
 
 
-def post_command(commit: str | None, branch: str | None, wait_s: float) -> int:
+def post_command(commit: str | None, branch: str | None) -> int:
     branch = branch or current_branch()
     head = commit or json.loads(run(["gh", "pr", "view", branch, "--json", "headRefOid"]).stdout)["headRefOid"]
-    post(head, branch, wait_s)
+    post(head, branch)
     return 0
 
 
@@ -774,16 +831,19 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     rerun = "run again on files that already have a result, only to find a root cause, saying why"
     sub.add_parser(
-        "push", help="the pre-push hook: the fast tests of the commit being pushed, never waits, never blocks"
+        "push", help="the pre-push hook: starts `fast` on the commit being pushed, never waits, never blocks"
     ).set_defaults(run=lambda _: push())
+    testing = sub.add_parser("fast", help="once a pushed commit is on GitHub: its fast tests, then post")
+    testing.add_argument("commit")
+    testing.add_argument("--branch", required=True)
+    testing.set_defaults(run=lambda args: fast_command(args.commit, args.branch))
     proving = sub.add_parser("prove", help="the fast tests and the real runs the PR's files owe, then post")
     proving.add_argument("--rerun", metavar="WHY", type=reason, help=rerun)
     proving.set_defaults(run=lambda args: prove(args.rerun))
     posting = sub.add_parser("post", help=f"post a commit's saved result as {STATUS} and a PR comment")
     posting.add_argument("commit", nargs="?", help="default: the last commit of this branch's PR")
     posting.add_argument("--branch", help="the PR's branch, default: the checked out one")
-    posting.add_argument("--wait", type=float, default=0, help="seconds to wait for the commit to reach GitHub")
-    posting.set_defaults(run=lambda args: post_command(args.commit, args.branch, args.wait))
+    posting.set_defaults(run=lambda args: post_command(args.commit, args.branch))
     mains = sub.add_parser(
         "main",
         help="after a merge: check main, keep its model output, and update the installed unreel only if it passes",
@@ -792,6 +852,7 @@ def main() -> int:
     mains.add_argument("--rerun", metavar="WHY", type=reason, help=rerun)
     mains.set_defaults(run=lambda args: main_check(args.checkout.resolve(), args.rerun))
     args = parser.parse_args()
+    FOLDER.mkdir(parents=True, exist_ok=True)
     code: int = args.run(args)
     return code
 
