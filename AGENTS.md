@@ -29,8 +29,9 @@ never change its system settings.
   which names what holds it. `unreel status` shows the same.
 - `setup` never runs under a job, and never on the live tools folder from a
   test.
-- A checkout tests with its own `.venv/bin/unreel`, against the same library,
-  tools folder and turn as the installed `unreel`.
+- Test a checkout with its own `.venv/bin/unreel`. It shares the Mac's turn with
+  the installed `unreel`, and its library and tools folder too unless
+  `UNREEL_SETTINGS` names other settings, as `verify.py` does.
 - Nothing of unreel stays running once a command ends, but the door and the
   Funnel node the owner of the Mac turned on. Nothing is scheduled
   (LaunchAgent, cron) unless the owner of the Mac asks for it.
@@ -127,7 +128,7 @@ error names the fix, a test, a line here.
 | `setup` never runs under a job | `setup` refuses while a job or a benchmark run is alive |
 | No test reaches the Mac's own `launchctl` or `tailscale` | the autouse `fakes` of `tests/conftest.py`, and the check after each test, `fake_tailscale.real_tools_in_reach` |
 | A model, the formats yt-dlp downloads for it, its limits and its guards live in the model area, `src/unreel/model/` | `tests/test_model_area.py` |
-| The door lets in only the Mac owner's login through Tailscale Serve, and on its Funnel socket only a cloud client whose `x-api-key` is its token; the socket picks the check, never a header. The Funnel node passes on only `POST /mcp` from `funnel_from`, by the caller's address as Tailscale's relay records it, with the caller's Tailscale and forwarding headers dropped. Over the door `read` takes links only, `settings_set` is refused, a device or client has at most `max_waiting_per_device` jobs waiting and `settings.MOST_CALLS_RUNNING` MCP calls running | `door.Gate`, `door_setup.client_of`, `cli.request`, `mcp.settings_set`, `funnel_go/main.go`; `tests/test_door.py`, `tests/test_one_job.py`, `funnel_go/main_test.go` |
+| The door lets in only the Mac owner's login through Tailscale Serve, and on its Funnel socket only a cloud client whose `x-api-key` is its token; the socket picks the check, never a header. The Funnel node passes on only `POST /mcp` from `funnel_from`, by the caller's address as Tailscale's relay records it, with the caller's Tailscale and forwarding headers dropped. Over the door `read` takes links only, `settings_set` is refused, a device or client has at most `max_waiting_per_device` jobs waiting and `settings.MOST_CALLS_RUNNING` MCP calls running | `door.Gate`, `door_setup.client_of`, `cli.request`, `mcp.settings_set`, `src/unreel/funnel_go/main.go`; `tests/test_door.py`, `tests/test_one_job.py`, `src/unreel/funnel_go/main_test.go` |
 | `setup --tailscale` takes Serve's port 8443 only while it is free or unreel's; `--no-tailscale` removes only unreel's route, and none runs `serve reset`, `tailscale funnel` or the Mac's port 443. Only `--funnel` starts the Funnel node; `--no-funnel`, `--no-tailscale` and `uninstall` stop it and sign it out before its keys are deleted | `door_setup.open_door`, `door_setup.shut_door`, `funnel.stop`, `funnel.sign_out`; `tests/test_door_setup.py`, `tests/test_funnel.py`, `tests/test_off_is_off.py` |
-| A user's Funnel node is the tools release's file, pinned by hash for the one source it was built from; a changed source is built from Go and modules pinned by hash, with none of the caller's Go settings; its Go tests run offline in every check | `setup.NODE_SHA256`, `setup.NODE_BUILT_FROM`, `setup.GO_SHA256`, `funnel_go/go.sum`, `setup._go_environment`, the `go` step of `hooks/check.py`, `hooks/go.py`; `tests/test_setup.py`, `tests/test_funnel.py` |
+| A user's Funnel node is the tools release's file, pinned by hash for the one source it was built from; a changed source is built from Go and modules pinned by hash, with none of the caller's Go settings; its Go tests run offline in every check | `setup.NODE_SHA256`, `setup.NODE_BUILT_FROM`, `setup.GO_SHA256`, `src/unreel/funnel_go/go.sum`, `setup._go_environment`, the `go` step of `hooks/check.py`, `hooks/go.py`; `tests/test_setup.py`, `tests/test_funnel.py` |
 | A cloud client's token is printed once and kept on the Mac only as its hash, and a cancelled one is refused at once | `door_setup.make_token`, `door_setup.cancel_token`; `tests/test_door_setup.py`, `tests/test_door.py` |
