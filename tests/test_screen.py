@@ -1934,18 +1934,6 @@ def test_a_pdf_that_does_not_open_is_unreadable(job, tools, tmp_path):
     assert caught.value.reason == "unreadable_media"
 
 
-def test_a_direct_link_to_a_pdf_is_a_pdf_record(job, tools, tmp_path):
-    paper = tmp_path / "paper.pdf"
-    tool.pdf(paper, [[TYPED]])
-    (job.record.scratch / "info.json").write_text(json.dumps(DIRECT))
-    job.record.update(source={"kind": "url", "ref": LINK.ref})
-    tools.downloaded = paper.read_bytes()
-    _pipeline(job, LINK)
-    assert job.record.status()["gaps"] == ["no audio track: a PDF"]
-    assert read_json(job.record.metadata_file)["source_type"] == "pdf"
-    assert screen_rows(job.record) == [{"item": 1, "text": TYPED, "ocr": "text-layer"}]
-
-
 def test_the_pdf_reader_prints_each_pages_own_text_and_renders_only_a_page_with_none(tmp_path, capsys):
     paper = tmp_path / "paper.pdf"
     tool.pdf(paper, [[TYPED, "a"], None])

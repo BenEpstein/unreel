@@ -45,6 +45,9 @@ def fresh_repos(tmp_path_factory):
     git(folder, "init", "-q", "--bare", "-b", "main", "origin.git")
     clone = folder / "clone"
     git(folder, "clone", "-q", "origin.git", "clone")
+    # After a commit or a push git starts upkeep in the background, whose lock file can vanish while `repo` copies it.
+    for made in (folder / "origin.git", clone):
+        git(made, "config", "maintenance.auto", "false")
     git(clone, "checkout", "-qb", "main")
     files = {path: f"{path} on main" for path in ("src/unreel/model/words.py", *check.MODEL_FILES)}
     files[".gitignore"] = ".venv\n"
