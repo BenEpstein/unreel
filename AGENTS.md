@@ -114,7 +114,7 @@ error names the fix, a test, a line here.
 | One job at a time | the turn, `machine.turn_file()` |
 | A check result belongs to the files it tested, kept, not retried by chance | `hooks/check.py` reads the fast tests of the commit's git tree and the real runs of the PR's own owing changes, and runs again only what never started or a site blocked, or with `--rerun '<why>'` |
 | The live library goes first | `job.wait_for_turn` |
-| A model runs under a memory limit | `guard.Job.run`; outside unreel, `verify.py guarded`; the hook in `.claude/hooks/` warns a Claude session on any other model command |
+| A model runs under a memory limit | `guard.Job.run`; in `src/`, only a `*_child.py` file imports a model library and no file imports it, `tests/test_model_area.py`; outside unreel, `verify.py guarded`; the hook in `.claude/hooks/` warns a Claude session on any other model command |
 | Two tools at once only for an English video's screen beside its words, and their sum under the limit | `screen.Beside` starts only on English; `guard.Job.run` sums the live tools' peaks and a just ended one's, until the other samples |
 | A proof takes about a minute | `hooks/benchmark.py run` refuses a plan over 10 minutes without `--long '<why>'` |
 | Proof lives in the PR | `verify.py cleanup` prints the table to paste; the check notes a PR that names a local folder |
