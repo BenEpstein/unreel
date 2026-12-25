@@ -192,7 +192,7 @@ The most memory a tool may use.
 _Avoid_: memory ceiling
 
 **Headroom**:
-Enough free memory and disk. A job waits for it before it starts.
+Enough free disk, and memory macOS does not call critical. A job waits for it before it starts.
 
 **Scratch folder**:
 Where downloads sit during a job. Emptied after.

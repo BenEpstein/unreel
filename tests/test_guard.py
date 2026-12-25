@@ -275,16 +275,16 @@ def test_reused_pid_is_not_killed():
     child.wait()
 
 
-def test_a_job_waits_until_headroom_is_back(job, monkeypatch):
-    made = job()
-    problems = ["memory pressure level 2 (1 is normal)", None]
-    monkeypatch.setattr("unreel.model.guard.headroom_problem", lambda _settings: problems.pop(0))
+def test_a_job_waits_while_memory_is_critical_and_starts_at_a_warning(job, monkeypatch):
+    made = job(min_free_disk_gb=0)
+    levels = [b"4\n", b"2\n"]
+    monkeypatch.setattr(guard.subprocess, "check_output", lambda _command: levels.pop(0))
     monkeypatch.setattr(Job, "sleep", lambda self, seconds: None)
     made.wait_for_headroom()
     waiting, cleared = [json.loads(line) for line in made.record.events.record_file.read_text().splitlines()]
-    assert (waiting["rule"], waiting["waiting_for"]) == ("headroom", "memory pressure level 2 (1 is normal)")
+    assert (waiting["rule"], waiting["waiting_for"]) == ("headroom", "memory pressure level 4, critical")
     assert cleared["cleared"] is True
-    assert problems == []
+    assert levels == []
 
 
 def test_a_job_that_never_gets_headroom_fails_and_names_why(job):

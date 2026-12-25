@@ -22,6 +22,9 @@ MB = 1024 * 1024
 GB = 1024 * MB
 TOOL_SLOTS = (0, 1)
 SAMPLE_S = 0.2
+# macOS says 2, "warning", once under half of the memory is available and until over 60% is again (xnu's
+# VM_PRESSURE_NORMAL_TO_WARNING and VM_PRESSURE_WARNING_TO_NORMAL): a 16 GB Mac with its everyday apps open.
+CRITICAL_PRESSURE = 4
 
 # struct rusage_info_v4 in <sys/resource.h>: a 16 byte uuid, then uint64 fields.
 # ri_lifetime_max_phys_footprint is the 29th of them. The footprint counts Metal
@@ -144,8 +147,8 @@ def headroom_problem(settings: Settings) -> str | None:
     if problem := disk_problem(settings):
         return problem
     level = int(subprocess.check_output(["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"]))
-    if level != 1:
-        return f"memory pressure level {level} (1 is normal)"
+    if level >= CRITICAL_PRESSURE:
+        return f"memory pressure level {level}, critical"
     return None
 
 
