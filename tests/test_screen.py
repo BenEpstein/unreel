@@ -1692,6 +1692,18 @@ def test_a_direct_link_whose_bytes_are_no_image_is_a_video(job, tools, monkeypat
     assert read_json(job.record.metadata_file)["source_type"] == "video"
 
 
+def test_an_image_link_downloads_once_and_is_read_as_one_item(job, tools):
+    (job.record.scratch / "info.json").write_text(json.dumps(DIRECT))
+    job.record.update(source={"kind": "url", "ref": LINK.ref})
+    tools.downloaded = png()
+    tools.vision = {0: [seen("COUNTS 3817 GULLS")]}
+    _pipeline(job, LINK)
+    assert job.record.status()["gaps"] == ["no audio track: an image"]
+    assert read_json(job.record.metadata_file)["source_type"] == "image"
+    assert screen_rows(job.record) == [{"item": 1, "text": "COUNTS 3817 GULLS", "ocr": "apple-vision"}]
+    assert tools.names().count("yt-dlp") == 1
+
+
 @pytest.mark.parametrize(
     "found",
     [WITH_VIDEO, {"webpage_url": LINK.ref}, {**DIRECT, "formats": [{"vcodec": "avc1"}]}],
