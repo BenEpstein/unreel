@@ -428,22 +428,20 @@ def save(values: dict[str, Any]) -> list[dict[str, Any]]:
     before = path.read_text() if path.exists() else ""
     old, after = tomllib.loads(before), before
     for name, value in values.items():
+        line = f"{name} = {json.dumps(value, ensure_ascii=False)}"
         if value is None:
             after = re.sub(rf"(?m)^{name}\s*=.*\n?", "", after)
-            if name in tomllib.loads(after):
-                raise SystemExit(f"{path}: could not remove {name}, remove it there by hand")
-            continue
-        line = f"{name} = {json.dumps(value, ensure_ascii=False)}"
-        if name in tomllib.loads(after):
+        elif name in tomllib.loads(after):
             after = re.sub(rf"(?m)^{name}\s*=.*$", line.replace("\\", "\\\\"), after)
         else:
             after = after + ("\n" if after and not after.endswith("\n") else "") + line + "\n"
         try:
-            saved = tomllib.loads(after).get(name)
+            saved = tomllib.loads(after).get(name) == value
         except tomllib.TOMLDecodeError:
-            saved = None
-        if saved != value:
-            raise SystemExit(f"{path}: could not save {line}, write it there by hand")
+            saved = False
+        if not saved:
+            by_hand = f"the default of {name}, remove it" if value is None else f"{line}, write it"
+            raise SystemExit(f"{path}: could not save {by_hand} there by hand")
     new = _parse(after, path)
     path.parent.mkdir(parents=True, exist_ok=True)
     written = path.with_name(path.name + ".tmp")
