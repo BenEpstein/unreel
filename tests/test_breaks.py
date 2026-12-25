@@ -74,7 +74,6 @@ def a_pr(tmp_path, monkeypatch, files):
     monkeypatch.chdir(repo)
     # As the editable install's .pth puts the checkout's own src on the path, never a copy's.
     monkeypatch.setenv("PYTHONPATH", str(repo / "src"))
-    # Each pytest a break starts would load every installed plugin, more CPU than its own start, and it uses one.
     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
     monkeypatch.setenv("PYTEST_PLUGINS", "xdist.plugin")
     return repo, git(repo, "rev-parse", "HEAD~1").stdout.strip()

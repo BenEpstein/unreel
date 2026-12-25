@@ -617,6 +617,7 @@ def main_check(checkout: Path, rerun: str | None) -> int:
         fast = fast_tests(checkout)
     else:
         reused("fast tests", fast["at"])
+        fast["steps"]["sync"] = step(["uv", "sync", "--locked"], checkout)
     v = checked_main(checkout, head, shape, fast)
     installs = v.state == "Green"
     if installs:

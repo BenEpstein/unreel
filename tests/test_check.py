@@ -41,7 +41,8 @@ def repo(tmp_path, monkeypatch):
     git(tmp_path, "clone", "-q", "origin.git", "clone")
     git(clone, "checkout", "-qb", "main")
     files = {path: f"{path} on main" for path in ("src/unreel/model/words.py", *check.MODEL_FILES)}
-    for path, text in (files | {".gitignore": ".venv\n"}).items():
+    files[".gitignore"] = ".venv\n"
+    for path, text in files.items():
         (clone / path).parent.mkdir(parents=True, exist_ok=True)
         (clone / path).write_text(text)
     git(clone, "add", "-A")
@@ -473,9 +474,9 @@ def test_after_a_model_area_merge_main_runs_setup_the_model_run_and_the_reel_kee
 
 
 @pytest.mark.parametrize(
-    ("tests_passed", "rerun", "tests"), [(True, None, []), (True, "a broken .venv", STEPS), (False, None, STEPS)]
+    ("tests_passed", "rerun", "tests"), [(True, None, ["step"]), (True, "a broken .venv", STEPS), (False, None, STEPS)]
 )
-def test_main_runs_the_fast_tests_again_only_when_its_exact_files_have_not_passed_or_you_ask(
+def test_main_only_syncs_when_its_exact_files_passed_and_runs_the_fast_tests_when_not_or_when_you_ask(
     repo, main_head, monkeypatch, tests_passed, rerun, tests
 ):
     real_runs.save_main(check.output_shape(main_head, repo), main_head, every_file())
