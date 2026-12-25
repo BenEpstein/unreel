@@ -127,14 +127,17 @@ def test_log_of_the_library_door_or_funnel_reads_its_last_lines_by_the_filters_t
         (at - timedelta(hours=1), None, "request"),
         (at, None, "search"),
     ]
-    lines = [json.dumps({"ts": ts.isoformat(), "id": id, "event": event}) for ts, id, event in rows]
+    lines = [
+        json.dumps({"ts": ts.isoformat(), "id": id, "event": event, "said": "a\u2028b\x85c"}, ensure_ascii=False)
+        for ts, id, event in rows
+    ]
     settings.library_log.write_text("\n".join(lines) + "\n")
     door_setup.log_file(settings).write_text("one\ntwo\nthree\n")
 
     def logged(*filters: str) -> list[str]:
         run_cli(settings, "log", *filters)
         out: str = capsys.readouterr().out
-        return out.splitlines()
+        return out.removesuffix("\n").split("\n")
 
     assert [json.loads(line)["event"] for line in logged("--of", "library")] == ["guard", "request", "search"]
     assert [json.loads(line)["event"] for line in logged("--of", "library", "--since", "1h")] == ["request", "search"]

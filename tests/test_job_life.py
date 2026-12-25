@@ -13,6 +13,7 @@ from fake_home import GENERAL, HEBREW, MADE, SAID, WAIT_S, Home
 
 from unreel import machine
 from unreel.model import pins
+from unreel.store import Record, is_locked
 
 YOUTUBE = ytdlp.recording("youtube-video")
 X_VIDEO = ytdlp.recording("x-video")
@@ -112,6 +113,11 @@ def test_a_job_and_a_waiting_job_killed_outright_say_crashed_to_show_and_status(
         os.kill(run["pid"], signal.SIGKILL)
     shown = home.unreel("show", runs["id"], "--wait", str(WAIT_S))
     assert (shown["state"], shown["error"]["reason"]) == ("failed", "crashed")
+    # macOS can free a killed worker's locks after its death.
+    deadline = time.monotonic() + WAIT_S
+    while is_locked(Record(home.settings, waits["id"]).lock_file):
+        assert time.monotonic() < deadline, "the killed waiting job still holds its record"
+        time.sleep(0.05)
     status = home.unreel("status")
     assert (status["records"], status["failures"]) == ({"failed": 2}, {"crashed": 2})
 

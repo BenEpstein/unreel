@@ -86,6 +86,35 @@ def test_a_record_not_read_for_keep_days_keeps_only_its_history_and_loses_its_fl
     assert not is_locked(gone.lock_file)
 
 
+@pytest.fixture(params=["write_jsonl", "shutil.rmtree"], ids=["at_the_flags", "at_the_pictures"])
+def cut_short(tmp_path, monkeypatch, request):
+    def killed(*_: object) -> None:
+        raise KeyboardInterrupt
+
+    record = made(Settings(library=tmp_path / "library", keep_days=3), source_for(LINK).id, 0)
+    with monkeypatch.context() as cut, pytest.raises(KeyboardInterrupt):
+        cut.setattr(f"unreel.store.{request.param}", killed)
+        record.forget("forget")
+    return record
+
+
+def test_a_forget_cut_short_is_finished_by_the_next_one(cut_short):
+    settings = cut_short.settings
+    assert forget_unread(settings) == [cut_short.id]
+    assert sorted(path.name for path in cut_short.folder.iterdir()) == [".lock", ".read", "log.jsonl", "status.json"]
+    assert read_jsonl(settings.flags_file) == []
+    assert forget_unread(settings) == []
+
+
+def test_a_new_read_after_a_forget_cut_short_starts_with_none_of_the_old_text(cut_short, monkeypatch):
+    monkeypatch.setattr(cli, "_start_worker", lambda *_: None)
+    cli.request(cut_short.settings, LINK, "he")
+    status = cut_short.status()
+    assert (status["state"], status["lang"]) == ("running", "he")
+    assert sorted(path.name for path in cut_short.folder.iterdir()) == [".lock", ".read", "log.jsonl", "status.json"]
+    assert read_jsonl(cut_short.settings.flags_file) == []
+
+
 def test_forever_forgets_nothing_however_old(tmp_path):
     settings = Settings(library=tmp_path, keep_days="forever")
     record = made(settings, "old", 10_000)
