@@ -1,6 +1,4 @@
 import json
-import os
-from functools import partial
 from typing import Any, get_args
 
 import pytest
@@ -206,7 +204,7 @@ def test_a_reread_that_fails_puts_back_the_metadata_the_record_had(tmp_path):
 
 @pytest.mark.parametrize("worker_leaves, code", [("done", 0), ("failed", 1), ("running", 0)])
 def test_get_prints_the_state_and_exits_1_only_on_a_failure(
-    tmp_path, monkeypatch, capsys, request, worker_leaves, code
+    tmp_path, monkeypatch, capsys, hold, worker_leaves, code
 ):
     audio = tmp_path / "a.opus"
     audio.write_bytes(b"audio")
@@ -217,20 +215,20 @@ def test_get_prints_the_state_and_exits_1_only_on_a_failure(
         elif worker_leaves == "failed":
             record.fail(Failure("dead", "gone"))
         else:
-            request.addfinalizer(partial(os.close, os.dup(lock)))
+            hold(lock)
 
     monkeypatch.setattr(cli, "_start_worker", worker)
     assert cli.get(Settings(library=tmp_path / "library"), str(audio), None, 0) == code
     assert json.loads(capsys.readouterr().out)["state"] == worker_leaves
 
 
-def test_get_waits_for_a_result_inside_its_wait(tmp_path, monkeypatch, capsys, request):
+def test_get_waits_for_a_result_inside_its_wait(tmp_path, monkeypatch, capsys, hold):
     audio = tmp_path / "a.opus"
     audio.write_bytes(b"audio")
     started = []
 
     def worker(record, lock, device):
-        request.addfinalizer(partial(os.close, os.dup(lock)))
+        hold(lock)
         started.append(record)
 
     monkeypatch.setattr(cli, "_start_worker", worker)

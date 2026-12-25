@@ -418,9 +418,9 @@ def test_the_caller_an_unreel_is_told_is_on_its_line(run_cli, tmp_path, monkeypa
     assert {key: line[key] for key in told} == told
 
 
-def test_a_read_names_the_record_it_made(run_cli, tmp_path, monkeypatch, capsys):
+def test_a_read_names_the_record_it_made(run_cli, tmp_path, monkeypatch, capsys, hold):
     settings = Settings(library=tmp_path / "library", tools=tmp_path / "tools")
-    monkeypatch.setattr(cli, "_start_worker", lambda *_: None)
+    monkeypatch.setattr(cli, "_start_worker", lambda record, lock, device: hold(lock))
     run_cli(settings, "https://youtu.be/abcdefghijk", "--wait", "0")
     [made] = [folder.name for folder in settings.library.iterdir() if folder.is_dir()]
     [line] = read_jsonl(audit.log_file(settings))
