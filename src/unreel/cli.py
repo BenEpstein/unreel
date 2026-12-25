@@ -32,10 +32,10 @@ from .store import (
     State,
     admit,
     held,
+    not_forgotten,
     read_jsonl,
     records,
     refuse_change,
-    remembered,
     suspect_notes,
     try_lock,
 )
@@ -69,7 +69,8 @@ Fields:
   suspect         how many finished records a plain rule marked: `unreel list --suspect`
   flags           how many flags: `unreel flag --list`
   failures        failed records by reason, the most first
-  version         as 0.1.0+1a2b3c4d5e6f, the commit after the +. A checkout with changes ends in .dirty
+  version         a release as 0.1.0. An install from git or a checkout as 0.1.0+1a2b3c4d5e6f, the commit after the
+                  +, and a checkout with changes ends in .dirty
   yt_dlp_version  the yt-dlp this install runs. `unreel update` brings the newest, and
                   refuses on an install from git, which keeps the version it was installed with
   paths           `command`, the unreel that runs: the link on PATH when it leads to this install, else the
@@ -183,6 +184,8 @@ def request(
                 call=call,
             )
             if status:
+                if previous and previous["state"] == "forgotten":
+                    record.delete_content()
                 record.update(**status)
                 _start_worker(record, lock, device)
             elif label == "crashed":
@@ -405,7 +408,7 @@ def _spans(kept: list[Path]) -> list[dict[str, Any]]:
 
 def forget(settings: Settings, arg: str | None) -> list[str]:
     if arg is None:
-        chosen = list(remembered(settings))
+        chosen = list(not_forgotten(settings))
     elif (one := _record(settings, arg)) is None or one.status() is None:
         raise SystemExit(f"no record {arg} in {settings.library}")
     else:
@@ -495,8 +498,8 @@ def log_lines(settings: Settings, args: argparse.Namespace) -> list[str]:
             rows = audit.read(audit.log_file(settings), wanted, last)
             return [json.dumps(row, ensure_ascii=False) for row in rows]
         case "library":
-            lines = _log_file(settings.library_log, of).read_text().splitlines()
-            return [line for line in lines if _of_no_record(json.loads(line), start)][-last:]
+            rows = [row for row in read_jsonl(_log_file(settings.library_log, of)) if _of_no_record(row, start)]
+            return [json.dumps(row, ensure_ascii=False) for row in rows[-last:]]
         case "door" | "funnel":
             file = door_setup.log_file(settings) if of == "door" else funnel.log_file(settings)
             return _log_file(file, of).read_text(errors="replace").splitlines()[-last:]
@@ -639,7 +642,7 @@ def parser() -> argparse.ArgumentParser:
     )
     p = sub.add_parser(
         "setup",
-        help="build the tools, download ffmpeg and the models, then apply the transcript rules to every finished "
+        help="download the tools and the models, then apply the transcript rules to every finished "
         "record again. Safe to run twice",
     )
     p.add_argument(
@@ -665,8 +668,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--funnel",
         action=argparse.BooleanOptionalAction,
-        help="with --tailscale, also build, sign in and start the Funnel node, unreel's own tailnet node, always on, "
-        f"at https://{funnel.HOSTNAME}.<your-tailnet>.ts.net/mcp through Tailscale Funnel. It lets a cloud client "
+        help="with --tailscale, also download, sign in and start the Funnel node, unreel's own tailnet node, always "
+        f"on, at https://{funnel.HOSTNAME}.<your-tailnet>.ts.net/mcp through Tailscale Funnel. It lets a cloud client "
         "with a token, see `unreel token`, reach the door from the internet. --no-funnel signs it out and leaves the "
         "door. Without either, the Funnel node stays as is",
     )
@@ -678,7 +681,7 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser(
         "uninstall",
         help="turn the door and the Funnel node off, remove the tools, models and settings, and print where the "
-        "library stays and how to remove the command. Refused while a job runs. Safe to run twice",
+        "library stays, then remove the command when `uv tool install` made it. Refused while a job runs",
     )
     p.add_argument("--with-library", action="store_true", help="also delete the library, every record in it")
     p = sub.add_parser(

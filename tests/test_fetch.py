@@ -102,12 +102,14 @@ def test_parse_json3_trims_rolling_overlap_and_blank_events():
             {"tStartMs": 1000, "dDurationMs": 4000, "segs": [{"utf8": "hello "}, {"utf8": "there"}]},
             {"tStartMs": 3000, "dDurationMs": 10, "segs": [{"utf8": "\n"}]},
             {"tStartMs": 3500, "dDurationMs": 1000, "segs": [{"utf8": "world"}]},
+            {"tStartMs": 3500, "dDurationMs": 800, "segs": [{"utf8": "at the same time"}]},
             {"tStartMs": 9000},
         ]
     }
     assert parse_json3(data) == [
         {"start": 1.0, "end": 3.5, "text": "hello there"},
         {"start": 3.5, "end": 4.5, "text": "world"},
+        {"start": 3.5, "end": 4.3, "text": "at the same time"},
     ]
 
 

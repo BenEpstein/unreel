@@ -8,7 +8,6 @@ import socket
 import sys
 import time
 from collections.abc import Callable
-from itertools import pairwise
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -337,9 +336,15 @@ def parse_json3(data: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         start = event["tStartMs"] / 1000
         lines.append({"start": start, "end": start + event.get("dDurationMs", 0) / 1000, "text": text})
-    # Automatic captions stay on screen while the next line rolls in, so their times overlap.
-    for line, following in pairwise(lines):
-        line["end"] = min(line["end"], following["start"])
+    return _ended_by_the_next(lines)
+
+
+def _ended_by_the_next(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    # Rolling captions stay on screen while the next line comes in. Lines that start together are two speakers.
+    starts = [line["start"] for line in lines]
+    for line in lines:
+        if (later := bisect.bisect_right(starts, line["start"])) < len(starts):
+            line["end"] = min(line["end"], starts[later])
     return lines
 
 
@@ -368,12 +373,7 @@ def parse_vtt(data: bytes) -> list[dict[str, Any]]:
         # A TED fragment repeats the cue the one before ended on, which yt-dlp's join misses with no blank line before.
         if text and (not lines or lines[-1] != line):
             lines.append(line)
-    # Rolling captions stay on screen while the next line comes in. Lines that start together are two speakers.
-    starts = [line["start"] for line in lines]
-    for line in lines:
-        if (later := bisect.bisect_right(starts, line["start"])) < len(starts):
-            line["end"] = min(line["end"], starts[later])
-    return lines
+    return _ended_by_the_next(lines)
 
 
 def has_video(found: dict[str, Any]) -> bool:

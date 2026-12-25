@@ -147,12 +147,12 @@ Between:    \* the announce("waiting") block ends
     run[self] := "none";
 Job:        \* announce("job")
     run[self] := "job";
-Forget:     \* forget_unread, then Record.forget: try_lock(lock_file) of another record read longer ago than keep_days, or none
+Forget:     \* forget_unread, then Record.forget: try_lock(lock_file) of another record read longer ago than keep_days or left half forgotten, or none
     with rec \in Records \ {RecW(self)} do
         either
             skip;
         or
-            if rlock[rec] = {} /\ status[rec] \notin {"none", "forgotten"} then
+            if rlock[rec] = {} /\ status[rec] /= "none" then
                 rlock[rec] := {self};
                 forgetting := rec;
             end if;
@@ -455,7 +455,7 @@ Forget(self) == /\ pc[self] = "Forget"
                 /\ \E rec \in Records \ {RecW(self)}:
                      \/ /\ TRUE
                         /\ UNCHANGED <<rlock, forgetting>>
-                     \/ /\ IF rlock[rec] = {} /\ status[rec] \notin {"none", "forgotten"}
+                     \/ /\ IF rlock[rec] = {} /\ status[rec] /= "none"
                               THEN /\ rlock' = [rlock EXCEPT ![rec] = {self}]
                                    /\ forgetting' = [forgetting EXCEPT ![self] = rec]
                               ELSE /\ TRUE
