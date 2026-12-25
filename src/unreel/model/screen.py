@@ -24,7 +24,6 @@ from . import models, pins, suspect, words
 from .guard import MB, Job, Result, hebrew_off, need_files
 from .limits import PDF_MAX_CHARACTERS, PDF_MAX_PAGES
 from .pins import Model, ScreenRole
-from .surya import NOT_SURYA_ANSWER
 
 Ocr = Literal["apple-vision", "surya-2.5", "text-layer"]
 SeenIn = Literal["marks", "metadata"]
@@ -526,7 +525,7 @@ def surya_blocks(
 ) -> tuple[dict[str, Any], int]:
     s = job.settings
     assert model.mmproj is not None
-    cmd: list[str | Path] = [sys.executable, "-P", "-m", "unreel.model.surya", "--server", s.llama_server]
+    cmd: list[str | Path] = [sys.executable, "-P", "-m", "unreel.model.surya_child", "--server", s.llama_server]
     cmd += ["--model", model.file, "--mmproj", model.mmproj.file, "--frames", frames]
     cmd += [
         "--server-log",
@@ -538,7 +537,7 @@ def surya_blocks(
     planned = s.screen_model_startup_limit_s + s.screen_model_frame_limit_s * count
     limit_s = max(0.0, min(planned, _time_left_for_surya(job, all_frames)))
     read = job.run(cmd, frames.with_name("surya"), s.screen_model_memory_limit_mb, limit_s)
-    if read.code == NOT_SURYA_ANSWER:
+    if read.code == models.NOT_SURYA_ANSWER:
         raise Failure(
             "not_set_up",
             f"{pins.setting(role)} {model.name} answered not in Surya's block format, so it is no Surya model: "

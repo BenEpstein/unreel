@@ -48,7 +48,7 @@ EVERY_WEAKENING = [what for _, what in EVERY_LINE]
 def git(repo, *args):
     settings = ("user.name=t", "user.email=t@t", "commit.gpgsign=false", "core.hooksPath=/dev/null")
     flags = [arg for setting in settings for arg in ("-c", setting)]
-    return subprocess.run(["/usr/bin/git", "-C", repo, *flags, *args], check=True, capture_output=True, text=True)
+    return subprocess.run(["git", "-C", repo, *flags, *args], check=True, capture_output=True, text=True)
 
 
 def a_pr(tmp_path, monkeypatch, files):
@@ -74,6 +74,8 @@ def a_pr(tmp_path, monkeypatch, files):
     monkeypatch.chdir(repo)
     # As the editable install's .pth puts the checkout's own src on the path, never a copy's.
     monkeypatch.setenv("PYTHONPATH", str(repo / "src"))
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    monkeypatch.setenv("PYTEST_PLUGINS", "xdist.plugin")
     return repo, git(repo, "rev-parse", "HEAD~1").stdout.strip()
 
 
