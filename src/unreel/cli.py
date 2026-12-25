@@ -233,12 +233,12 @@ def get(
 ) -> int:
     record = request(settings, arg, lang, reread_screen, device)
     record.read_stamp.touch()
-    view = _view_once_ended(record, wait)
+    view = _view_after_wait(record, wait)
     _print(view)
     return _ended(view)
 
 
-def _view_once_ended(record: Record, wait: float) -> dict[str, Any]:
+def _view_after_wait(record: Record, wait: float) -> dict[str, Any]:
     deadline = time.monotonic() + wait
     while (view := record.view())["state"] == "running" and time.monotonic() < deadline:
         sleep(0.1)
@@ -362,13 +362,11 @@ def flag(settings: Settings, arg: str, at: float | None, note: str) -> dict[str,
 
 
 def show(settings: Settings, arg: str, wait: float = 0) -> dict[str, Any]:
-    if (record := _record(settings, arg)) is None or record.status() is None:
+    if (record := _record(settings, arg)) is None or (status := record.status()) is None:
         raise SystemExit(f"no record {arg} in {settings.library}")
     audit.note(record=record.id)
     record.read_stamp.touch()
-    view = _view_once_ended(record, wait)
-    status = record.status()
-    assert status is not None
+    view = _view_after_wait(record, wait)
     return {
         **view,
         "source": status["source"],

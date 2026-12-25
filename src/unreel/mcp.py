@@ -178,8 +178,8 @@ async def read(
 ) -> str:
     """Read a link or a media file into a record, or see where its job is. Waits up to `wait` seconds, 50 at most,
     then answers `running` with the record's id. `wait` 0 starts the job, or finds it, and answers at once: use it
-    to send many links, or a long talk. Nothing comes back by itself: call show with the id, which waits the same way,
-    again until the record is `done` or `failed`. A failed record comes back as data with its reason, and read on it
+    to send many links, or a long talk. Nothing comes back by itself: call show with the id until the record is `done`
+    or `failed`: it waits the same way. A failed record comes back as data with its reason, and read on it
     again reads it again, so poll with show, never read. Then use show, or pictures to see the screen.
     """
     device = _option("device", door.DEVICE.get())
@@ -201,7 +201,7 @@ async def show(
     `to` keep only the lines and pictures between them: seconds for a video, items for a post. A record too long for
     one answer is refused with its length: ask again for a part of it with `from` and `to`. A `forgotten` record was
     not read for `keep_days` and keeps only its history: read its link again. A record still `running` is waited for
-    up to `wait` seconds, 50 at most, then comes back as it is: call show again.
+    up to `wait` seconds, then comes back as it is: call show again. With many running, wait for one at a time.
     """
     start, end = start or 0, float("inf") if end is None else end
     if start > end:
