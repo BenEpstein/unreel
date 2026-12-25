@@ -40,6 +40,7 @@ GGUF = b"GGUF"
 MULTILINGUAL_VOCAB = 51865
 # Surya 2.5's GGUF names no Surya: its architecture is the one thing its header says that the Surya engine needs.
 SURYA_ARCHITECTURE = "qwen35"
+NOT_SURYA_ANSWER = 3
 # gguf-py's writer, which llama.cpp's converters use, writes general.architecture as the first key.
 FIRST_KEY = b"general.architecture"
 GGUF_STRING = 8

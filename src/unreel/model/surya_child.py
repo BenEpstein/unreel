@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ..machine import unwind_on_sigterm
+from .models import NOT_SURYA_ANSWER
 
 CHECKPOINT = "datalab-to/surya-ocr-2.5"
 LOG_TAIL = 200
@@ -22,11 +23,10 @@ CONTEXT = 16384
 # leaves them in the text, where they are never words on screen.
 FORMAT_TOKEN = re.compile(r"<\|[^|<>]*\|>")
 BLOCK_TAGS = ["p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "pre", "caption"]
-NOT_SURYA_ANSWER = 3
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="unreel.model.surya")
+    parser = argparse.ArgumentParser(prog="unreel.model.surya_child")
     parser.add_argument("--server", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--mmproj", type=Path, required=True)

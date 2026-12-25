@@ -24,7 +24,7 @@ from unreel import settings as settings_module
 from unreel.cli import request
 from unreel.job import _pipeline, work
 from unreel.machine import command
-from unreel.model import limits, models, pdf, pins, screen, surya, words
+from unreel.model import limits, models, pdf, pins, screen, surya_child, words
 from unreel.model.guard import MB, Job, Result, _start_time
 from unreel.model.pins import SURYA, SURYA_MMPROJ
 from unreel.settings import Settings
@@ -234,7 +234,7 @@ class FakeTools:
             self.ran.append(("pdf", memory_limit_mb, limit_s))
             done = subprocess.run([str(arg) for arg in cmd], capture_output=True, text=True)
             return Result(done.returncode, done.stdout, done.stderr, 0)
-        if "unreel.model.surya" in cmd:
+        if "unreel.model.surya_child" in cmd:
             self.ran.append(("surya", memory_limit_mb, limit_s))
             if isinstance(self.surya, Result):
                 return self.surya
@@ -429,7 +429,7 @@ def test_the_hebrew_ocr_reads_as_many_frames_at_once_as_the_setting_says(job, to
     job.record.settings = dataclasses.replace(job.settings, screen_model_frames_at_once=at_once)
     spoken(job.record, "he")
     screen.stage(job, FILE, {}, "", printed=None)
-    (cmd,) = [cmd for cmd in tools.cmds if "unreel.model.surya" in cmd]
+    (cmd,) = [cmd for cmd in tools.cmds if "unreel.model.surya_child" in cmd]
     assert cmd[cmd.index("--frames-at-once") + 1] == str(at_once)
 
 
@@ -675,7 +675,7 @@ def test_reread_screen_on_a_source_with_no_record_is_refused(tmp_path, run_cli):
 
 def test_surya_format_tokens_left_in_its_text_are_dropped_and_cells_stay_apart():
     html = "<p>Panel<br/>AB<|404|><|404|><|424|>|C</p><|384|><|12|><table><tr><td>R1</td><td>R2</td></tr></table>"
-    assert surya.lines(html) == ["Panel", "AB|C", "R1 R2"]
+    assert surya_child.lines(html) == ["Panel", "AB|C", "R1 R2"]
 
 
 class Answer:
@@ -701,7 +701,7 @@ def test_the_surya_child_stops_when_llama_server_fails_instead_of_reading_blank_
     manager = type("Manager", (), {"generate": lambda self, batch: answers})()
     running = server(alive)
     with pytest.raises(SystemExit, match="answers from llama-server failed: ggml_metal: command buffer failed"):
-        surya.EveryAnswer(manager, running, log).generate([])
+        surya_child.EveryAnswer(manager, running, log).generate([])
     running.kill()
     running.wait()
 
@@ -731,7 +731,7 @@ def test_a_frame_with_text_but_no_surya_block_even_block_by_block_stops_the_sury
     answered = [BatchOutputItem(raw=raw, token_count=1, error=False)]
     manager = type("Manager", (), {"generate": lambda self, batch: answered})()
     running = server(alive=True)
-    answers = surya.EveryAnswer(manager, running, tmp_path / "log")
+    answers = surya_child.EveryAnswer(manager, running, tmp_path / "log")
 
     def read(images, full_page):
         answers.generate([BatchInputItem(image=images[0], prompt_type=PROMPT_TYPE_HIGH_ACCURACY_BBOX)])
@@ -741,7 +741,7 @@ def test_a_frame_with_text_but_no_surya_block_even_block_by_block_stops_the_sury
         if refused:
             with pytest.raises(SystemExit) as stopped:
                 answers.page(read, frame)
-            assert stopped.value.code == surya.NOT_SURYA_ANSWER
+            assert stopped.value.code == models.NOT_SURYA_ANSWER
         else:
             assert answers.page(read, frame).blocks == [argparse.Namespace(html=html) for html in fallback]
     finally:
@@ -757,7 +757,7 @@ def test_llama_server_has_a_slot_per_frame_at_once_each_with_the_16384_tokens_a_
     monkeypatch.setattr(subprocess, "Popen", lambda cmd, **_: started.append(cmd))
     files = {name: tmp_path / name for name in ("server", "model", "mmproj")}
     args = argparse.Namespace(**files, server_log=tmp_path / "log", frames_at_once=at_once)
-    surya._start_server_in_this_group(args, 8080, "key")
+    surya_child._start_server_in_this_group(args, 8080, "key")
     (cmd,) = started
     assert (cmd[cmd.index("--parallel") + 1], cmd[cmd.index("--ctx-size") + 1]) == (str(at_once), str(at_once * 16384))
 
@@ -769,7 +769,7 @@ def test_llama_server_gets_the_reads_key_and_none_of_the_callers_llama_arg_optio
     monkeypatch.setenv("LLAMA_API_KEY", "the caller's")
     files = {name: tmp_path / name for name in ("server", "model", "mmproj")}
     args = argparse.Namespace(**files, server_log=tmp_path / "log", frames_at_once=1)
-    surya._start_server_in_this_group(args, 8080, "this read's")
+    surya_child._start_server_in_this_group(args, 8080, "this read's")
     [env] = started
     assert (env["LLAMA_API_KEY"], "LLAMA_ARG_TOOLS" in env, env["PATH"]) == ("this read's", False, os.environ["PATH"])
 
@@ -829,7 +829,7 @@ def read_two_frames(tmp_path, env=None):
     files = ["--server", server, "--model", model, "--mmproj", model, "--frames", frames]
     files += ["--server-log", tmp_path / "log", "--startup-limit", "30", "--frames-at-once", "2"]
     read = subprocess.run(
-        [sys.executable, "-P", "-m", "unreel.model.surya", *files],
+        [sys.executable, "-P", "-m", "unreel.model.surya_child", *files],
         capture_output=True,
         text=True,
         timeout=120,
@@ -1060,7 +1060,7 @@ def test_an_english_screen_model_that_fails_keeps_visions_lines_with_a_gap_namin
 
 def test_a_screen_model_that_answers_not_in_surya_format_fails_the_read_naming_the_way_back(job, tools, english_mmproj):
     spoken(job.record, "en")
-    tools.surya = Result(surya.NOT_SURYA_ANSWER, "", "an answer with no block of Surya's: 'Opening hours'", 0)
+    tools.surya = Result(models.NOT_SURYA_ANSWER, "", "an answer with no block of Surya's: 'Opening hours'", 0)
     with pytest.raises(Failure) as failed:
         screen.stage(job, FILE, {}, "", printed=None)
     assert failed.value.reason == "not_set_up"

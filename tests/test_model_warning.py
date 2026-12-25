@@ -20,7 +20,7 @@ UNGUARDED_SURYA_RUN = (
             for i, command in enumerate(
                 [
                     "~/.local/share/unreel/llama.cpp/build/bin/llama-server --port 8080 -m surya.gguf",
-                    "uv run python -m unreel.model.surya frames out.jsonl",
+                    "uv run python -m unreel.model.surya_child frames out.jsonl",
                 ]
             )
         ),
