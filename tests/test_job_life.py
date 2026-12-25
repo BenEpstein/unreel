@@ -2,12 +2,16 @@
 waiting cap, a screen read again, and Hebrew found with no `--lang`."""
 
 import json
+import os
+import signal
+import time
 from typing import Any
 
 import pytest
 import ytdlp
 from fake_home import GENERAL, HEBREW, MADE, SAID, WAIT_S, Home
 
+from unreel import machine
 from unreel.model import pins
 
 YOUTUBE = ytdlp.recording("youtube-video")
@@ -91,6 +95,25 @@ def test_stop_ends_the_job_and_it_says_stopped(home, talk):
     assert [(run["kind"], run["id"]) for run in home.unreel("stop")["ended"]] == [("job", started["id"])]
     shown = home.unreel("show", started["id"])
     assert (shown["state"], shown["error"]["reason"]) == ("failed", "stopped")
+
+
+def test_a_job_and_a_waiting_job_killed_outright_say_crashed_to_show_and_status(home, talk, monkeypatch):
+    monkeypatch.setattr("unreel.machine.FOLDER", home.settings.tools)
+    home.odd({"whisper-cli": "holds"})
+    runs = home.unreel(talk, "--lang", "en", "--wait", "0")
+    deadline = time.monotonic() + WAIT_S
+    while not (ahead := machine.alive_runs("job")):
+        assert time.monotonic() < deadline, "the job never took the turn"
+        time.sleep(0.05)
+    waits = home.unreel(YOUTUBE["link"], "--wait", "0")
+    behind = machine.alive_runs("waiting")
+    assert [run["id"] for run in (*ahead, *behind)] == [runs["id"], waits["id"]]
+    for run in (*behind, *ahead):
+        os.kill(run["pid"], signal.SIGKILL)
+    shown = home.unreel("show", runs["id"], "--wait", str(WAIT_S))
+    assert (shown["state"], shown["error"]["reason"]) == ("failed", "crashed")
+    status = home.unreel("status")
+    assert (status["records"], status["failures"]) == ({"failed": 2}, {"crashed": 2})
 
 
 def test_a_device_with_its_cap_of_jobs_waiting_is_refused_and_another_device_is_not(home, talk):

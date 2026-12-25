@@ -65,6 +65,9 @@ INSTAGRAM = Site(
 )
 
 
+X_NO_POST = "X has no post at this link"
+
+
 def _x(parts: SplitResult) -> str | None:
     if m := re.search(r"/status(?:es)?/(\d+)", parts.path):
         return f"https://x.com/i/status/{m[1]}"
@@ -75,7 +78,10 @@ X = Site(
     ("x.com", "twitter.com"),
     _x,
     reader="twitter",
-    errors=((r"No video could be found in this tweet", "no_video"),),
+    errors=(
+        (r"No video could be found in this tweet", "no_video"),
+        (X_NO_POST, "dead"),
+    ),
     posts=True,
     text_posts=True,
 )

@@ -28,7 +28,6 @@ from .setup import choose, not_ready, setup
 from .source import canonical_url, is_url, source_for, without_login
 from .stats_help import STATS_HELP
 from .store import (
-    Failure,
     Record,
     State,
     admit,
@@ -71,7 +70,8 @@ Fields:
   flags           how many flags: `unreel flag --list`
   failures        failed records by reason, the most first
   version         as 0.1.0+1a2b3c4d5e6f, the commit after the +. A checkout with changes ends in .dirty
-  yt_dlp_version  the yt-dlp this install runs. `unreel update` brings the newest
+  yt_dlp_version  the yt-dlp this install runs. `unreel update` brings the newest, and
+                  refuses on an install from git, which keeps the version it was installed with
   paths           `command`, the unreel that runs: the link on PATH when it leads to this install, else the
                   install's own script. `settings`, `home` (the tools folder), `library`
 """
@@ -186,11 +186,7 @@ def request(
                 record.update(**status)
                 _start_worker(record, lock, device)
             elif label == "crashed":
-                log = record.worker_log
-                said = log.read_text(errors="replace").strip()[-300:] if log.exists() else ""
-                record.fail(
-                    Failure("crashed", f"the worker died. worker.log ends with: {said}" if said else "the worker died")
-                )
+                record.crash()
     finally:
         os.close(lock)
     return record
@@ -273,7 +269,7 @@ def _start_worker(record: Record, record_lock: int, device: str | None) -> None:
 def listing(settings: Settings, state: str | None, suspect_only: bool, last: int | None = None) -> list[dict[str, Any]]:
     rows = []
     for record in records(settings):
-        status = record.status()
+        status = record.fail_if_worker_died()
         if not status or state not in (None, status["state"]):
             continue
         notes = suspect_notes(status)
@@ -450,7 +446,7 @@ def status(settings: Settings) -> dict[str, Any]:
     failures: Counter[str] = Counter()
     marked = 0
     for record in records(settings):
-        if stored := record.status():
+        if stored := record.fail_if_worker_died():
             states[stored["state"]] += 1
             marked += bool(suspect_notes(stored))
             if stored["state"] == "failed":
