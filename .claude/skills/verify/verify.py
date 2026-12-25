@@ -761,7 +761,7 @@ def main() -> int:
     p = sub.add_parser(
         "door",
         help="start `unreel mcp --http` on the scratch library, call one MCP tool as Tailscale Serve would send it, "
-        "keep what it answered and the door's lines in the library log, and stop the server",
+        "keep what it answered and the door's lines in the audit log, and stop the server",
     )
     p.add_argument("journey")
     p.add_argument("label")
