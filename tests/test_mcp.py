@@ -4,6 +4,8 @@ import json
 import re
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import anyio
@@ -15,6 +17,7 @@ from mcp.types import CallToolResult, ImageContent, TextContent
 from PIL import Image
 
 from unreel import mcp, settings
+from unreel.store import Record
 
 
 @pytest.fixture
@@ -168,12 +171,12 @@ def test_show_keeps_the_lines_and_pictures_between_from_and_to(command):
             pictures=[{"from": 0.0, "to": 12.0, "file": "a"}, {"from": 12.0, "to": 28.0, "file": "b"}],
         )
     )
-    record = json.loads(text(call("show", id="talk", **{"from": 10, "to": 20})))
+    record = json.loads(text(call("show", id="talk", wait=7, **{"from": 10, "to": 20})))
     assert [line["text"] for line in record["transcript"]] == ["two"]
     assert [line["text"] for line in record["screen_text"]] == ["B"]
     assert [picture["file"] for picture in record["pictures"]] == ["a", "b"]
     assert record["metadata"] == {"title": "a talk"}
-    assert command.calls() == [["show", "--", "talk"]]
+    assert command.calls() == [["show", "--wait=7", "--", "talk"]]
 
 
 def test_show_refuses_a_record_too_long_for_one_answer_and_says_how_to_slice_it(command):
@@ -380,7 +383,18 @@ def test_the_mcp_tools_read_show_and_see_a_file_through_the_real_command(tmp_pat
     talk = tmp_path / "talk.mp4"
     talk.write_text(json.dumps(MADE))
     try:
-        id = json.loads(text(call("read", source=str(talk), lang="en")))["id"]
+        home.odd({"whisper-cli": "holds"})
+        id = json.loads(text(call("read", source=str(talk), lang="en", wait=0)))["id"]
+        stamp = Record(home.settings, id).read_stamp
+        before = stamp.stat().st_mtime_ns
+        with ThreadPoolExecutor() as pool:
+            waiting = pool.submit(call, "show", id=id)
+            deadline = time.monotonic() + 30
+            while stamp.stat().st_mtime_ns == before:
+                assert time.monotonic() < deadline, "show never started"
+                time.sleep(0.05)
+            home.release()
+        assert json.loads(text(waiting.result()))["state"] == "done"
         shown = json.loads(text(call("show", id=id, **{"from": 2.8, "to": 6})))
         assert [line["text"] for line in shown["transcript"]] == [SAID[1]]
         picture = shown["pictures"][-1]

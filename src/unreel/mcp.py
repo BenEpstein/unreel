@@ -33,12 +33,13 @@ ENDS = ToolAnnotations(read_only_hint=False, destructive_hint=True)
 
 IdOrLink = Annotated[str, Field(description="the record id, or its link")]
 Seconds = Annotated[float, Field(ge=0)]
+Wait = Annotated[int, Field(ge=0, le=WAIT_S, description="seconds to wait for the record, 0 to answer at once")]
 
 
 def audited(tool: str) -> tuple[str, ...]:
     kept: dict[str, tuple[str, ...]] = {
         "read": ("source", "lang", "wait"),
-        "show": ("id", "from", "to"),
+        "show": ("id", "from", "to", "wait"),
         "pictures": ("id", "times", "items"),
         "list": ("state", "suspect", "last"),
         "status": (),
@@ -173,15 +174,13 @@ def _option(name: str, value: object) -> list[str]:
 async def read(
     source: Annotated[str, Field(description="a link, or the path of a media file on this Mac. Over the door a link")],
     lang: Annotated[Literal["he", "en"] | None, Field(description="the spoken language, when known")] = None,
-    wait: Annotated[
-        int, Field(ge=0, le=WAIT_S, description="seconds to wait for the record, 0 to answer at once")
-    ] = WAIT_S,
+    wait: Wait = WAIT_S,
 ) -> str:
     """Read a link or a media file into a record, or see where its job is. Waits up to `wait` seconds, 50 at most,
     then answers `running` with the record's id. `wait` 0 starts the job, or finds it, and answers at once: use it
-    to send many links, or a long talk. Nothing comes back by itself: call show with the id later until the record
-    is `done` or `failed`. A failed record comes back as data with its reason, and read on it again reads it again,
-    so poll with show, never read. Then use show, or pictures to see the screen.
+    to send many links, or a long talk. Nothing comes back by itself: call show with the id until the record is `done`
+    or `failed`: it waits the same way. A failed record comes back as data with its reason, and read on it
+    again reads it again, so poll with show, never read. Then use show, or pictures to see the screen.
     """
     device = _option("device", door.DEVICE.get())
     return _compact(
@@ -194,18 +193,20 @@ async def show(
     id: IdOrLink,
     start: Annotated[Seconds | None, Field(validation_alias="from", description="keep what is at or after it")] = None,
     end: Annotated[Seconds | None, Field(validation_alias="to", description="keep what is at or before it")] = None,
+    wait: Wait = WAIT_S,
 ) -> str:
     """One record as JSON: its state, metadata, gaps, transcript, screen text and pictures, each line and picture
     at its time in seconds, or a post's at its item, and a post's video's also at its time in that video. A video's
     screen text line holds only text new since the frame before. `from` and
     `to` keep only the lines and pictures between them: seconds for a video, items for a post. A record too long for
     one answer is refused with its length: ask again for a part of it with `from` and `to`. A `forgotten` record was
-    not read for `keep_days` and keeps only its history: read its link again.
+    not read for `keep_days` and keeps only its history: read its link again. A record still `running` is waited for
+    up to `wait` seconds, then comes back as it is: call show again. With many running, wait for one at a time.
     """
     start, end = start or 0, float("inf") if end is None else end
     if start > end:
         raise Refused(f"from {start:g} is after to {end:g}")
-    record = _between(json.loads(await unreel("show", "--", id)), start, end)
+    record = _between(json.loads(await unreel("show", f"--wait={wait}", "--", id)), start, end)
     text = json.dumps(record, ensure_ascii=False)
     if (tokens := _tokens(text)) > MOST_TOKENS:
         raise Refused(_too_long(record, tokens))

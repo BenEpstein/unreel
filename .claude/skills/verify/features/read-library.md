@@ -14,7 +14,7 @@ A bot finds what unreel already holds without starting a job: `list` gives one l
 ## How to get to it (user POV)
 
 - `unreel list [--state done|running|failed|forgotten] [--suspect] [--last N]`
-- `unreel show '<id or link>'`
+- `unreel show '<id or link>' [--wait S]`
 - `unreel log '<id or link>'`
 - `unreel flag '<id or link>' [--at <time>] --note '<what is wrong>'` and `unreel flag --list`
 - `unreel status`
