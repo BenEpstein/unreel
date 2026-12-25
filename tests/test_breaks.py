@@ -148,9 +148,9 @@ def test_a_break_past_its_limit_counts_as_caught_and_leaves_nothing_running(tmp_
 
 def test_a_break_s_tests_run_under_a_cpu_limit_of_their_time(tmp_path):
     (tmp_path / "test_limit.py").write_text(
-        "import resource\n\n\ndef test_limit():\n    assert resource.getrlimit(resource.RLIMIT_CPU) == (8, 8)\n"
+        "import resource\n\n\ndef test_limit():\n    assert resource.getrlimit(resource.RLIMIT_CPU) == (60, 60)\n"
     )
-    assert breaks.run_tests(tmp_path, ("test_limit.py",), 7.5) == 0
+    assert breaks.run_tests(tmp_path, ("test_limit.py",), 59.5) == 0
 
 
 def test_a_breaks_run_told_to_stop_takes_its_running_breaks_with_it(tmp_path):
