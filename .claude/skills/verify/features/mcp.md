@@ -5,7 +5,7 @@ An agent starts `unreel mcp` and calls its MCP tools over stdio: each runs one `
 ## Sub-features
 
 - `mcp-read` starts a read and answers the record's JSON, `running` past its `wait`, 50 s by default, and at once with `wait` 0.
-- `mcp-show` gives the record, and with `from` and `to` only its lines and pictures in that span: seconds for a video, items for a post or PDF.
+- `mcp-show` gives the record, waiting for a running one as `read` does, and with `from` and `to` only its lines and pictures in that span: seconds for a video, items for a post or PDF.
 - `mcp-pictures` gives each asked picture as a JPEG image after a line with its `from` and `to`.
 - `mcp-flag` prints what `flag` prints.
 - `mcp-library`: `list`, `flags`, `status` and `stats` answer as their commands do.
@@ -25,7 +25,7 @@ Preconditions: a run is open in which `en-video` was not read yet (see the READM
 `verify.py mcp <journey> <label> -- <MCP tool> '<arguments as one JSON object>'` starts `.venv/bin/unreel mcp` on the scratch library through the MCP SDK's own client, calls one MCP tool and keeps the answer like `verify.py unreel`: the text as `stdout`, a tool error as `stderr` with exit 1, and each image as a JPEG beside the step's JSON in the proof.
 
 - **Make the file.** Run `verify.py media en-video`.
-- **Answer at once.** Run `verify.py mcp mcp read-wait-0 -- read '{"source": "<path>", "lang": "en", "wait": 0}'`. Exit 0 in about a second, `state` `running` and the record's `id`. Then `verify.py mcp mcp poll-show -- show '{"id": "<id>"}'` until `state` is `done`. Then `verify.py mcp mcp read-wait-51 -- read '{"source": "<path>", "wait": 51}'`: exit 1, a tool error, and no command ran.
+- **Answer at once.** Run `verify.py mcp mcp read-wait-0 -- read '{"source": "<path>", "lang": "en", "wait": 0}'`. Exit 0 in about a second, `state` `running` and the record's `id`. Then `verify.py mcp mcp show-running -- show '{"id": "<id>", "wait": 1}'`: `state` `running` after about a second. Then `verify.py mcp mcp show-waits -- show '{"id": "<id>"}'`: it answers when the job ends, `state` `done`. `running` means the 50 s ran out: the same step again. Then `verify.py mcp mcp read-wait-51 -- read '{"source": "<path>", "wait": 51}'`: exit 1, a tool error, and no command ran.
 - **Read it.** Run `verify.py mcp mcp read -- read '{"source": "<path>", "lang": "en"}'`. Exit 0, `state` `done`, `metadata.title` `en-video`. `running` means the 50 s ran out: the same step again polls.
 - **Check it.** Run `verify.py check mcp <id> --state done --transcript-has 'kettle' --screen-has 'apple-vision:elephants' --pictures 4`. All `PASS`.
 - **Show it.** Run `verify.py mcp mcp show -- show '{"id": "<id>"}'`. Exit 0, one JSON object: `transcript` holds `kettle`, `pictures` lists 4, with `from` 0, 0, 2 and 4 and `to` 0, 2, 4 and 6.

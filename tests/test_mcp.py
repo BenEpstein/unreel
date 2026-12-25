@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import anyio
@@ -173,7 +174,7 @@ def test_show_keeps_the_lines_and_pictures_between_from_and_to(command):
     assert [line["text"] for line in record["screen_text"]] == ["B"]
     assert [picture["file"] for picture in record["pictures"]] == ["a", "b"]
     assert record["metadata"] == {"title": "a talk"}
-    assert command.calls() == [["show", "--", "talk"]]
+    assert command.calls() == [["show", "--wait=50", "--", "talk"]]
 
 
 def test_show_refuses_a_record_too_long_for_one_answer_and_says_how_to_slice_it(command):
@@ -380,7 +381,11 @@ def test_the_mcp_tools_read_show_and_see_a_file_through_the_real_command(tmp_pat
     talk = tmp_path / "talk.mp4"
     talk.write_text(json.dumps(MADE))
     try:
-        id = json.loads(text(call("read", source=str(talk), lang="en")))["id"]
+        home.odd({"whisper-cli": "holds"})
+        id = json.loads(text(call("read", source=str(talk), lang="en", wait=0)))["id"]
+        assert json.loads(text(call("show", id=id, wait=1)))["state"] == "running"
+        threading.Timer(2, home.release).start()
+        assert json.loads(text(call("show", id=id)))["state"] == "done"
         shown = json.loads(text(call("show", id=id, **{"from": 2.8, "to": 6})))
         assert [line["text"] for line in shown["transcript"]] == [SAID[1]]
         picture = shown["pictures"][-1]
