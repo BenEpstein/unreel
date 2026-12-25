@@ -63,7 +63,7 @@ The kernel facts the spec rests on, from xnu-12377.121.6, are in the header of `
 | `NoStrangerKilled` | `kill_orphans` never kills a group that is not the tool's | unreel kills some other program on the Mac |
 | `RecordedOrphanEnds` | After a worker is killed outright, the next worker or `stop` ends every tool process `.child` names | a dead worker's tool holds the memory beside the next job |
 
-Each rule is shown failing on a broken variant, in `test_a_spec_finds_each_bug_it_is_for`: the code before each fix (`WaitAfterWake`, `WaitWhenRefused`, `OrphansAfterTurn`), a pid without its start time (`StartTimeCheck`), and `os.kill` of the leader for `os.killpg` (`WholeGroup`). `WaitWhenRefused` and `OrphansAfterTurn` are bugs this spec found.
+Each rule is shown failing on a broken variant, in `test_a_spec_finds_each_bug_it_is_for`; the `CONSTANTS` of `tests/formal/Guard.tla` say what each variant turns off. `WaitWhenRefused` and `OrphansAfterTurn` are bugs this spec found.
 
 **Not promised, by design:** `OrphanEnds`, that no tool process at all outlives a killed worker. TLC breaks it two ways. A worker killed between `Popen` and the first `.child` write leaves a tool no file names. And a tool whose leader exits after starting a process, with the worker killed before the next sample records that process, leaves it unnamed; `kill_orphans` then cannot tell it from a stranger's group (`test_a_reused_pid_that_names_a_group_whose_leader_exited_is_not_killed`). Both need a SIGKILL of the worker inside a sample.
 
@@ -80,7 +80,7 @@ A whisper run that names English calls `Beside.language_known`, which starts the
 | `ScreenEndsWithWords` | When the job leaves its words and screen, no screen tool or stored peak is left | a screen tool running beside the next stage, or a dead tool's peak counted against the next |
 | `OverlapCaught` | Two tools whose footprints passed the limit together end in a memory failure, also on a stop | two models over the limit together and no tool told, when they rise and one ends within one sample (0.2 s) |
 
-Each rule is shown failing on a broken variant, in `test_a_spec_finds_each_bug_it_is_for`: the screen in the words' slot (`OwnSlot`), Surya started before the words end (`SuryaWaitsForWords`), `call_off` without waiting for the screen thread (`ShutdownWaits`), no sample after the loop's last (`LastSample`), and an ended tool's peak dropped at its reap (`KeepGone`). `OverlapCaught` is a gap this spec found, closed by the last two.
+Each rule is shown failing on a broken variant, in `test_a_spec_finds_each_bug_it_is_for`; the `CONSTANTS` of `tests/formal/Beside.tla` say what each variant turns off. `OverlapCaught` is a gap this spec found, closed by `LastSample` and `KeepGone`.
 
 The sum itself is one step under `_Peaks.lock`, so no order of steps can break it: `test_two_tools_at_once_are_held_to_the_jobs_memory_limit_together` in `tests/test_guard.py` holds it.
 
@@ -106,7 +106,7 @@ How `OverlapCaught` holds: `Job.run`'s `finally` reads the lifetime peaks of the
 
 `EveryWaitEnds` assumes each live process keeps taking steps (weak fairness); a killed process and a hung tool get none.
 
-Each rule is shown failing on a broken variant, in `test_a_spec_finds_each_bug_it_is_for`: a tool without the turn's fd (`ToolHoldsTurn`: `take_turn` starts beside the orphan), no look again once the turn is had (`LiveRecheck`, the code before that look), no first look (`LiveFirst`: the scratch job takes and gives back the turn each time the live save tries it), a live save that yields to itself (`LiveNeverYields`), `kill_orphans` only once the turn is had (`OrphansWhileWaiting`), `take_turn` blind to a waiting job (`TakeLooks`, `guarded` before it looked) or looking outside admission (`TakeAdmits`), the record lock kept from the worker (`PassLock`), no wait for the announce (`AwaitAnnounce`), a check that takes no lock (`CheckLocks`) or trusts the status it read before it (`CheckAgain`), and stop that reads run files only (`StopProbes`). TLC found no bug in main's code.
+Each rule is shown failing on a broken variant, in `test_a_spec_finds_each_bug_it_is_for`; the `CONSTANTS` of `tests/formal/Turn.tla` say what each variant turns off. TLC found no bug in main's code.
 
 **Not promised, the guard spec's `OrphanEnds`:** a worker killed between `Popen` and its first `.child` write, or after its tool started a process that inherited the fd and before a sample named it, leaves a process holding the turn that no file names. `kill_orphans` cannot end it, so if it hangs, every job waits for it: `EveryWaitEnds` holds only for a tool `.child` names, as the spec models.
 
@@ -123,7 +123,3 @@ Each rule is shown failing on a broken variant, in `test_a_spec_finds_each_bug_i
 The rules of the machine: a job of either library reads an Instagram link (the real `_pace_instagram`, then the read, which takes time), a job ends before its read (its time limit falls inside the wait, or it dies after the stamp), time passes, the stamp file is lost. It is shown failing on two scratch changes: the stamp written before the wait, and a lost stamp read as 0.
 
 **Assumes** the reads come one at a time, which the turn makes so (`OneJob` in the turn spec). **Left out:** the wall clock jumping; a second Mac sharing the folder; a library that sets `instagram_gap_s` under 15 in its file by hand, which `unreel settings set` refuses; the time from the stamp to the request, taken as none, so a slow start to one read and a quick start to the next could bring the requests closer than the gap by that difference; and a Ctrl-C inside the wait, which leaves before the stamp as the time limit does.
-
-## Coverage record
-
-`COVERED` in `tests/formal/tlc.py` is the record: each function a spec describes, and its digest when last checked. TLC 1.7.4, pinned by SHA-256 in `tests/formal/tlc.py`. Hypothesis and jdk4py are pinned in `uv.lock`.

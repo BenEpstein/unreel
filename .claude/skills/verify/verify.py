@@ -269,7 +269,6 @@ def init(_: argparse.Namespace) -> int:
         "proof": str(proof),
         "scratch": str(scratch),
         "settings": str(settings),
-        "started": now(),
         "live_log_offset": live.library_log.stat().st_size if live.library_log.exists() else 0,
         "steps": 0,
         "instagram_gets": 0,
@@ -348,8 +347,6 @@ def spread(spec: Media) -> list[str]:
     n = spec.chunks
     if n == 1:
         return []
-    if spec.card:
-        fail(f"{spec.name} has a picture and {n} chunks: a spread file is audio only")
     split = f"[0:a]asplit={n + 1}" + "".join(f"[s{i}]" for i in range(n + 1))
     pads = "".join(f";[s{i}]apad=whole_dur={limits.CHUNK_SECONDS}[p{i}]" for i in range(n - 1))
     joined = ";" + "".join(f"[p{i}]" for i in range(n - 1)) + f"[s{n - 1}][s{n}]concat=n={n + 1}:v=0:a=1[a]"
@@ -764,7 +761,7 @@ def main() -> int:
     p = sub.add_parser(
         "door",
         help="start `unreel mcp --http` on the scratch library, call one MCP tool as Tailscale Serve would send it, "
-        "keep what it answered and the door's lines in the library log, and stop the server",
+        "keep what it answered and the door's lines in the audit log, and stop the server",
     )
     p.add_argument("journey")
     p.add_argument("label")

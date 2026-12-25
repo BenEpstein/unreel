@@ -122,7 +122,6 @@ class Context(NamedTuple):
 
 class Step(TypedDict):
     ok: bool
-    wall_s: float
     last: str
     failed: list[str]
     seed: NotRequired[int]
@@ -200,7 +199,6 @@ def commit_file(commit: str) -> Path:
 
 
 def step(command: list[str], cwd: Path | None = None) -> Step:
-    began = time.monotonic()
     done = run(list(command), check=False, cwd=cwd)
     out = (done.stdout + done.stderr).strip()
     if done.returncode:
@@ -208,7 +206,6 @@ def step(command: list[str], cwd: Path | None = None) -> Step:
     summary = out.rpartition(" short test summary info ")[2]
     ran: Step = {
         "ok": done.returncode == 0,
-        "wall_s": wall(began),
         "last": out.splitlines()[-1] if out else "",
         "failed": [hit[1] for line in summary.splitlines() if (hit := FAILED_TEST.match(line))],
     }
@@ -264,9 +261,7 @@ def tested_the_change(real: Real) -> bool:
 
 
 def output_shape(commit: str, checkout: Path) -> str:
-    objects = [
-        git("-C", str(checkout), "rev-parse", f"{commit}:{path}") for path in (MODEL_AREA.rstrip("/"), *MODEL_FILES)
-    ]
+    objects = [git("-C", str(checkout), "rev-parse", f"{commit}:{path}") for path in (MODEL_AREA, *MODEL_FILES)]
     return benchmark.sha(" ".join([*objects, *MODEL_RUN_FILES, *real_runs.machine_key()]).encode())
 
 
@@ -611,7 +606,7 @@ def main_check(checkout: Path, rerun: str | None) -> int:
         reused("check of main", done["at"])
         print(done["said"])
         return 0 if done["state"] == "Green" else 1
-    at, began = now(), time.monotonic()
+    at = now()
     fast: Fast | None = load(fast_file(there("rev-parse", "HEAD^{tree}")))
     if rerun or not fast or fast_verdict(fast).worse:
         fast = fast_tests(checkout)
@@ -629,7 +624,7 @@ def main_check(checkout: Path, rerun: str | None) -> int:
         said += f"\n\n{kept_theirs}If main broke, open a revert PR of the merge before `{head[:7]}`."
     print(said)
     set_status(head, v.status, v.headline)
-    keep(file, {"at": at, "state": v.state, "said": said, "wall_s": wall(began), "rerun": rerun})
+    keep(file, {"at": at, "state": v.state, "said": said, "rerun": rerun})
     return 0 if v.state == "Green" else 1
 
 

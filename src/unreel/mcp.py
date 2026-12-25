@@ -42,13 +42,9 @@ def audited(tool: str) -> tuple[str, ...]:
         "show": ("id", "from", "to", "wait"),
         "pictures": ("id", "times", "items"),
         "list": ("state", "suspect", "last"),
-        "status": (),
         "flag": ("id", "at"),
-        "flags": (),
         "log": ("id", "of", "since", "via", "device", "command", "record", "errors", "last"),
         "stats": ("since", "by"),
-        "stop": (),
-        "settings": (),
         "settings_set": ("name", "value"),
     }
     return kept.get(tool, ())

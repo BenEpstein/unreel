@@ -5,7 +5,7 @@
 ## Sub-features
 
 - `uninstall-refused`: with `UNREEL_SETTINGS` set, `uninstall` and `uninstall --with-library` are refused before they touch anything. Held by the tests.
-- `uninstall-live`: on the live settings, the door and the Funnel node go off, the tools, models and settings go, the library stays, and a second run says the same. The owner's step.
+- `uninstall-live`: on the live settings, the door and the Funnel node go off, the tools, models and settings go, and the library stays. The owner's step.
 
 ## How to get to it (user POV)
 
@@ -16,7 +16,7 @@
 Preconditions: none. No step here runs from a run.
 
 - **Refused on scratch settings.** Held by `tests/test_uninstall.py`, never run from a run: on the scratch settings `uninstall` would stop the owner's launchd services and remove the turn and the other files every unreel on the Mac shares, so only the code under test stands between the step and the live Mac. Its text is `uninstall refused: UNREEL_SETTINGS names <file>, and uninstall removes what the live settings name. Run it without UNREEL_SETTINGS`.
-- **The live uninstall.** The owner's step, on a Mac they can set up again, never from a run: the guide's steps 2 and 3. `door: off`, `funnel: off`, with a signed in node also `funnel: Tailscale keeps a signed out device...`, then `library: kept at <library>, <size> MB`, `a reinstall reads it`, uv's `Uninstalled 1 executable: unreel` and `command: removed`. `launchctl print gui/$UID/unreel.door` and `.../unreel.funnel` find no service, and the tools folder holds only the library. `command -v unreel` prints nothing.
+- **The live uninstall.** The owner's step, on a Mac they can set up again, never from a run: the guide's step 2. `door: off`, `funnel: off`, with a signed in node also `funnel: Tailscale keeps a signed out device...`, then `library: kept at <library>, <size> MB`, `a reinstall reads it`, uv's `Uninstalled 1 executable: unreel` and `command: removed`. `launchctl print gui/$UID/unreel.door` and `.../unreel.funnel` find no service, and the tools folder holds only the library. `command -v unreel` prints nothing.
 
 ## Gotchas
 

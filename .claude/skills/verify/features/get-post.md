@@ -10,7 +10,6 @@ A bot hands `unreel '<link>'` a link to a public post of Instagram or X: an imag
 - `post-show` lists each picture with `item` and `file`, no `from` or `to`.
 - `post-x-text` reads an X text post: its text, no picture.
 - `post-x-long` keeps a long X post's full text, past the 280 characters X cuts at.
-- A word printed on an item and its screen line with `item` are held by the tests, not by a step: no post here holds printed text.
 
 ## How to get to it (user POV)
 
@@ -34,11 +33,9 @@ Preconditions:
 
 ## Gotchas
 
-- Neither post holds printed text, so no step reads a word off an image. A post's lines are read by the same Vision step as a video's frames, and `item` lines are held by the tests. A public text post of an official account, found on a web page, would add that step.
 - A picture under 720 px on its longer side means yt-dlp kept a small size of the image: a finding. The record log's `frames` event names `largest_offered_px` per item, 1080 for both Instagram posts.
 - The image post and the first carousel are images only. Neither public carousel with a video has speech in its video, so no step here reads a video item's words: `item` on transcript lines, and `--item-says <item>:<words>`, are held by the tests until a public carousel of an official account with a spoken video is found on a web page. Show a carousel with a video and each of its video's screen lines has `item` and `start`, each slide `item`, `from` and `to`.
 - A video item yt-dlp finds no format of keeps its cover as its picture, and the gap names it: `the videos of a carousel are not heard`.
-- A video item fails the job as `fetch_error` with `HTTP Error 404` when yt-dlp downloads the formats it picked for its read instead of the one asked: the saved info must not keep an entry's `requested_formats`.
 - A post that fails as `fetch_error` with `yt-dlp brought` in `error.detail` means an image did not download whole, or Instagram's image servers refused it logged out. Run it once more; a second one is a finding.
 - A post that fails as `dead`, while the control reel loads, was deleted: pick another public post of an official account, from a web page, in a PR that changes this file.
 - `blocked` ends the run: clean up, report it, and wait a day before the next Instagram journey.

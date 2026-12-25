@@ -15,8 +15,8 @@ settings change only on the Mac itself.
 - [Tailscale](https://tailscale.com/download) on the Mac and on the other
   device, both logged in as you.
 
-Tried: Claude Code on a laptop and Grok Bot, each calling `status` over
-Tailscale. The other agents below are untried.
+Tried over Tailscale: `status` from Claude Code on a laptop, `status` and a
+`read` from Grok Bot. The other agents below are untried.
 
 ## On the Mac
 
@@ -58,10 +58,8 @@ Tailscale. The other agents below are untried.
    ```console
    $ unreel setup --tailscale
    disk: 0 to download, 0.0 MB, and 118.7 GB free
-   ...
-   whisper.cpp: already built at 5eaee0c
    skipped, Hebrew is off: ...
-   unreel-ocr: already built from this ocr.swift
+   ...
    ggerganov/whisper.cpp/ggml-large-v3-turbo.bin@5359861: already here
    ggml-org/whisper-vad/ggml-silero-v5.1.2.bin@9ffd54a: already here
    ready. tools: /Users/you/.local/share/unreel  library: /Users/you/.local/share/unreel/library  command: /Users/you/.local/bin/unreel

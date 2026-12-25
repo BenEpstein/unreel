@@ -2,7 +2,6 @@ import argparse
 import json
 import math
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -428,7 +427,6 @@ def flags(settings: Settings) -> list[dict[str, Any]]:
 
 
 def worker_status(settings: Settings) -> dict[str, Any]:
-    settings.library.mkdir(parents=True, exist_ok=True)
     turn = next(iter(machine.alive_runs("job")), None)
     current = (turn and Record(replace(settings, library=Path(turn["library"])), turn["id"]).status()) or {}
     return {
@@ -440,7 +438,7 @@ def worker_status(settings: Settings) -> dict[str, Any]:
         "waiting": [
             {key: job[key] for key in ("library", "id", "checkout", "since")} for job in machine.alive_runs("waiting")
         ],
-        "free_disk_gb": round(shutil.disk_usage(settings.library).free / GB, 1),
+        "free_disk_gb": round(machine.free_disk(settings.library) / GB, 1),
     }
 
 

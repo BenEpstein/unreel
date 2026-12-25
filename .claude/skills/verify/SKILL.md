@@ -7,7 +7,7 @@ metadata:
 
 # Verify unreel
 
-unreel is a command line program. There is no server: every journey is one `unreel` command, or a few, against a scratch library, and its proof is the JSON it prints, its exit code, the record's files and its record log.
+unreel is a command line program. A journey runs it against a scratch library, and its proof is the JSON it prints, its exit code, the record's files and its record log.
 
 This skill does real runs by hand. The check (`hooks/check.py prove`) runs the real runs a PR's files owe, and `check.py main` the model run or one English reel. By hand, run only what the change touches or what is new: about a minute of Mac time.
 

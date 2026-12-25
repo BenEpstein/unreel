@@ -9,8 +9,6 @@ The maintained source for verifying what an unreel user sees. Read this index, t
 ## Driving conventions
 
 - Every `unreel` command goes through `verify.py unreel <journey> <label> -- <args>`. The journey name is the feature file's name without `.md`.
-- Every link and path in single quotes, as a bot writes it.
-- Read the record's `id` from the printed JSON and pass it to `verify.py check`.
 - `--wait` long enough for the journey, so one read ends with `done` or `failed`. A read that prints `running` is polled by the same read again, which then shows the exit code of the end state.
 - A later read of the same link or file may leave out `--lang`: the record keeps the language of its first request.
 - Run the Instagram journeys in the order the files give: the control reel first, then the dead reel. Together they take the run's 3 Instagram page requests. [get-post](./get-post.md) takes 2 in a run of its own, and its carousel with a video one more in a third run.
@@ -19,10 +17,6 @@ The maintained source for verifying what an unreel user sees. Read this index, t
 - A YouTube step that ends `blocked`, with `rate-limited by YouTube`, `captcha`, `not a bot` or `youtube.com blocked this Mac` in `error.detail`, is YouTube blocking the Mac, not an unreel bug. unreel then leaves YouTube alone for `site_block_s` on the whole Mac. Report that step as skipped, finish the run, and try the journey again in a new run after the time the detail names.
 - A step that ends `fetch_error` with `under 50 KB/s` in `error.detail` hit the download floor: the download brought under 50 KB/s for 120 s, and a `guard` event with `rule` `download_floor` is in the record log. That is the Mac's network or the site, not unreel. Run the same read once more, which retries it. A second one is a finding.
 - `failed` is proved by exit code 1 from a read and `verify.py check --state failed --reason <reason>`. SKILL.md's Proof section holds the rest of the proof rules.
-
-## Not here
-
-The benchmark is repo tooling, not a `unreel` command: `hooks/benchmark.py`, whose runs the check uses for the model run and the English reel. It has no feature file.
 
 ## Feature entry contract
 
@@ -62,7 +56,7 @@ Each but the last is public, needs no login, and points at no private account:
 - [Get a PDF](./get-pdf.md): a direct link to a PDF with its own text and a scanned PDF file become `done` records, a page an item, the text layer read with no OCR and a scanned page by the OCR.
 - [Get a media file](./get-file.md): a local video becomes a `done` record with known words and screen text.
 - [Hebrew lecture](./hebrew-lecture.md): `--lang he` on whisper.cpp, killed mid job and resumed.
-- [Hebrew screen text](./hebrew-screen.md): Hebrew lines from Surya, the English line kept, and with Hebrew off a reread that keeps the screen and a `--lang he` refused.
+- [Hebrew screen text](./hebrew-screen.md): Hebrew lines from Surya, the English line kept, and with Hebrew off a reread that keeps the screen.
 - [Links and files that cannot be read](./get-failure.md): a dead link, an unsupported site, a file of another kind and a link to this Mac fail with a failure reason, and a YouTube playlist or post is refused.
 - [Read the library](./read-library.md): `list`, `show`, `log`, `status`, `stats` and `flag` on the records the run made.
 - [The library is a cache](./keep-days.md): with `keep_days` `forever` the next job keeps a record read long ago, with `keep_days` 1 it forgets it and keeps its history, a read of its link reads it again, and `forget` forgets one now.

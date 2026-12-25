@@ -5,7 +5,7 @@
 ## Sub-features
 
 - `setup-ready`: on a set up Mac, `status` shows `missing` `[]` and `hebrew` `on`, and every tool a read needs runs.
-- `setup-fresh`: on a fresh Mac, the installer and `setup` build and fetch everything, and an English and a Hebrew video are read. `fresh_mac.py`.
+- `setup-fresh`: on a fresh Mac, the installer and `setup` download everything, and an English and a Hebrew video are read. `fresh_mac.py`.
 - `setup-again`: a second `setup` prints `ready.` and a `recheck` with the same counts, and changes no record.
 - `setup-refused`: `setup` is refused while a job runs or waits.
 
@@ -21,7 +21,7 @@ Preconditions: none for the first step. A plain `setup` never runs from a run: i
 - **Ready.** Run `.venv/bin/unreel status`, on the live settings. `missing` is `[]`, `hebrew` is `on`, and `version` is this checkout's commit. Every other journey of a run is the proof that the tools work: `doctor` refuses a run on a Mac that is not set up.
 - **A fresh Mac.** Only when the maintainer asks, with nothing else on the Mac: `fresh_mac.py`, as SKILL.md says. Its `--setup-ref` must hold `origin/main`.
 - **The door on and off.** The owner's step, with them at the Mac: `unreel setup --tailscale` prints the door's address, `status` shows `door.route` `ours` and `launch_agent` `loaded`, and an agent on another device reads through it; `unreel setup --no-tailscale` prints `door: off`, and `status` shows `door` `off`.
-- **Again, and refused.** The owner's step, with nothing running: `unreel setup` twice. Each prints `ready. tools: <tools>  library: <library>  command: <command>` and one `{"recheck": {...}}` line, the second with the same `checked` and no `repaired`. With the Funnel node on, setup also rebuilds and restarts it, and prints `funnel: on, letting in ...` last. Then start a long read with `--wait 0` and run `unreel setup` beside it: exit 1, `setup refused` naming the job, and the read ends `done`.
+- **Again, and refused.** The owner's step, with nothing running: `unreel setup` twice. Each prints `ready. tools: <tools>  library: <library>  command: <command>` and one `{"recheck": {...}}` line, the second with the same `checked` and no `repaired`. With the Funnel node on, setup leaves it running, and prints `funnel: on, letting in ...` last. Then start a long read with `--wait 0` and run `unreel setup` beside it: exit 1, `setup refused` naming the job, and the read ends `done`.
 
 ## Gotchas
 

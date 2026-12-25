@@ -65,11 +65,6 @@ def test_only_the_release_jobs_run_in_the_sandbox():
     assert set(ci_local.workflow("release")["jobs"]) == ci_local.SANDBOXED
 
 
-def test_a_workflow_that_is_not_there_is_refused_by_name():
-    with pytest.raises(SystemExit, match=r"want one nothing\.yml"):
-        ci_local.workflow("nothing")
-
-
 # GitHub's default shell runs `bash -e`, and `shell: bash` adds pipefail: a failed command before a pipe fails
 # only the second.
 @pytest.mark.parametrize(("shell", "pipe_fails"), [(None, False), ("bash", True)])

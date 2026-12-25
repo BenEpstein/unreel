@@ -13,26 +13,7 @@ Each guide's Undo says how, per agent:
 - in claude.ai: remove the unreel connector, as
   [Use it from claude.ai and the Claude apps](cloud.md#undo) says.
 
-## 2. Cancel the cloud tokens
-
-`unreel status` lists the `cloud_clients` that have a token. Cancel each:
-
-```console
-$ unreel status
-{
- ...
- "cloud_clients": [
-  "claude-ai"
- ],
- ...
-}
-$ unreel token claude-ai --cancel
-{"client": "claude-ai", "cancelled": true}
-```
-
-Skip this if the list is empty.
-
-## 3. Remove unreel
+## 2. Remove unreel
 
 ```text
 unreel uninstall
@@ -55,14 +36,10 @@ $ command -v unreel
 $
 ```
 
-A reinstall finds the library at its default place,
-`~/.local/share/unreel/library`, and reads it. A library you moved elsewhere
-needs its `library` setting again. `unreel uninstall --with-library`
-deletes your records too. There is no undo for that.
+`unreel uninstall --with-library` deletes your records too. There is no undo
+for that.
 
-If uv fails, it says so: run `unreel uninstall` again.
-
-## 4. Tidy up, if you like
+## 3. Tidy up, if you like
 
 - The tailnet policy lines for `tag:unreel`, if you added them for
   [claude.ai](cloud.md) and nothing else uses the tag.

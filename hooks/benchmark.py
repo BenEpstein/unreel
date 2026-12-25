@@ -96,7 +96,6 @@ class Run(TypedDict):
     chunks: dict[str, Any] | None
     guards: list[dict[str, Any]]
     gaps: list[str]
-    segments: int
     words: int
     text_sha: str
     screen: Screen | None
@@ -233,13 +232,10 @@ def not_quiet(settings: Settings) -> str | None:
 
 def sample() -> Sample:
     level = pressure_level()
-    swap = subprocess.check_output(["/usr/sbin/sysctl", "-n", "vm.swapusage"], text=True)
-    used = re.search(r"used = ([\d.]+)M", swap)
-    if not used:
-        raise SystemExit(f"cannot read the swap in use from: {swap}")
     gpu = subprocess.check_output(["/usr/sbin/ioreg", "-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"], text=True)
     busy = [int(n) for n in re.findall(r'"Device Utilization %"=(\d+)', gpu)]
-    return Sample(datetime.now().astimezone(), level, float(used[1]), os.getloadavg()[0], max(busy, default=None))
+    swap_mb = machine.memory()["swap_used_mb"]
+    return Sample(datetime.now().astimezone(), level, swap_mb, os.getloadavg()[0], max(busy, default=None))
 
 
 def _supervise(record: Record) -> tuple[list[Sample], str | None]:
@@ -318,7 +314,6 @@ def measure(watched: Watched, audio_s: float, references: list[accuracy.Referenc
             if event["event"] == "guard"
         ],
         "gaps": status["gaps"],
-        "segments": len(lines),
         "words": len(text.split()),
         "text_sha": sha(text.encode()),
         "screen": _screen(record.screen_file) if done else None,
@@ -342,29 +337,9 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()[:12]
 
 
-class ScreenLine(NamedTuple):
-    start: float
-    ocr: str
-    text: str
-
-
-def names_its_ocr(file: Path) -> bool:
-    return all("ocr" in line for line in read_jsonl(file))
-
-
-def screen_lines(file: Path) -> list[ScreenLine]:
-    if not names_its_ocr(file):
-        raise SystemExit(f"{file}: its screen text names no OCR")
-    return [
-        ScreenLine(line["start"], line["ocr"], text)
-        for line in read_jsonl(file)
-        for text in map(fold, line["text"].split("\n"))
-        if text
-    ]
-
-
 def _screen(file: Path) -> Screen:
-    return {"sha": sha(file.read_bytes()), "lines": len(screen_lines(file))}
+    lines = sum(bool(fold(text)) for line in read_jsonl(file) for text in line["text"].split("\n"))
+    return {"sha": sha(file.read_bytes()), "lines": lines}
 
 
 def most_at_once_mb(tools: list[dict[str, Any]]) -> int | None:
@@ -447,7 +422,6 @@ def summary(benchmark_file: BenchmarkFile, runs: list[Run]) -> dict[str, Any]:
         }
     return {
         "name": benchmark_file["name"],
-        "lang": benchmark_file["lang"],
         "audio_s": benchmark_file["audio_s"],
         "runs": len(runs),
         "done": len(done),
@@ -459,7 +433,6 @@ def summary(benchmark_file: BenchmarkFile, runs: list[Run]) -> dict[str, Any]:
         "stages": stages,
         "chunks": [run["chunks"] for run in done if run["chunks"]],
         "words": sorted({run["words"] for run in done}),
-        "segments": sorted({run["segments"] for run in done}),
         "distinct_texts": len({run["text_sha"] for run in done}),
         "screen_lines": sorted({run["screen"]["lines"] for run in done if run["screen"]}),
         "distinct_screens": len({run["screen"]["sha"] for run in done if run["screen"]}),
@@ -476,7 +449,6 @@ def _reference_summary(first: dict[str, Any], scored: list[dict[str, Any]]) -> d
     return {
         "files": first["files"],
         "checked": first["checked"],
-        "unusable": first["unusable"],
         "ref_words": first["ref_words"],
         "wer": spread([round(run["word_errors"] / run["ref_words"], 4) for run in scored]) if rated else None,
         "extra_words": spread([run["word_errors"] for run in scored]) if silent else None,
@@ -563,7 +535,6 @@ def run(
             runs[benchmark_file["name"]].append(measured)
             result = {
                 "started": started,
-                "set": str(settings.benchmark),
                 "stopped": stopped,
                 "machine_before": before._asdict() | {"at": before.at.isoformat(timespec="seconds")},
                 "machine": _machine(runs),
@@ -603,8 +574,6 @@ def _run_once(real: Settings, library: Settings, benchmark_file: BenchmarkFile, 
     except BaseException:
         stop(library)
         raise
-    if record.id != benchmark_file["id"]:
-        raise SystemExit(f"unreel started {record.id}, not {benchmark_file['name']}'s {benchmark_file['id']}")
     samples, stopped = _supervise(record)
     return Watched(record, samples, stopped)
 
@@ -781,7 +750,6 @@ def _sameness(counts: list[int], unit: str, distinct: int, kind: str, several: b
 def _error_rate(reference: dict[str, Any]) -> str:
     waiting = reference["files"] - reference["checked"]
     left = f", {_count(waiting, 'reference file')} not checked yet" if waiting else ""
-    left += "".join(f", {problem}" for problem in reference["unusable"])
     files = _count(reference["files"], "reference file")
     over = f"over {reference['checked']} of {files}, {reference['ref_words']} reference words"
     if reference["wer"]:
@@ -800,13 +768,6 @@ def role_model(text: str) -> tuple[pins.Role, str]:
     raise argparse.ArgumentTypeError(f"{text!r} is not ROLE=MODEL, with ROLE one of {', '.join(pins.ROLES)}")
 
 
-def at_least_one(text: str) -> int:
-    count = int(text)
-    if count < 1:
-        raise ValueError(text)
-    return count
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(prog="benchmark.py", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -814,9 +775,7 @@ def main() -> int:
     p.add_argument(
         "--only", action="append", metavar="NAME", help="run this benchmark file only. May be given more than once"
     )
-    p.add_argument(
-        "--repeats", type=at_least_one, help="runs per benchmark file, in place of the number stored with each"
-    )
+    p.add_argument("--repeats", type=cli.count, help="runs per benchmark file, in place of the number stored with each")
     p.add_argument("--long", metavar="WHY", help="why this run may hold the Mac over 10 minutes, shown in status")
     p.add_argument(
         "--model",
@@ -829,7 +788,7 @@ def main() -> int:
     p.add_argument("name")
     p.add_argument("source", help="a media file, or a link that unreel fetches as a save does")
     p.add_argument("--lang", choices=cli.LANGS, help="spoken language, when a read would name it")
-    p.add_argument("--repeats", type=at_least_one, default=3, help="runs per benchmark run (default 3)")
+    p.add_argument("--repeats", type=cli.count, default=3, help="runs per benchmark run (default 3)")
     p.add_argument("--reference", choices=["whole", "passages"], help="how its reference is cut, if it has one")
     p.add_argument("--origin", help="where the file came from, kept in the manifest")
     p = sub.add_parser("references", help="write the drafts from the newest run. Refuses when references exist")

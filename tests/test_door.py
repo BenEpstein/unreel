@@ -585,9 +585,8 @@ def test_the_door_launchd_starts_answers_a_request_longer_than_its_idle_then_end
     began = time.monotonic()
     asker.start()
     a_connection_waits(listening)
-    asyncio.run(
-        asyncio.wait_for(door.on_demand(Starlette(routes=[Route("/", slow)], lifespan=lifespan), [listening], 0.3), 10)
-    )
+    app = Starlette(routes=[Route("/", slow)], lifespan=lifespan)
+    asyncio.run(asyncio.wait_for(door.OnDemand(app, 0.3).serve(sockets=[listening]), 10))
     asker.join()
     assert got == [("answered", True)]
     assert 0.5 + 0.3 <= time.monotonic() - began < 5
@@ -757,6 +756,6 @@ def test_an_open_event_stream_is_answered_405_and_never_keeps_the_door_launchd_s
     listener = threading.Thread(target=listen)
     listener.start()
     a_connection_waits(listening)
-    asyncio.run(asyncio.wait_for(door.on_demand(gate, [listening], 0.3), 5))
+    asyncio.run(asyncio.wait_for(door.OnDemand(gate, 0.3).serve(sockets=[listening]), 5))
     listener.join()
     assert got == [(405, "POST")]
