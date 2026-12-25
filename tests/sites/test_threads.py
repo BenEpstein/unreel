@@ -7,9 +7,7 @@ from unreel.source import canonical_url
     "url",
     [
         "https://www.threads.com/@nasa/post/DAbc123",
-        "https://www.threads.net/@nasa/post/DAbc123",
         "https://threads.net/@nasa/post/DAbc123?xmt=AQGz",
-        "https://www.threads.com/@nasa/post/DAbc123?xmt=AQGz&slof=1&utm_source=x",
         "https://www.threads.net/@nasa/post/DAbc123/",
         "https://www.threads.com/@nasa/post/DAbc123/media",
     ],

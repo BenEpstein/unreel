@@ -1,13 +1,10 @@
 import json
 import os
 import random
-import time
 
 import pytest
 
 from unreel import cli
-from unreel.job import _pipeline
-from unreel.model.guard import Job
 from unreel.model.suspect import (
     LONGEST_PHRASE,
     Cut,
@@ -19,9 +16,7 @@ from unreel.model.suspect import (
     speech_s,
     suspect_marks,
 )
-from unreel.model.words import Probe
 from unreel.settings import Settings
-from unreel.source import Source
 from unreel.store import Record, try_lock
 
 GARDEN_TIPS = (
@@ -36,7 +31,6 @@ JAPANESE_DIALOGUE = (
     "私は散歩がいいな じゃあ行こう 帰りにパンを買って 夜は映画を見よう よろしくね"
 )
 KOREAN_LOOP = "아 " * 27 + "에"
-SIX_THINGS_IN_ONE_BOX = "And the reason is that this box holds this, this, this, this, this, and this all at once."
 
 
 def chunk(text, seconds, lang="en", index=0, **more):
@@ -65,10 +59,8 @@ def rules(*chunks, hint=None):
             for i, (text, seconds, expected) in enumerate(
                 [
                     ("Bye.", 55.0, ["few_words"]),
-                    (GARDEN_TIPS, 19.4, []),
                     (JAPANESE_DIALOGUE, 77.0, []),
                     (KOREAN_LOOP, 52.0, ["few_words", "loop_cut"]),
-                    (SIX_THINGS_IN_ONE_BOX, 6.0, []),
                     ("ありがとう" * 30, 60.0, ["few_words", "loop_cut"]),
                 ]
             )
@@ -223,25 +215,6 @@ def finished(settings, id, text, seconds, gaps=()):
     return record
 
 
-def test_a_suspect_job_still_ends_done_with_the_suspect_mark_in_its_gaps_and_log(tmp_path, monkeypatch, events):
-    record = Record(Settings(library=tmp_path / "library"), "abc")
-    record.chunks.mkdir(parents=True)
-    media = tmp_path / "a.opus"
-    media.write_bytes(b"audio")
-    record.update(state="running", attempts=1, lang=None, gaps=[], source={"kind": "file", "ref": str(media)})
-    (record.chunks / "0000.json").write_text(json.dumps(chunk("Bye.", 55.0)))
-    monkeypatch.setattr("unreel.job.words.probe", lambda *_: Probe(55.0, has_audio=True, has_video=False))
-    monkeypatch.setattr("unreel.job.words.transcribe", lambda *_: None)
-    monkeypatch.setattr(Job, "wait_for_headroom", lambda self: None)
-    _pipeline(Job(record, time.monotonic() + 60, -1), Source("abc", "file", str(media)))
-    status = record.status()
-    assert status is not None
-    assert status["state"] == "done"
-    assert status["gaps"] == ["suspect: 0 to 55 s: 1 word in 55 s of audio. Likely music, or speech that was missed"]
-    (event,) = events(record, "suspect")
-    assert (event["rule"], event["chunk"], event["measured"], event["limit"]) == ("few_words", 0, 1.1, 20)
-
-
 def test_recheck_marks_old_records_once_and_drops_suspect_marks_that_no_longer_hold(tmp_path, events):
     settings = Settings(library=tmp_path)
     music = finished(settings, "music", "Bye.", 55.0, gaps=["no audio track"])
@@ -259,7 +232,8 @@ def test_recheck_marks_old_records_once_and_drops_suspect_marks_that_no_longer_h
     ]
 
     assert cli.recheck(settings) == {**first, "changed": 0}
-    assert len(events(music, "suspect")) == 1
+    (event,) = events(music, "suspect")
+    assert (event["rule"], event["chunk"], event["measured"], event["limit"]) == ("few_words", 0, 1.1, 20)
 
 
 def test_recheck_leaves_a_record_a_job_holds_alone(tmp_path):

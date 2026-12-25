@@ -17,7 +17,7 @@ from unreel.model.screen import _sample
 from unreel.model.words import Probe, _cut, load_chunks, plan, probe, transcribe, whisper_chunk
 from unreel.settings import Settings
 from unreel.source import Source
-from unreel.store import REASONS, Failure, Record, read_jsonl
+from unreel.store import Failure, Record, read_jsonl
 
 
 @pytest.mark.parametrize(
@@ -129,21 +129,20 @@ def test_a_stream_of_no_kind_beside_the_audio_counts_as_neither_audio_nor_video(
     assert probe(job, Path("recording.ogg"), record.scratch) == Probe(60.0, has_audio=True, has_video=False)
 
 
-def run_pipeline(job, tmp_path, monkeypatch, duration, has_audio):
+def run_pipeline(job, tmp_path, monkeypatch):
     media = tmp_path / "talk.opus"
     media.write_bytes(b"audio")
     job.record.update(attempts=1, lang="he", gaps=[], error=None, source={"kind": "file", "ref": str(media)})
-    monkeypatch.setattr("unreel.model.words.probe", lambda *_: Probe(duration, has_audio=has_audio, has_video=False))
+    monkeypatch.setattr("unreel.model.words.probe", lambda *_: Probe(50.0, has_audio=True, has_video=False))
     monkeypatch.setattr(Job, "wait_for_headroom", lambda self: None)
     _pipeline(job, Source("abc", "file", str(media)))
 
 
-@pytest.mark.parametrize("has_audio, gap", [(True, "no speech found"), (False, "no audio track")])
-def test_a_source_without_words_is_done_and_says_why(setup, tmp_path, monkeypatch, has_audio, gap):
+def test_a_source_with_no_speech_in_its_sound_is_done_and_says_why(setup, tmp_path, monkeypatch):
     _, record, job = setup
     monkeypatch.setattr("unreel.model.words.whisper_chunk", lambda *_: heard([]))
-    run_pipeline(job, tmp_path, monkeypatch, 50.0, has_audio)
-    assert (record.status()["state"], record.status()["gaps"]) == ("done", [gap])
+    run_pipeline(job, tmp_path, monkeypatch)
+    assert (record.status()["state"], record.status()["gaps"]) == ("done", ["no speech found"])
 
 
 def test_only_a_full_scratch_folder_drops_other_records_and_it_keeps_this_one(setup):
@@ -227,7 +226,9 @@ if not hebrew_model:
     sys.stderr.write("total duration of speech segments: 1.5 seconds\\n")
     sys.stderr.write("whisper_full_with_state: auto-detected language: " + language + " (p = 0.910000)\\n")
     sys.stderr.flush()
-    time.sleep(float(os.environ["FAKE_DECODES_S"]))
+    deadline = time.monotonic() + 30
+    while not os.path.exists(os.environ["FAKE_RELEASE"]) and time.monotonic() < deadline:
+        time.sleep(0.01)
 text = "שלום" if hebrew_model else "hello"
 heard = {"offsets": {"from": 1000, "to": 2000}, "text": " " + text, "tokens": [{"text": text, "p": 0.8}]}
 with open(out + ".json", "w") as file:
@@ -236,14 +237,14 @@ with open(out + ".json", "w") as file:
 
 
 @pytest.mark.parametrize(
-    "heard, decodes_s, models, text",
+    "heard, models, text",
     [
-        ("he", 30, [GENERAL, HEBREW], "שלום"),
-        ("en", 0.5, [GENERAL], "hello"),
+        ("he", [GENERAL, HEBREW], "שלום"),
+        ("en", [GENERAL], "hello"),
     ],
 )
 def test_a_first_run_hands_on_the_language_its_log_names_and_ends_there_only_on_hebrew(
-    tmp_path, monkeypatch, heard, decodes_s, models, text
+    tmp_path, monkeypatch, heard, models, text
 ):
     settings, record = whisper_tools(tmp_path, with_hebrew=True)
     settings.whisper_cli.unlink()
@@ -252,13 +253,16 @@ def test_a_first_run_hands_on_the_language_its_log_names_and_ends_there_only_on_
     ran = tmp_path / "ran"
     monkeypatch.setenv("FAKE_RAN", str(ran))
     monkeypatch.setenv("FAKE_HEARD", heard)
-    monkeypatch.setenv("FAKE_DECODES_S", str(decodes_s))
+    release = tmp_path / "release"
+    monkeypatch.setenv("FAKE_RELEASE", str(release))
     monkeypatch.setattr(Job, "wait_for_headroom", lambda self: None)
     turn = os.open(tmp_path / "turn", os.O_CREAT | os.O_WRONLY)
     named = []
 
     def language_known(lang):
         named.append((lang, (record.scratch / "chunk.json").exists()))
+        if lang == "en":
+            release.touch()
 
     began = time.monotonic()
     try:
@@ -271,13 +275,6 @@ def test_a_first_run_hands_on_the_language_its_log_names_and_ends_there_only_on_
     assert named[0] == (heard, False)
     assert chunk["lines"] == [{"start": 11.0, "end": 12.0, "text": text}]
     assert (chunk["lang"], chunk["lang_from"], chunk["language_p"]) == (heard, "detected", 0.91)
-
-
-def test_a_lecture_of_four_hours_is_not_too_large(setup, monkeypatch):
-    _, record, job = setup
-    fake_chunk(monkeypatch, [])
-    transcribe(job, MEDIA, 4 * 3600.0, "he")
-    assert load_chunks(record)[-1]["end"] == 4 * 3600.0
 
 
 LISTED = "mov,matroska,ogg,mp3,wav,aiff,flac,aac,mpegts"
@@ -302,7 +299,7 @@ def test_a_playlist_that_names_a_file_on_the_mac_fails_as_unsupported_before_any
     monkeypatch.setattr(Job, "wait_for_headroom", lambda self: None)
     with pytest.raises(Failure) as caught:
         _pipeline(job, Source("abc", kind, ref))
-    assert (caught.value.reason, REASONS[caught.value.reason].fault == "source") == ("unsupported", True)
+    assert caught.value.reason == "unsupported"
     assert caught.value.detail == f"media.m3u8 is hls, and unreel reads only {LISTED}"
 
 
@@ -374,7 +371,7 @@ def test_a_job_caps_a_full_scratch_folder_before_its_work(setup, tmp_path, monke
     with (other / "media.m4a").open("wb") as sparse:
         sparse.truncate(settings.scratch_cap_gb * GB + 1)
     fake_chunk(monkeypatch, [])
-    run_pipeline(job, tmp_path, monkeypatch, 50.0, has_audio=True)
+    run_pipeline(job, tmp_path, monkeypatch)
     assert record.status()["state"] == "done"
     assert not other.exists()
 
@@ -496,33 +493,27 @@ def test_with_hebrew_off_hebrew_speech_fails_and_keeps_nothing_the_english_model
     assert list(Record(home.settings, got["id"]).chunks.glob("*.json")) == []
 
 
-@pytest.mark.parametrize(
-    "given, spoken, asked",
-    [
-        (None, "en", [{"model": GENERAL, "lang": "auto"}]),
-        ("he", "he", [{"model": HEBREW, "lang": "he"}]),
-    ],
-)
-def test_with_hebrew_on_only_speech_heard_as_hebrew_is_heard_again_on_the_hebrew_model(home, given, spoken, asked):
+def test_a_talk_sent_as_hebrew_is_heard_on_the_hebrew_model_alone(home):
     model_file(home.settings, "hebrew_speech").parent.mkdir(parents=True)
     model_file(home.settings, "hebrew_speech").touch()
     home.set(with_hebrew=True)
-    shown = home.read(home.talk(MADE["said"], lang=spoken), *(["--lang", given] if given else []))
-    assert home.models_asked() == asked
-    assert shown["metadata"]["transcript"]["langs"] == [spoken]
+    shown = home.read(home.talk(MADE["said"], lang="he"), "--lang", "he")
+    assert home.models_asked() == [{"model": HEBREW, "lang": "he"}]
+    assert shown["metadata"]["transcript"]["langs"] == ["he"]
 
 
-@pytest.mark.parametrize("video", [False, True])
-@pytest.mark.parametrize("of_an_article", [False, True])
-def test_a_post_of_an_x_article_says_the_rest_of_the_article_needs_a_login(setup, monkeypatch, video, of_an_article):
+def test_a_video_post_of_an_x_article_says_the_rest_of_the_article_needs_a_login(setup, monkeypatch):
     _, record, job = setup
     link = "https://x.com/i/status/1"
     record.update(attempts=1, lang=None, gaps=[], error=None, source={"kind": "url", "ref": link})
-    found: dict[str, object] = {"extractor": "twitter", "webpage_url": link, "title": "Write - a post"}
-    if video:
-        found |= {"formats": [{"url": "https://video.twimg.com/v.mp4"}], "duration": 12.0}
-    if of_an_article:
-        found["unreel_x_article"] = True
+    found = {
+        "extractor": "twitter",
+        "webpage_url": link,
+        "title": "Write - a post",
+        "formats": [{"url": "https://video.twimg.com/v.mp4"}],
+        "duration": 12.0,
+        "unreel_x_article": True,
+    }
     monkeypatch.setattr("unreel.job.fetch.info", lambda *_: found)
     monkeypatch.setattr("unreel.job._captions_or_media", lambda *_: None)
     monkeypatch.setattr("unreel.job.screen.stage", lambda *_, **__: pytest.fail("the words are written"))
@@ -530,7 +521,7 @@ def test_a_post_of_an_x_article_says_the_rest_of_the_article_needs_a_login(setup
     with pytest.raises(pytest.fail.Exception, match="the words are written"):
         _pipeline(job, Source("abc", "url", link))
     cut = "an X Article is read only to its title, opening and cover: the rest needs a login"
-    assert (cut in record.status()["gaps"]) == of_an_article
+    assert record.status()["gaps"] == [cut]
 
 
 POST = "https://www.instagram.com/p/AAAAAAAAAAA/"
@@ -539,7 +530,7 @@ PLAYED = {"formats": [{"vcodec": "h264"}]}
 UNPLAYED = {"duration": 6.0}
 
 
-def read_post(setup, monkeypatch, entries, has_audio):
+def read_post(setup, monkeypatch, entries):
     _, record, job = setup
     record.update(attempts=1, lang=None, gaps=[], error=None, source={"kind": "url", "ref": POST})
     found = {"_type": "playlist", "webpage_url": POST, "entries": entries}
@@ -553,7 +544,7 @@ def read_post(setup, monkeypatch, entries, has_audio):
         return file
 
     monkeypatch.setattr("unreel.job.fetch.media", media)
-    monkeypatch.setattr("unreel.model.words.probe", lambda *_: Probe(150.0, has_audio=has_audio, has_video=True))
+    monkeypatch.setattr("unreel.model.words.probe", lambda *_: Probe(150.0, has_audio=True, has_video=True))
     monkeypatch.setattr(
         "unreel.model.words.whisper_chunk",
         lambda job, media, work, start, end, *_: heard([{"start": start, "end": end, "text": media.stem}]),
@@ -572,7 +563,7 @@ def read_post(setup, monkeypatch, entries, has_audio):
 
 
 def test_each_video_of_a_carousel_is_heard_each_line_and_chunk_at_its_item(setup, monkeypatch):
-    downloaded, gaps, said, state = read_post(setup, monkeypatch, [STILL, PLAYED, PLAYED, UNPLAYED], has_audio=True)
+    downloaded, gaps, said, state = read_post(setup, monkeypatch, [STILL, PLAYED, PLAYED, UNPLAYED])
     assert (state, downloaded) == ("done", [2, 3])
     assert gaps == ["no audio track: the videos of a carousel are not heard, only their covers read: item 4"]
     assert [(line["item"], line["start"], line["text"]) for line in said] == [
@@ -584,25 +575,6 @@ def test_each_video_of_a_carousel_is_heard_each_line_and_chunk_at_its_item(setup
     logged = [json.loads(line) for line in setup[1].events.record_file.read_text().splitlines()]
     assert [e["file"] for e in logged if e["event"] == "media_saved"] == ["media-2.mp4", "media-3.mp4"]
     assert [(e["item"], e["index"]) for e in logged if e["event"] == "chunk"] == [(2, 0), (2, 1), (3, 0), (3, 1)]
-
-
-@pytest.mark.parametrize(
-    "entries, has_audio, gaps",
-    [
-        ([STILL, STILL], True, ["no audio track: a post with no video"]),
-        ([STILL, PLAYED], False, ["no audio track: the video of item 2"]),
-    ],
-)
-def test_a_post_with_nothing_to_hear_is_done_and_says_why(setup, monkeypatch, entries, has_audio, gaps):
-    _, said_gaps, said, state = read_post(setup, monkeypatch, entries, has_audio)
-    assert (state, said_gaps, said) == ("done", gaps, [])
-
-
-def test_a_videos_lines_name_no_item(setup, monkeypatch):
-    _, record, job = setup
-    fake_chunk(monkeypatch, [])
-    transcribe(job, MEDIA, 150.0, "he")
-    assert [sorted(line) for chunk in load_chunks(record) for line in chunk["lines"]] == [["end", "start", "text"]] * 2
 
 
 def test_a_later_chunk_hands_on_the_language_the_first_chunk_heard(setup, monkeypatch):

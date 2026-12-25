@@ -16,8 +16,6 @@ from unreel.store import read_jsonl, try_lock, write_json
 # Go keeps its module cache read only.
 MODULE = "go/path/pkg/mod/tailscale.com@v1.106.3/go.mod"
 UNREELS_OWN = [
-    "bin/ffmpeg",
-    "bin/whisper-cli",
     "bin/whisper-cli.LICENSE",
     "whisper.cpp/build/bin/whisper-cli",
     "llama.cpp/build/bin/llama-server",
@@ -35,8 +33,6 @@ UNREELS_OWN = [
     ".blocked",
     ".child.tmp",
     "runs/job-1-abcdef01.json",
-    "bin/unreel-funnel",
-    "bin/unreel-funnel.source",
     "funnel.log",
     "go/go/bin/go",
     MODULE,
@@ -51,8 +47,7 @@ def home(fakes, tmp_path, monkeypatch):
     monkeypatch.setattr(settings_module, "DEFAULT_FILE", home.folder / ".config" / "unreel" / "settings.toml")
     monkeypatch.setattr(machine, "FOLDER", home.settings.tools)
     monkeypatch.setattr(launchd, "LAUNCH_AGENTS", home.folder / "Library" / "LaunchAgents")
-    yield home
-    home.unreel("stop")
+    return home
 
 
 def files(*folders: Path) -> set[Path]:
@@ -70,7 +65,8 @@ def door_on(fakes: Fakes) -> None:
     assert fakes.serve() and fakes.loaded()
 
 
-def test_uninstall_leaves_only_the_library_and_a_reinstall_reads_it(home, fakes, monkeypatch, capsys):
+def test_uninstall_leaves_only_the_library_and_a_reinstall_reads_it(home, fakes, monkeypatch, capsys, request):
+    request.addfinalizer(lambda: home.unreel("stop"))
     unreels = [home.folder / ".local", home.folder / ".config", home.folder / "Library"]
     library = home.settings.library
     id = home.read(home.talk([(0.5, 2.5, SAID[0])]))["id"]

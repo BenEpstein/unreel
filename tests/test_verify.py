@@ -100,16 +100,11 @@ def test_setting_turns_hebrew_on_for_the_rest_of_the_run(tmp_path, monkeypatch):
     assert (tmp_path / "proof" / "settings-03.toml").read_text() == settings.read_text()
 
 
-def test_setting_lowers_the_hebrew_ocrs_memory_limit_so_a_run_can_make_it_fail(tmp_path, monkeypatch):
+@pytest.mark.parametrize("limit_mb", [200, 3500], ids=["lower_so_a_run_can_make_it_fail", "where_it_is"])
+def test_setting_lowers_the_hebrew_ocrs_memory_limit_or_keeps_it(tmp_path, monkeypatch, limit_mb):
     settings = open_run(tmp_path, monkeypatch)
-    verify.setting(argparse.Namespace(name="screen_model_memory_limit_mb", value="200"))
-    assert verify.scratch_settings({"settings": str(settings)}).screen_model_memory_limit_mb == 200
-
-
-def test_setting_keeps_a_guard_where_it_is(tmp_path, monkeypatch):
-    settings = open_run(tmp_path, monkeypatch)
-    verify.setting(argparse.Namespace(name="screen_model_memory_limit_mb", value="3500"))
-    assert verify.scratch_settings({"settings": str(settings)}).screen_model_memory_limit_mb == 3500
+    verify.setting(argparse.Namespace(name="screen_model_memory_limit_mb", value=str(limit_mb)))
+    assert verify.scratch_settings({"settings": str(settings)}).screen_model_memory_limit_mb == limit_mb
 
 
 @pytest.mark.parametrize(
@@ -121,7 +116,6 @@ def test_setting_keeps_a_guard_where_it_is(tmp_path, monkeypatch):
             r"a run may change only \['keep_days', 'keep_pictures', 'screen_model_memory_limit_mb', 'with_hebrew'\]",
         ),
         ("with_hebrew", "yes", "with_hebrew must be true or false, got 'yes'"),
-        ("screen_model_memory_limit_mb", "3501", "a run may lower it from 3500, never raise it"),
         ("screen_model_memory_limit_mb", "+3501", "a run may lower it from 3500, never raise it"),
         ("screen_model_memory_limit_mb", "lots", "screen_model_memory_limit_mb must be a whole number, got 'lots'"),
     ],

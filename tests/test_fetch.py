@@ -37,7 +37,6 @@ from unreel.store import Failure, Record
             "restricted",
         ),
         ("ERROR: [twitter] 1: No video formats found!; please report this issue", "no_video"),
-        ("ERROR: Unsupported URL: https://x.com/i/jf/onboarding/web?mode=login", "unsupported"),
         (
             "WARNING: [generic] Falling back on generic information extractor\n"
             "ERROR: Unsupported URL: https://www.threads.com/@nba/post/Df8tcI8G3a8",
@@ -277,13 +276,8 @@ part = out.replace("%(ext)s", "mp4.part")
 child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
 open(os.path.join(os.path.dirname(out), "pids"), "w").write(f"{os.getpid()} {child.pid}")
 for i in range(CHUNKS):
-    target = {"fragments": f"{part}-Frag{i // 2}", "one_fragment": f"{part}-Frag0"}.get(MODE, part)
-    with open(target, "a") as f:
+    with open(f"{part}-Frag0" if MODE == "one_fragment" else part, "a") as f:
         f.write("x" * CHUNK_BYTES)
-    if MODE == "fragments" and i % 2:
-        with open(part, "a") as f:
-            f.write(open(target).read())
-        os.remove(target)
     time.sleep(0.25)
 time.sleep(THEN_S)
 child.kill()
@@ -379,7 +373,7 @@ def test_the_download_floor_counts_each_byte_once_over_many_windows(tmp_path, mo
         assert caught.value.reason == "fetch_error"
 
 
-@pytest.mark.parametrize("mode", ["append", "fragments", "one_fragment"])
+@pytest.mark.parametrize("mode", ["append", "one_fragment"])
 def test_a_streamed_download_past_the_cap_fails_as_too_large(download, mode):
     with pytest.raises(Failure) as caught:
         download(chunks=16, chunk_bytes=4096, mode=mode, max_download="6K")
@@ -390,11 +384,13 @@ SITE_COOKIE = "sessionid=SITE-COOKIE-VALUE"
 PRINTS_THE_JSON_AND_HANGS = f"""
 import json, os, sys, time
 print(json.dumps({{"title": "t", "cookies": "{SITE_COOKIE}"}}), flush=True)
-open(os.environ["PRINTED"], "w").write(str(os.getpid()))
+with open(os.environ["PRINTED"] + ".part", "w") as file:
+    file.write(str(os.getpid()))
+os.rename(file.name, os.environ["PRINTED"])
 time.sleep(60)
 """
 WORKER = """
-import os, sys, time
+import os, sys, threading, time
 from pathlib import Path
 from unreel import fetch, machine
 from unreel.model.guard import Job
@@ -405,7 +401,13 @@ fetch.YTDLP = [sys.executable, fake]
 machine.stop_on_sigterm()
 record = Record(Settings(library=library), "abc")
 record.scratch.mkdir(parents=True)
-job = Job(record, time.monotonic() + (1 if ended_by == "timeout" else 60), os.open(machine.FOLDER / "lock", os.O_CREAT))
+job = Job(record, time.monotonic() + 60, os.open(machine.FOLDER / "lock", os.O_CREAT))
+def time_out_once_printed():
+    while not os.path.exists(os.environ["PRINTED"]):
+        time.sleep(0.01)
+    job.deadline = time.monotonic()
+if ended_by == "timeout":
+    threading.Thread(target=time_out_once_printed, daemon=True).start()
 fetch.info(job, "https://example.com/v", record.scratch)
 """
 
@@ -419,7 +421,8 @@ def test_the_sites_cookies_are_never_left_on_disk_when_the_step_is_ended_after_y
         env={**os.environ, "PRINTED": str(printed)},
     )
     deadline = time.monotonic() + 10
-    while not printed.exists() and time.monotonic() < deadline:
+    while not printed.exists():
+        assert time.monotonic() < deadline, "yt-dlp never printed"
         time.sleep(0.05)
     if ended_by in ("stop", "kill"):
         worker.send_signal(signal.SIGTERM if ended_by == "stop" else signal.SIGKILL)

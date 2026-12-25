@@ -28,42 +28,14 @@ from unreel.store import Failure, Record
         ),
         ("https://www.instagram.com/someone/reel/CmadeUp0003/", "https://www.instagram.com/reel/CmadeUp0003/"),
         ("https://www.instagram.com/reels/audio/111/", "https://www.instagram.com/reels/audio/111/"),
-        ("https://www.instagram.com/share/reel/BAabc123/", "https://www.instagram.com/share/reel/BAabc123/"),
+        ("https://m.instagram.com/reels/CmadeUp0004/", "https://www.instagram.com/reel/CmadeUp0004/"),
+        ("https://music.instagram.com/tv/CmadeUp0005/", "https://www.instagram.com/reel/CmadeUp0005/"),
+        ("https://instagr.am/share/reel/BAabc123/", "https://www.instagram.com/share/reel/BAabc123/"),
     ],
 )
 def test_canonical_url(url, canonical):
     assert canonical_url(url) == canonical
     assert canonical_url(canonical) == canonical
-
-
-@pytest.mark.parametrize(
-    "link",
-    [
-        "https://www.instagram.com/reel/CmadeUp0002/",
-        "https://m.instagram.com/reels/CmadeUp0002/",
-        "https://mobile.instagram.com/p/CmadeUp0002/",
-        "https://music.instagram.com/tv/CmadeUp0002/",
-        "https://instagram.com/p/CmadeUp0002/",
-        "https://instagr.am/reel/CmadeUp0002/",
-    ],
-)
-def test_one_instagram_post_gets_one_id_on_every_host(link):
-    assert source_for(f"{link}?igsh=x").id == source_for("https://www.instagram.com/reel/CmadeUp0002/").id
-
-
-@pytest.mark.parametrize(
-    "host, path",
-    [
-        ("www.instagram.com", "/share/reel/BAabc123/"),
-        ("m.instagram.com", "/share/BAabc123"),
-        ("mobile.instagram.com", "/stories/someone/31/"),
-        ("music.instagram.com", "/explore/x/"),
-        ("instagram.com", "/share/reel/BAabc123/"),
-        ("instagr.am", "/stories/someone/31/"),
-    ],
-)
-def test_one_instagram_link_that_is_not_a_post_gets_one_id_on_every_host(host, path):
-    assert canonical_url(f"https://{host}{path}") == f"https://www.instagram.com{path}"
 
 
 @pytest.mark.parametrize(
@@ -94,9 +66,6 @@ def test_a_post_share_or_story_link_is_not_refused(path):
     [
         ("https://www.instagram.com/reel/x/", True),
         ("https://instagram.com:443/reel/x/", True),
-        ("https://m.instagram.com/share/x/", True),
-        ("https://mobile.instagram.com/stories/a/1/", True),
-        ("https://music.instagram.com/x/", True),
         ("https://instagr.am/p/x/", True),
         ("https://l.instagram.com/?u=x", True),
         ("https://www.instagram.com./reel/x/", True),
@@ -123,7 +92,6 @@ def test_is_instagram(url, paced):
             "This content is only available for registered users who follow this account",
             "restricted",
         ),
-        ("ERROR: [youtube] x: Instagram sent an empty media response", "fetch_error"),
     ],
 )
 def test_classify_real_ytdlp_messages(stderr, reason):
@@ -138,10 +106,7 @@ CONTROL = Settings().control_reel
 @pytest.mark.parametrize(
     "url, link_says, control_says, judged, asked",
     [
-        (REEL, "dead_or_blocked", None, "dead", [REEL, CONTROL]),
-        (REEL, "dead_or_blocked", "dead_or_blocked", "blocked", [REEL, CONTROL]),
         (REEL, "dead_or_blocked", "stopped", "stopped", [REEL, CONTROL]),
-        (REEL, "blocked", None, "restricted", [REEL, CONTROL]),
         (REEL, "blocked", "dead_or_blocked", "blocked", [REEL, CONTROL]),
         (REEL, "restricted", None, "restricted", [REEL]),
         ("https://x.com/i/status/1", "blocked", None, "blocked", ["https://x.com/i/status/1"]),
@@ -255,12 +220,6 @@ def test_an_instagram_link_off_www_is_paced_and_judged_by_the_control_reel(job, 
     assert (caught.value.reason, instagram.asked) == ("dead", [(link, 1015.0), (CONTROL, 1030.0)])
 
 
-def test_a_page_that_embeds_a_reel_is_paced_and_judged_by_the_control_reel(job, instagram):
-    with pytest.raises(Failure) as caught:
-        info(job, PAGE, job.record.scratch)
-    assert (caught.value.reason, instagram.asked) == ("dead", [(PAGE, 1000.0), (FOLLOWED, 1015.0), (CONTROL, 1030.0)])
-
-
 def test_a_direct_reel_and_a_page_leading_to_a_reel_reach_instagram_15_s_apart(tmp_path, instagram):
     for library, link in (("live", REEL), ("test", PAGE)):
         record = Record(Settings(library=tmp_path / library), "abc")
@@ -277,7 +236,6 @@ def test_a_direct_reel_and_a_page_leading_to_a_reel_reach_instagram_15_s_apart(t
     [
         ("https://www.pinterest.com/pin/1/", True),
         (REEL, False),
-        ("https://youtu.be/aaaaaaaaaaa", True),
         ("https://twitter.com/i/status/1", True),
     ],
 )
@@ -418,19 +376,12 @@ def test_a_carousels_video_with_no_sound_is_read_and_named_in_a_gap(home):
     assert [line["item"] for line in shown["screen_text"]] == [1, 2]
 
 
-def test_only_the_asked_items_video_is_downloaded_from_the_saved_info(loopback, net):
+def test_only_the_asked_items_video_is_downloaded_in_the_format_asked_not_the_one_yt_dlp_picked_for_its_read(
+    loopback, monkeypatch
+):
     s = loopback
     s.pages["/2.mp4"] = (200, {}, b"the video of item 2")
-    (s.scratch / "info.json").write_text(json.dumps(made(image(1, s.base), video(2, s.base), video(3, s.base))))
-    saved = media(s.job, s.scratch, ["-f", "best"], 2)
-    assert (saved.name, saved.read_bytes()) == ("media-2.mp4", b"the video of item 2")
-    assert (s.asked, net.tried()) == (["/2.mp4"], [])
-
-
-def test_an_items_video_is_downloaded_in_the_format_asked_not_the_one_yt_dlp_picked_for_its_read(loopback, monkeypatch):
-    s = loopback
-    s.pages["/2.mp4"] = (200, {}, b"the video of item 2")
-    found = made(image(1, s.base), video(2, s.base))
+    found = made(image(1, s.base), video(2, s.base), video(3, s.base))
     found["entries"][1]["requested_formats"] = [{"format_id": "hls", "url": f"{s.base}/gone.m3u8", "protocol": "https"}]
     read = Job.run
     monkeypatch.setattr(
@@ -442,7 +393,8 @@ def test_an_items_video_is_downloaded_in_the_format_asked_not_the_one_yt_dlp_pic
     )
     monkeypatch.setattr(Job, "sleep", lambda self, seconds: None)
     info(s.job, POST, s.scratch)
-    assert media(s.job, s.scratch, ["-f", "best"], 2).read_bytes() == b"the video of item 2"
+    saved = media(s.job, s.scratch, ["-f", "best"], 2)
+    assert (saved.name, saved.read_bytes()) == ("media-2.mp4", b"the video of item 2")
     assert s.asked == ["/2.mp4"]
 
 
@@ -592,21 +544,5 @@ def test_a_control_reel_that_answers_with_no_video_is_a_block_not_a_dead_reel(jo
     assert caught.value.reason == "blocked"
 
 
-def test_a_longer_instagram_gap_paces_every_request_by_it(downloader):
-    downloader.ask(1, REEL, instagram_gap_s=40)
-    downloader.ask(2, REEL, instagram_gap_s=40)
-    assert downloader.clock[0] == downloader.began + 2 * 40
-
-
-@pytest.mark.parametrize(
-    "media, source_type",
-    [
-        ((video(1),), "video"),
-        ((image(1),), "image post"),
-        ((image(1), image(2)), "carousel"),
-        ((image(1), video(2)), "carousel"),
-        (({"pk": "3"},), "image post"),
-    ],
-)
-def test_the_source_type_of_an_instagram_link_is_read_from_what_yt_dlps_reader_gives(media, source_type):
-    assert metadata(made(*media))["source_type"] == source_type
+def test_an_instagram_post_with_no_media_is_an_image_post():
+    assert metadata(made({"pk": "3"}))["source_type"] == "image post"

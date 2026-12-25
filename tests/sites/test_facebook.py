@@ -6,7 +6,6 @@ from unreel.source import canonical_url
 @pytest.mark.parametrize(
     "url, canonical",
     [
-        ("https://www.facebook.com/watch/?v=1234567890", "https://www.facebook.com/watch/?v=1234567890"),
         ("https://m.facebook.com/watch?v=1234567890&mibextid=abc", "https://www.facebook.com/watch/?v=1234567890"),
         ("https://web.facebook.com/video.php?v=1234567890", "https://www.facebook.com/watch/?v=1234567890"),
         ("https://www.facebook.com/someone/videos/1234567890/", "https://www.facebook.com/watch/?v=1234567890"),

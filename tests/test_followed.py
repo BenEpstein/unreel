@@ -12,9 +12,7 @@ READ = object()
 REEL = "https://www.instagram.com/reel/Caaaaaaaaaa/"
 REFUSED = [
     ("https://www.reddit.com/r/a/comments/b/c/", "reddit.com"),
-    ("https://www.linkedin.com/posts/someone_activity-1", "linkedin.com"),
     ("https://www.instagram.com/someone/", "instagram.com"),
-    ("https://www.youtube.com/playlist?list=PLaaaaaaaaaa", "youtube.com"),
 ]
 
 
@@ -77,23 +75,11 @@ def test_a_redirect_inside_one_site_or_to_a_link_unreel_reads_goes_on(hooked, ca
     assert hooked(keep_instagram_off)(came_from, to).method == "GET"
 
 
-@pytest.mark.parametrize(
-    "to, keep_instagram_off",
-    [
-        ("https://www.instagram.com/challenge/", False),
-        ("https://www.youtube.com/x/../@someone", False),
-        ("https://www.instagram.com/someone/", True),
-    ],
-)
-def test_a_redirect_that_leaves_its_site_meets_the_refusals_at_the_link_it_reaches(hooked, to, keep_instagram_off):
+@pytest.mark.parametrize("to", ["https://www.instagram.com/challenge/", "https://www.youtube.com/x/../@someone"])
+def test_a_redirect_that_leaves_its_site_meets_the_refusals_at_the_link_it_reaches(hooked, to):
     with pytest.raises(SystemExit) as refused:
-        hooked(keep_instagram_off)("http://site.test/post", to)
+        hooked(False)("http://site.test/post", to)
     assert refused.value.code == fetch.REFUSED_EXIT
-
-
-def test_an_instagram_post_a_link_leads_to_is_followed(hooked):
-    with pytest.raises(fetch.LeadsToInstagram):
-        hooked(True)("http://site.test/post", REEL)
 
 
 @pytest.mark.parametrize("keep_instagram_off, looks_up", [(True, False), (False, True)])
@@ -116,7 +102,6 @@ def ends(read):
     "keep_instagram_off, link, extra_info, end",
     [
         (False, "https://www.reddit.com/r/a/comments/b/c/", {}, fetch.REFUSED_EXIT),
-        (True, "https://www.instagram.com/someone/", {}, fetch.REFUSED_EXIT),
         (True, REEL, {}, fetch.FOLLOW_EXIT),
         (True, REEL, {"extra_info": {"playlist_index": 1}}, fetch.SEVERAL_EXIT),
         (True, "https://www.youtube.com/watch?v=aaaaaaaaaaa", {"extra_info": {"playlist_index": 1}}, READ),

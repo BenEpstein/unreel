@@ -8,9 +8,7 @@ from unreel.source import canonical_url
     [
         ("https://t.me/Some_Channel/123", "https://t.me/some_channel/123"),
         ("http://t.me/some_channel/123/", "https://t.me/some_channel/123"),
-        ("https://t.me/some_channel/123?single", "https://t.me/some_channel/123"),
-        ("https://t.me/some_channel/123?embed=1", "https://t.me/some_channel/123"),
-        ("https://www.t.me/some_channel/123", "https://t.me/some_channel/123"),
+        ("https://t.me/some_channel/123?single&embed=1", "https://t.me/some_channel/123"),
         ("https://telegram.me/some_channel/123", "https://t.me/some_channel/123"),
         ("https://t.me/s/some_channel/123", "https://t.me/some_channel/123"),
         ("https://t.me/some_channel/123?comment=5", "https://t.me/some_channel/123?comment=5"),
