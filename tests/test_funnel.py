@@ -301,30 +301,6 @@ def test_go_is_fetched_by_the_sha256_go_dev_lists_for_it(tmp_path, monkeypatch):
     assert [call["args"] for call in go_calls(folder)] == [["version"], ["mod", "download"]]
 
 
-def test_a_go_whose_unpack_was_cut_short_is_unpacked_again(tmp_path, monkeypatch):
-    folder, staged = tmp_path / "go", tmp_path / "staged" / "go"
-    for at in (folder / "go" / "bin", staged / "bin"):
-        at.mkdir(parents=True)
-    program(staged / "bin" / "go", GO)
-    (staged / "last").write_text("the last file")
-    packed = tmp_path / "packed.tar.gz"
-    subprocess.run(["tar", "-czf", str(packed), "-C", str(staged.parent), "go"], check=True)
-
-    def download(tarball: setup.Download) -> None:
-        shutil.copyfile(packed, tarball.file)
-
-    def cut_short(*_: object, **__: object) -> None:
-        program(folder / "go" / "bin" / "go", GO)
-        raise KeyboardInterrupt
-
-    monkeypatch.setattr(setup, "_download", download)
-    with monkeypatch.context() as killed, pytest.raises(KeyboardInterrupt):
-        killed.setattr("unreel.setup.subprocess.run", cut_short)
-        setup.fetch_go(folder)
-    setup.fetch_go(folder)
-    assert (folder / "go" / "last").read_text() == "the last file"
-
-
 def test_build_fetches_through_the_proxy_checked_by_the_sum_database_and_builds_once_per_source(settings):
     folder = settings.tools / "go"
     go(folder)

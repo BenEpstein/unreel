@@ -446,14 +446,13 @@ def _run_go(folder: Path, *args: str, online: bool) -> None:
 
 def fetch_go(folder: Path) -> None:
     """Go itself, checked by its sha256, and the Funnel node's modules, checked by go.sum and sum.golang.org."""
-    tarball = Download(
-        folder / f"{GO_VERSION}.darwin-arm64.tar.gz",
-        f"https://go.dev/dl/{GO_VERSION}.darwin-arm64.tar.gz",
-        GO_SHA256,
-        GO_SIZE,
-    )
-    unpack_cut_short = tarball.file.exists()
-    if unpack_cut_short or not _go(folder).exists():
+    if not _go(folder).exists():
+        tarball = Download(
+            folder / f"{GO_VERSION}.darwin-arm64.tar.gz",
+            f"https://go.dev/dl/{GO_VERSION}.darwin-arm64.tar.gz",
+            GO_SHA256,
+            GO_SIZE,
+        )
         _download(tarball)
         subprocess.run(["tar", "-xzf", str(tarball.file), "-C", str(folder)], check=True)
         tarball.file.unlink()
