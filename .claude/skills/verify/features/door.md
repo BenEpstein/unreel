@@ -22,7 +22,7 @@
 
 ## Driving it with verify.py
 
-Preconditions: a run is open in which the YouTube video was not read yet (see the README's driving conventions), Tailscale runs on this Mac and port 8765 is free: the step refuses otherwise. One step reads a 19 s YouTube video: one job of Whisper and Vision, and the network.
+Preconditions: a run is open in which the YouTube video was not read yet (see the README's driving conventions), Tailscale runs on this Mac and port 8765 is free: the step refuses otherwise. One step reads a 215 s YouTube video from its captions: one job of Vision, and the network.
 
 `verify.py door --as owner|another|none|cloud [--key <token>] <journey> <label> -- <MCP tool> '<arguments as one JSON object>'` starts `.venv/bin/unreel mcp --http` on the scratch library in the environment the LaunchAgent gives it (its PATH, launchd's HOME and the rest, no TERM), calls one MCP tool with the headers Tailscale Serve would send (the Mac's `ts.net` name as the host, this Mac's own tailnet address, and the login `--as` names: the owner's, `someone-else@example.com`, or none; `cloud` sends what the Funnel node sends, on the door's Funnel socket, `run/door-funnel.sock` in the run's own tools folder: the node's name as the host and the public address `203.0.113.7`, no login; and `--key` as `x-api-key`), keeps the answer like `verify.py mcp`, then stops the server. A 403 is kept as stderr `HTTP 403: <reason>` with exit 1. The `via` `door` lines the step added to the scratch library's audit log follow on stderr. The owner's login, the Mac's names, the node's name, its address and the key are kept as `<owner>`, `<this Mac>.ts.net`, `<this Mac>`, `<the Funnel node>.ts.net`, `<this Mac's address>` and `<token>`.
 

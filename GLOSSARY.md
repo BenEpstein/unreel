@@ -134,7 +134,7 @@ What Apple Vision writes, unsure, for Hebrew it cannot read: Thai letters, or lo
 _Avoid_: ghost, noise
 
 **Hebrew on**:
-Saved by `setup --with-hebrew`: the Hebrew speech model and Surya are set up and used. Off by default. Then a read with Hebrew speech fails as `not_set_up`, and Hebrew seen only on screen or in the metadata leaves a gap.
+Saved by `setup --with-hebrew`: the Hebrew speech model and Surya are set up and used. Off by default. Then a read with Hebrew speech fails as `not_set_up`, and Hebrew seen only on screen, in the metadata or in a PDF page's own text leaves a gap.
 
 **Gap**:
 Something a record is missing, such as "screen not read".

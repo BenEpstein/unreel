@@ -114,7 +114,8 @@ class Run:
         state = parsed(done.out)
         command = f"~/.local/bin/unreel '<{Path(media).name}>' {' '.join(flags)}"
         if done.code or state.get("state") != "done":
-            self.report(name, command, done, False, f"{state.get('state')}, {state.get('error')}")
+            why = f"{state['state']}, {state['error']}" if "state" in state else " ".join(done.err.split())[-300:]
+            self.report(name, command, done, False, why)
         shown = self.step(f"{name}-show", [str(self.unreel), "show", state["id"]], BARE_PATH, 60)
         record = parsed(shown.out)
         said = fold(" ".join(line["text"] for line in record.get("transcript") or []))

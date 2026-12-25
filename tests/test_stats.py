@@ -339,6 +339,31 @@ def test_a_done_share_below_three_standard_errors_of_its_usual_reaches_attention
     assert [entry["key"] for entry in result["attention"]] == keys
 
 
+def test_a_clean_reread_of_a_forgotten_record_is_not_suspect_and_its_first_read_stays_so(log: Log) -> None:
+    several(log, "talk", [10.0] * 10, NOW - 8 * DAY)
+    for i in range(10):
+        log.emit(NOW - 8 * DAY, f"talk{i}", "suspect", chunk=0, note="few words")
+        log.emit(NOW - 7 * DAY, f"talk{i}", "forgotten", by="keep_days")
+    several(log, "talk", [10.0] * 10, NOW - timedelta(hours=2))
+    periods = log.report()["trend"]["periods"]
+    assert [period["trust"]["suspect_pct"]["value"] for period in periods] == [100.0, 0.0]
+
+
+def test_the_last_failure_is_the_one_that_ended_last_not_a_killed_one_found_later(log: Log) -> None:
+    at = NOW - timedelta(hours=5)
+    log.emit(at, "lost", "request", source=REEL.format("lost"), decision="new")
+    log.emit(at, "lost", "worker_start", pid=1, attempt=1)
+    log.job(NOW - timedelta(hours=2), "dead", reason="dead")
+    log.job(NOW - timedelta(hours=1), "lost")
+    assert log.report()["now"]["last_failure"]["id"] == "dead"
+
+
+def test_only_a_block_of_an_instagram_link_counts_as_an_instagram_block(log: Log) -> None:
+    log.job(NOW - timedelta(hours=2), "reel", reason="blocked")
+    log.job(NOW - timedelta(hours=1), "clip", reason="blocked", link="https://www.tiktok.com/@nasa/video/1")
+    assert log.report()["now"]["limits"]["instagram_blocked"] == 1
+
+
 def test_a_dropped_suspect_mark_no_longer_counts(log: Log) -> None:
     several(log, "r", [10.0] * 10, NOW - timedelta(hours=1))
     log.emit(NOW - timedelta(minutes=5), "r0", "suspect", rule="few_words", chunk=0, note="a", measured=1, limit=20)
@@ -399,9 +424,18 @@ def worked(tmp_path: Path, monkeypatch: Any) -> Settings:
     return settings
 
 
-def test_a_failed_machine_read_is_logged_and_the_job_still_runs(tmp_path: Path, monkeypatch: Any) -> None:
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param(subprocess.CalledProcessError(128, "git"), id="git_fails"),
+        pytest.param(SystemExit("this unreel was installed from a folder"), id="installed_from_a_folder"),
+    ],
+)
+def test_a_failed_machine_read_is_logged_and_the_job_still_runs(
+    tmp_path: Path, monkeypatch: Any, error: BaseException
+) -> None:
     def broken() -> str:
-        raise subprocess.CalledProcessError(128, "git")
+        raise error
 
     monkeypatch.setattr("unreel.machine.version", broken)
     settings = worked(tmp_path, monkeypatch)

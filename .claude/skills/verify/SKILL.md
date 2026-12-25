@@ -104,7 +104,7 @@ A journey passes only on its own proof: the command, its JSON, its exit code, th
 
 A journey that fails is a finding. Never change a check, a link or a setting to make it pass. Record what was expected and what came, and when it is a bug in unreel, file an issue. A journey you skipped is reported as skipped, with why, never as verified by another one.
 
-One case is a limit of the model, not a bug: Whisper or an OCR gets one check word wrong while the rest of the text is right. Report the check as failed, with the word it heard. Changing that word in the feature file is a fix to the map for a later PR, with the misheard word in its Gotchas, as `get-link.md` has for "long trunks".
+One case is a limit of the model, not a bug: Whisper or an OCR gets one check word wrong while the rest of the text is right. Report the check as failed, with the word it heard. Changing that word in the feature file is a fix to the map for a later PR, with the misheard word in its Gotchas.
 
 The proof holds transcripts and screen text of other people's public posts. It stays in `~/.cache/unreel/verify/` and never enters git.
 

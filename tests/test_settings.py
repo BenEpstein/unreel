@@ -194,16 +194,28 @@ def test_a_value_set_that_a_job_would_refuse_is_refused_and_the_file_is_left_as_
 
 
 @pytest.mark.parametrize(
-    "before, name, value",
+    "before, name, value, said",
     [
-        ("  with_hebrew = false\n", "with_hebrew", "true"),
-        ('control_reel = """\nhttps://www.instagram.com/reel/a/\n"""\n', "control_reel", "https://x.com/i/status/1"),
+        ("  with_hebrew = false\n", "with_hebrew", True, "could not save with_hebrew = .*, write it there by hand"),
+        (
+            'control_reel = """\nhttps://www.instagram.com/reel/a/\n"""\n',
+            "control_reel",
+            "https://x.com/i/status/1",
+            "could not save control_reel = .*, write it there by hand",
+        ),
+        (
+            '  speech_model = "a/b/c.bin"\n',
+            "speech_model",
+            None,
+            "could not remove speech_model, remove it there by hand",
+        ),
+        ('speech_model = """\na/b/c.bin"""\n', "speech_model", None, "could not remove speech_model"),
     ],
 )
-def test_a_setting_written_in_a_way_set_cannot_replace_is_refused_and_left_as_it_was(named, before, name, value):
+def test_a_setting_written_in_a_way_save_cannot_replace_is_refused_and_left_as_it_was(named, before, name, value, said):
     named.write_text(before)
-    with pytest.raises(SystemExit, match=f"could not save {name} = .*, write it there by hand"):
-        settings.set_value(name, value)
+    with pytest.raises(SystemExit, match=said):
+        settings.save({name: value})
     assert named.read_text() == before
 
 
