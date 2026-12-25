@@ -220,6 +220,14 @@ def test_a_setting_written_in_a_way_set_cannot_replace_is_refused_and_left_as_it
     assert named.read_text() == before
 
 
+def test_a_default_that_cannot_take_a_settings_place_is_refused_and_the_file_is_left_as_it_was(named):
+    before = '  speech_model = "a/b/c.bin"\n'
+    named.write_text(before)
+    with pytest.raises(SystemExit, match="could not remove speech_model, remove it there by hand"):
+        settings.save({"speech_model": None})
+    assert named.read_text() == before
+
+
 def test_a_folder_with_any_letters_is_saved_as_given(named):
     assert settings.set_value("library", "/tmp/библиотека 😀")["new"] == "/tmp/библиотека 😀"
 

@@ -251,6 +251,15 @@ def test_show_refuses_a_post_too_long_for_one_answer_and_says_how_to_read_it_in_
     assert record["screen_text"][-1]["item"] == end
 
 
+def test_show_refuses_an_item_too_long_for_one_answer_and_never_advises_the_same_call(command):
+    pages = [{"item": 1, "text": "short", "ocr": "text-layer"}]
+    pages += [{"item": 2, "text": "word " * 200, "ocr": "text-layer"} for _ in range(100)]
+    command.record(video(screen=pages))
+    said = refusal(call("show", id="talk", **{"from": 2, "to": 2}))
+    assert "item 2 alone is too long" in said
+    assert "such as" not in said
+
+
 def null_lines_just_over_one_answer():
     record = video() | {"transcript": None, "screen_text": None}
     record["metadata"]["description"] = ""
