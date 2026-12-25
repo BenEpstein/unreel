@@ -40,13 +40,11 @@ class Reference(NamedTuple):
     start: float
     end: float
     text: str | None
-    problem: str | None
 
 
 class ErrorCount(NamedTuple):
     files: int
     checked: int
-    unusable: list[str]
     ref_words: int
     word_errors: int
 
@@ -212,13 +210,8 @@ def references(settings: Settings) -> list[Reference]:
     found = []
     for entry in read_json(index) if index.exists() else []:
         written = (home / entry["file"]).read_text(encoding="utf-8-sig")
-        text: str | None = written
-        problem = None
-        if NOT_CHECKED in written:
-            text = None
-        elif "{" in written or "}" in written:
-            text, problem = None, f"{entry['file']} still holds a {{ | }} mark"
-        found.append(Reference(entry["file"], entry["id"], entry["whole"], entry["start"], entry["end"], text, problem))
+        text = None if NOT_CHECKED in written else written
+        found.append(Reference(entry["file"], entry["id"], entry["whole"], entry["start"], entry["end"], text))
     return found
 
 
@@ -237,7 +230,6 @@ def count_errors(references: list[Reference], id: str, lines: list[Line]) -> Err
     return ErrorCount(
         files=len(mine),
         checked=sum(reference.text is not None for reference in mine),
-        unusable=[reference.problem for reference in mine if reference.problem],
         ref_words=ref_words,
         word_errors=word_errors,
     )

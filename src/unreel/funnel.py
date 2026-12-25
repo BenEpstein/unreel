@@ -2,7 +2,6 @@
 
 import hashlib
 import ipaddress
-import os
 import plistlib
 import shutil
 import subprocess
@@ -189,7 +188,7 @@ def turn_on(settings: Settings) -> None:
     if not is_built(settings):
         raise SystemExit(f"{program(settings)} is not built from this unreel: run setup --tailscale --funnel")
     log = log_file(settings)
-    os.close(os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
+    log.touch(mode=0o600)
     log.chmod(0o600)
     launchd.put(LABEL, _agent(settings))
     launchd.start(LABEL)

@@ -86,7 +86,7 @@ def test_one_run_is_read_from_the_event_log(settings):
         "machine_gpu": 94,
     }
     assert (run["stages"]["screen"]["cores"], run["stages"]["screen"]["machine_gpu"]) == (1.5, 20)
-    assert (run["words"], run["segments"], run["chunks"]) == (3, 1, None)
+    assert (run["words"], run["chunks"]) == (3, None)
 
 
 @pytest.mark.parametrize(
@@ -156,7 +156,7 @@ def test_a_failed_run_keeps_its_reason_and_its_guard_events(settings):
     )
     record.update(state="failed", error={"reason": "memory", "detail": "over"}, gaps=[])
     run = benchmark.measure(benchmark.Watched(record, [], None), 40.0, [])
-    assert (run["state"], run["failure"], run["segments"]) == ("failed", "memory", 0)
+    assert (run["state"], run["failure"]) == ("failed", "memory")
     assert run["guards"] == [{"rule": "memory_limit", "measured_mb": 3100, "limit_mb": 3000}]
 
 
@@ -574,18 +574,16 @@ def test_only_a_file_a_person_checked_counts_as_a_reference(settings, clips):
     accuracy.build(settings, drafts(settings))
     folder = accuracy.folder(settings)
     heard = lines_of((1.0, 30.0, "one too"), (30.0, 50.0, "three for"), (50.0, 70.0, "five six"))
-    assert accuracy.count_errors(accuracy.references(settings), "abc", heard) == (2, 0, [], 0, 0)
+    assert accuracy.count_errors(accuracy.references(settings), "abc", heard) == (2, 0, 0, 0)
 
-    (folder / "lecture-01.txt").write_text("one {two | too}\nthree four\n")
     (folder / "lecture-02.txt").write_text("﻿five, six seven.\n", encoding="utf-8")
     scored = accuracy.count_errors(accuracy.references(settings), "abc", heard)
-    assert (scored.checked, scored.unusable) == (1, ["lecture-01.txt still holds a { | } mark"])
-    assert (scored.ref_words, scored.word_errors) == (3, 1)
+    assert (scored.checked, scored.ref_words, scored.word_errors) == (1, 3, 1)
 
     (folder / "lecture-01.txt").write_text("One two,\nthree four.\n")
     scored = accuracy.count_errors(accuracy.references(settings), "abc", heard)
     assert (scored.checked, scored.ref_words, scored.word_errors) == (2, 7, 3)
-    assert accuracy.count_errors(accuracy.references(settings), "another item", heard) == (0, 0, [], 0, 0)
+    assert accuracy.count_errors(accuracy.references(settings), "another item", heard) == (0, 0, 0, 0)
 
     (folder / "lecture-01.txt").write_text("One two,\nthree four.\n\nNOT CHECKED, I gave up here\n")
     assert accuracy.count_errors(accuracy.references(settings), "abc", heard).checked == 1
@@ -691,14 +689,14 @@ def test_a_whole_clip_is_scored_against_all_of_its_text(settings, clips):
 
 
 def scored_run(words, errors):
-    return accuracy.ErrorCount(2, 2, [], words, errors)._asdict()
+    return accuracy.ErrorCount(2, 2, words, errors)._asdict()
 
 
 def test_the_report_gives_the_error_rate_only_where_a_reference_exists():
-    none = accuracy.ErrorCount(17, 0, [], 0, 0)._asdict()
+    none = accuracy.ErrorCount(17, 0, 0, 0)._asdict()
     summary = benchmark._reference_summary(none, [none])
     assert benchmark._error_rate(summary) == "no reference, 17 reference files not checked yet"
-    no_kit = accuracy.ErrorCount(0, 0, [], 0, 0)._asdict()
+    no_kit = accuracy.ErrorCount(0, 0, 0, 0)._asdict()
     assert benchmark._error_rate(benchmark._reference_summary(no_kit, [no_kit])) == "no reference"
     some = benchmark._reference_summary(scored_run(200, 20), [scored_run(200, 20), scored_run(200, 30)])
     assert benchmark._error_rate(some) == (

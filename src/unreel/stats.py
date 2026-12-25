@@ -1,6 +1,7 @@
 import json
 import math
 import re
+import statistics
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -207,13 +208,6 @@ def read(settings: Settings) -> Log:
     return log
 
 
-def _quantile(ordered: list[float], share: float) -> float:
-    spot = (len(ordered) - 1) * share
-    low = math.floor(spot)
-    high = math.ceil(spot)
-    return ordered[low] + (ordered[high] - ordered[low]) * (spot - low)
-
-
 def _judged(value: float, n: int, usual: list[float] | None, margin: float = 0.0) -> State:
     if usual is None or n < MIN_TO_JUDGE:
         return "ok"
@@ -239,12 +233,14 @@ def measure(
     before = sorted(v for v in past if v is not None)
     usual = None
     if len(before) >= MIN_BASELINE:
-        usual = [round(_quantile(before, 0.25), digits), round(_quantile(before, 0.75), digits)]
-    value = round(_quantile(known, 0.5), digits)
+        low, _, high = statistics.quantiles(before, n=4, method="inclusive")
+        usual = [round(low, digits), round(high, digits)]
+    tenths = statistics.quantiles(known, n=10, method="inclusive")
+    value = round(tenths[4], digits)
     return {
         "value": value,
         "n": len(known),
-        "p90": round(_quantile(known, 0.9), digits),
+        "p90": round(tenths[8], digits),
         "usual": usual,
         "state": _judged(value, len(known), usual, margin),
     }

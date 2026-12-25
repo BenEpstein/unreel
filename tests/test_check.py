@@ -119,7 +119,7 @@ class Mac:
         self.ran.append("step")
         ok = self.tests_ok or command != check.STEPS["tests"]
         failed = [] if ok else ["tests/test_a.py::test_b"]
-        return {"ok": ok, "wall_s": 1.0, "last": "1 passed", "failed": failed, "seed": 7}
+        return {"ok": ok, "last": "1 passed", "failed": failed, "seed": 7}
 
     def run_files(self, names, at):
         self.ran.append(f"run {' '.join(names)}")

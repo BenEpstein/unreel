@@ -7,6 +7,7 @@ import time
 from collections.abc import Callable
 from difflib import SequenceMatcher
 from pathlib import Path
+from time import sleep as sleep
 from typing import IO, Any, Literal, NotRequired, TypedDict, cast, final
 
 import benchmark
@@ -67,10 +68,6 @@ Runs = Ran | NotRun
 
 def clean_env() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "UNREEL_SETTINGS"}
-
-
-def sleep(seconds: float) -> None:
-    time.sleep(seconds)
 
 
 def busy() -> str | None:
@@ -198,8 +195,7 @@ def save_main(shape: str, commit: str, runs: Ran) -> None:
 
 def not_quoted() -> set[str]:
     """Files whose words no PR comment may show: no derivatives, or a transcript never kept in git."""
-    sources = json.loads(public.SOURCES.read_text())
-    return {name for name, source in sources.items() if NOT_QUOTED.search(source["licence"])}
+    return {name for name, source in public.sources().items() if NOT_QUOTED.search(source["licence"])}
 
 
 def _clock(seconds: float) -> str:

@@ -160,13 +160,13 @@ def edits(node: ast.stmt | ast.expr) -> Iterator[tuple[ast.stmt | ast.expr, ast.
     its place."""
     if isinstance(node, ast.Compare):
         for i, op in enumerate(node.ops):
-            if (flipped := FLIP.get(type(op))) is not None:
-                yield (
-                    node,
-                    node,
-                    f"{type(op).__name__} -> {flipped.__name__}",
-                    ast.Compare(node.left, [*node.ops[:i], flipped(), *node.ops[i + 1 :]], node.comparators),
-                )
+            flipped = FLIP[type(op)]
+            yield (
+                node,
+                node,
+                f"{type(op).__name__} -> {flipped.__name__}",
+                ast.Compare(node.left, [*node.ops[:i], flipped(), *node.ops[i + 1 :]], node.comparators),
+            )
     elif isinstance(node, ast.BoolOp):
         other = ast.Or() if isinstance(node.op, ast.And) else ast.And()
         yield node, node, f"{type(node.op).__name__} -> {type(other).__name__}", ast.BoolOp(other, node.values)

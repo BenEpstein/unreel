@@ -38,9 +38,7 @@ Preconditions:
 - The control reel's content is not known to the map, so its proof is the record, not its words or its count of pictures. A reel with music only has an empty `transcript.jsonl` and the gap `no speech found`, and is still `done`, but its check names no gap, so it fails: set a control reel with speech.
 - A reel that fails as `blocked` ends the run: clean up, report it, and wait a day before the next Instagram journey.
 - X sometimes tells a logged out reader that a post with a video has none. The X step then fails as `no_video`, or is `done` as a `text post` or `image post`. That is X's answer, not unreel: the check calls it Not proven. Read the post again later.
-- `--wait` ends the read, not the job. A read that prints `running` is not a failure: poll with the same read.
 - yt-dlp's log, in the record's scratch folder and gone with the job, warns that no JavaScript runtime is found. The video still downloads. A YouTube failure whose `error.detail` names the runtime is a finding.
 - The YouTube video is NASA JPL's own, with English captions: if its words change, its captions were redone, not unreel.
 - Without its page cookie, TikTok's video download answers `HTTP Error 403: Forbidden`. That failure on the TikTok step is a finding, as is a file in the record or the library that holds a cookie.
-- A link is one record by its canonical form, so `youtu.be/<id>` and `watch?v=<id>` give the same `id`. Before the forms were one, `/e/<id>` made a second record with a second fetch.
 - The Short is ESA's own, with English captions YouTube made: if its words change, its captions were redone, not unreel.

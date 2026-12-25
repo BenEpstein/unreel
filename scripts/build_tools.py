@@ -198,14 +198,8 @@ def funnel_notices(folder: Path) -> str:
     where a module keeps the notice of code it took in."""
     go = setup._go(folder)
     each = "{{with .Module}}{{.Path}}\t{{.Version}}\t{{.Dir}}\t{{end}}{{.Dir}}"
-    listed = subprocess.run(
-        [go, "list", "-deps", f"-tags={funnel.tags()}", "-f", each, "."],
-        cwd=funnel.SOURCE,
-        env=setup._go_environment(folder, online=False),
-        check=True,
-        text=True,
-        stdout=subprocess.PIPE,
-    ).stdout
+    env = setup._go_environment(folder, online=False)
+    listed = run(go, "list", "-deps", f"-tags={funnel.tags()}", "-f", each, ".", cwd=funnel.SOURCE, env=env)
     modules: dict[str, tuple[Path, list[Path]]] = {}
     for line in listed.splitlines():
         *module, package = line.split("\t")

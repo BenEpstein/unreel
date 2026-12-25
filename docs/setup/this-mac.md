@@ -73,10 +73,6 @@ Read https://www.youtube.com/watch?v=PN-iD6VTmyc with unreel and tell me what it
    plugin:unreel:unreel: /bin/sh -c u="$HOME/.local/bin/unreel"; [ -x "$u" ] || { echo "unreel is not installed on this Mac: see Install at https://github.com/BenEpstein/unreel" >&2; exit 1; }; exec "$u" mcp - ✔ Connected
    ```
 
-The plugin gives the `watch` skill and the server with its
-MCP tools. With no `~/.local/bin/unreel`, the server stops at once and
-says unreel is not installed on this Mac.
-
 **The server alone**, with no skill, from a terminal:
 
 ```text
@@ -161,8 +157,8 @@ $ codex plugin add unreel@unreel
 Added plugin `unreel` from marketplace `unreel`.
 ...
 $ codex mcp list
-Name    Command  Args                                   Env  Cwd  Status   Auth
-unreel  /bin/sh  -c exec "$HOME/.local/bin/unreel" mcp  -    -    enabled  Unsupported
+Name    Command  Args                                               Env  Cwd  Status   Auth
+unreel  /bin/sh  -c u="$HOME/.local/bin/unreel"; ... exec "$u" mcp  -    -    enabled  Unsupported
 ```
 
 Then the [check above](#check-it-worked-in-any-agent) passes. `Auth
@@ -296,7 +292,7 @@ from a terminal:
 $ grok -p "Call the status tool of the MCP server named unreel and tell me the worker state and version, in two short lines." --always-approve
 ...
 Worker: idle
-Version: 0.1.0+1a2b3c4d5e6f
+Version: 0.1.0
 ```
 
 **Undo:** `grok mcp remove unreel`.
@@ -327,7 +323,3 @@ server as `ssh <host> .local/bin/unreel mcp`, in place of
   first, as [mac.md](mac.md) says.
 - `unreel mcp`, run by hand in a terminal, waits silently for
   an agent. That is right: press Ctrl+C to end it.
-- Use `unreel mcp` here, not the `https://` address of
-  [Use it from your other devices](other-device.md): over that address `read`
-  takes links only, never a file, and with a Tailscale older than 1.104.1 unreel refuses
-  every call that way from the Mac to itself.

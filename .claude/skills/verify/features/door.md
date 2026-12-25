@@ -42,7 +42,7 @@ Preconditions: a run is open in which the YouTube video was not read yet (see th
 
 ## Gotchas
 
-- The steps send the headers straight to 127.0.0.1, as Serve would for another device. The user docs say Serve sends no login for a request from the Mac to itself. On 5 Dec 2026, with Tailscale 1.104.1, a `status` call from this Mac to the live route was let in as `device` `<this Mac>`: the door lets in only the owner's login, so Serve sent it.
+- The steps send the headers straight to 127.0.0.1, as Serve would for another device.
 - While the owner's door is on, launchd holds 127.0.0.1:8765 and every `verify.py door` step refuses: `something already listens on 127.0.0.1:8765, maybe a real door`. The `token` steps and the others that are not `verify.py door` run. The journey runs in full only on a Mac whose door is off, and turning it off is the owner's step. [funnel](./funnel.md) calls the live route as a client meanwhile.
 - Each step starts its own server and stops it, so a step never finds another's.
 - A step starts the server by hand, outside launchd: it proves the LaunchAgent's environment, not the launchd start itself, its socket or the plist. That start is the maintainer's live test, with them there. The door launchd holds is off when `launchctl print gui/$UID/unreel.door` finds no such service: launchd's socket is root's, so `lsof` does not see it. `lsof` sees only a step's own server.

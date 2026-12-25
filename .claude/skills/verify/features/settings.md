@@ -32,6 +32,5 @@ Preconditions: a run is open. It runs no job, no model and no network. It change
 ## Gotchas
 
 - `settings set` here goes through `verify.py unreel`, so the helper's list of names `verify.py setting` allows does not apply: this journey changes only `max_waiting`. The first step's `default` source holds while the live settings file has no `max_waiting`.
-- `verify.py setting` sets only the names a feature file needs and lowers a memory limit only. This journey changes `max_waiting`, which no job of a run comes near, and sets it back to 20.
 - The scratch settings are the live settings with `library` and `tools` changed and the model settings `setup` saves left out, so a setting the live file holds, such as `with_hebrew` or `keep_days`, shows `source` `file` here too, and the four model settings show `default`.
 - Never run `settings set` without the helper: on the live settings it changes the Mac's real limits.
