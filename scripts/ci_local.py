@@ -4,7 +4,7 @@ uv run --locked python scripts/ci_local.py
 
 Each job gets its own clone of this checkout's HEAD, a fresh HOME (so its own uv cache and Python), and a PATH of uv and
 the system folders only. The release jobs also get a sandbox that denies the real home folder: nothing of this Mac's
-library, tools folder, settings or caches can reach them. The check jobs run outside it, as `check.py push` runs the
+library, tools folder, settings or caches can reach them. The check jobs run outside it, as `check.py fast` runs the
 same tests, since macOS's sandbox refuses every setuid program, such as the /bin/ps its tests list processes with. The
 runner's `uses:` steps are the clone (checkout) and uv on PATH (setup-uv). A job with a matrix runs once per value. Only
 GitHub keeps a cache from one run to the next, so each job starts with none, and only GitHub can attest and publish, so
