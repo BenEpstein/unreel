@@ -46,7 +46,7 @@ Every measure is {"value", "n", "p90", "usual": [low, high], "state"}:
   usual   the middle half of the 30 days before the window. For a share, that rate plus or minus 3 standard
           errors. null when there are under 30 values to compare with
   state   ok | off (outside usual, judged from 20 values) | too_few (under the count) | unknown (none had a value)
-Units are in the names: _s, _mb, _pct, _h. Counts are plain integers. Lists hold the top 5 next to their total.
+Units are in the names: _s, _mb, _pct. Counts are plain integers. Lists hold the top 5 next to their total.
 
 Fields:
   schema             the version of this shape. A field is never renamed or reused

@@ -42,13 +42,9 @@ def audited(tool: str) -> tuple[str, ...]:
         "show": ("id", "from", "to", "wait"),
         "pictures": ("id", "times", "items"),
         "list": ("state", "suspect", "last"),
-        "status": (),
         "flag": ("id", "at"),
-        "flags": (),
         "log": ("id", "of", "since", "via", "device", "command", "record", "errors", "last"),
         "stats": ("since", "by"),
-        "stop": (),
-        "settings": (),
         "settings_set": ("name", "value"),
     }
     return kept.get(tool, ())
@@ -257,6 +253,8 @@ def _too_long(record: dict[str, Any], tokens: int) -> str:
     if _is_post(record):
         items = [each["item"] for each in _placed(record)]
         first, last = min(items), max(items)
+        if first == last:
+            return f"{said} Its item {first} alone is too long, and from and to take whole items, so no part of it fits"
         count = max(1, int((last - first + 1) * room))
         return (
             f"{said} It is a post of items {first} to {last}: call show with from and to as items, about {count} "
@@ -268,7 +266,8 @@ def _too_long(record: dict[str, Any], tokens: int) -> str:
         *(at for picture in record["pictures"] for at in (picture["from"], picture["to"])),
     ]
     first, last = min(times), max(times)
-    span = max(60, int((last - first) * room) // 60 * 60)
+    fits = int((last - first) * room)
+    span = fits // 60 * 60 or max(1, fits)
     return (
         f"{said} Its lines run from {first:g} to {last:g} s: call show with from and to, about {span} s apart, "
         f"such as from={first:g} and to={first + span:g}"

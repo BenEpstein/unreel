@@ -91,7 +91,8 @@ def test_stop_leaves_nothing_alive(home):
     id = start(home, "hangs")
     home.unreel("stop")
     off(home)
-    assert home.unreel("show", id)["state"] == "failed"
+    shown = home.unreel("show", id)
+    assert (shown["state"], shown["error"]["reason"]) == ("failed", "stopped")
 
 
 def test_the_step_of_a_killed_worker_lives_until_the_next_stop(home, monkeypatch):

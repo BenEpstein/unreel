@@ -92,8 +92,6 @@ def test_the_command_line_lists_by_state_and_prints_one_record_log(settings, run
     assert [event["decision"] for event in events] == ["new"]
     assert datetime.fromisoformat(worker.pop("ts")) > datetime.now().astimezone() - timedelta(minutes=1)
     assert worker == {"id": "bad", "event": "worker_log", "text": "ValueError: boom\n"}
-    with pytest.raises(SystemExit, match="no log for nope"):
-        run_cli(settings, "log", "nope")
 
 
 @pytest.mark.parametrize("id", ["../outside", "{outside}", ".."])

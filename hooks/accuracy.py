@@ -40,13 +40,11 @@ class Reference(NamedTuple):
     start: float
     end: float
     text: str | None
-    problem: str | None
 
 
 class ErrorCount(NamedTuple):
     files: int
     checked: int
-    unusable: list[str]
     ref_words: int
     word_errors: int
 
@@ -130,12 +128,18 @@ def build(settings: Settings, drafts: list[Draft]) -> dict[str, Any]:
             "no benchmark file is marked for the references. Mark one with `hooks/benchmark.py add --reference`"
         )
     home.mkdir(parents=True, exist_ok=True)
-    index = [entry for draft in drafts for entry in _write(settings, draft)]
-    write_json(home / "index.json", index)
-    minutes = sum(entry["end"] - entry["start"] for entry in index) / 60
-    said = Template(INSTRUCTIONS.read_text()).substitute(files=len(index), minutes=round(minutes), folder=home)
-    (home / INSTRUCTIONS_NAME).write_text(said)
-    return {"references": str(home), "files": len(index), "audio_minutes": round(minutes, 1), "read": INSTRUCTIONS_NAME}
+    return _add(settings, drafts, [])
+
+
+def _add(settings: Settings, drafts: list[Draft], entries: list[dict[str, Any]]) -> dict[str, Any]:
+    home = folder(settings)
+    added = [entry for draft in drafts for entry in _write(settings, draft)]
+    write_json(home / "index.json", [*entries, *added])
+    minutes = sum(entry["end"] - entry["start"] for entry in added) / 60
+    if not (instructions := home / INSTRUCTIONS_NAME).exists():
+        said = Template(INSTRUCTIONS.read_text()).substitute(files=len(added), minutes=round(minutes), folder=home)
+        instructions.write_text(said)
+    return {"references": str(home), "files": len(added), "audio_minutes": round(minutes, 1), "read": INSTRUCTIONS_NAME}
 
 
 CUE = re.compile(r"^(?:(\d+):)?(\d\d):(\d\d\.\d+) --> (?:(\d+):)?(\d\d):(\d\d\.\d+)")
@@ -183,10 +187,7 @@ def add_drafts(settings: Settings, draft: Draft) -> dict[str, Any]:
         raise SystemExit(
             f"the references have {draft.name} already, and it may be a person's work: nothing was changed"
         )
-    added = _write(settings, draft)
-    write_json(index, [*entries, *added])
-    minutes = sum(entry["end"] - entry["start"] for entry in added) / 60
-    return {"references": str(home), "files": len(added), "audio_minutes": round(minutes, 1), "read": INSTRUCTIONS_NAME}
+    return _add(settings, [draft], entries)
 
 
 def add_whole(settings: Settings, name: str, id: str, audio_s: float, text: str) -> dict[str, Any]:
@@ -209,13 +210,8 @@ def references(settings: Settings) -> list[Reference]:
     found = []
     for entry in read_json(index) if index.exists() else []:
         written = (home / entry["file"]).read_text(encoding="utf-8-sig")
-        text: str | None = written
-        problem = None
-        if NOT_CHECKED in written:
-            text = None
-        elif "{" in written or "}" in written:
-            text, problem = None, f"{entry['file']} still holds a {{ | }} mark"
-        found.append(Reference(entry["file"], entry["id"], entry["whole"], entry["start"], entry["end"], text, problem))
+        text = None if NOT_CHECKED in written else written
+        found.append(Reference(entry["file"], entry["id"], entry["whole"], entry["start"], entry["end"], text))
     return found
 
 
@@ -234,7 +230,6 @@ def count_errors(references: list[Reference], id: str, lines: list[Line]) -> Err
     return ErrorCount(
         files=len(mine),
         checked=sum(reference.text is not None for reference in mine),
-        unusable=[reference.problem for reference in mine if reference.problem],
         ref_words=ref_words,
         word_errors=word_errors,
     )

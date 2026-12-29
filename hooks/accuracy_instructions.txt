@@ -2,11 +2,11 @@ THE REFERENCES
 
 What this is
 
-unreel turns speech into text. Nobody knows yet how many of its words are
-wrong, because there is no correct text to compare with. Only a person can
-make one. This folder holds $files clips, about $minutes minutes of audio in
-all, and for each clip the text the machine wrote. You fix the text. After
-that, the benchmark counts the machine's mistakes against yours.
+unreel turns speech into text. To count its wrong words in these clips takes
+a correct text of each, and only a person can make one.
+This folder holds $files clips, about $minutes minutes of audio in all, and
+for each clip the text the machine wrote. You fix the text. After that, the
+benchmark counts the machine's mistakes against yours.
 
 What to do, for each clip
 

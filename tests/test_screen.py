@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 import tool
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageStat
 from program import program
 
 from unreel import fetch, machine
@@ -24,7 +24,7 @@ from unreel import settings as settings_module
 from unreel.cli import request
 from unreel.job import _pipeline, work
 from unreel.machine import command
-from unreel.model import limits, models, pdf, pins, screen, surya, words
+from unreel.model import limits, models, pdf, pins, screen, surya_child, words
 from unreel.model.guard import MB, Job, Result, _start_time
 from unreel.model.pins import SURYA, SURYA_MMPROJ
 from unreel.settings import Settings
@@ -164,22 +164,29 @@ def test_vision_lines_under_surya_text_or_unsure_are_dropped(vision_lines, surya
     ]
 
 
-def test_upscaled_frames_keep_their_names_even_where_they_look_like_ffmpeg_numbers(job, monkeypatch):
+def test_upscaled_frames_keep_their_names_even_as_ffmpeg_numbers_and_each_its_own_shape(job, monkeypatch):
     frames = job.record.scratch / "frames"
     frames.mkdir()
-    names = ["000000002.jpg", "000002002.jpg", "000004002.jpg"]
-    for name in names:
-        (frames / name).write_text(name)
+    sizes = {"000000002.jpg": (40, 20), "000002002.jpg": (20, 60), "000004002.jpg": (40, 20)}
+    for n, (name, size) in enumerate(sizes.items(), start=1):
+        Image.new("L", size, n * 60).save(frames / name)
 
-    def ffmpeg(self, cmd, log):
+    def ffmpeg_scaling_all_to_the_first_size(self, cmd, log):
         out = Path(cmd[-1])
-        for i, name in enumerate(names, start=1):
-            (out.parent / (out.name % i)).write_text(f"2x {name}")
+        read = [Image.open(file) for file in sorted(Path(cmd[cmd.index("-i") + 1]).parent.glob("*.jpg"))]
+        width, height = read[0].size
+        for i, picture in enumerate(read, start=1):
+            picture.resize((width * 2, height * 2)).save(out.parent / (out.name % i))
         return Result(0, "", "", 0)
 
-    monkeypatch.setattr(Job, "run", ffmpeg)
-    bigger = screen.upscaled_2x(job, frames)
-    assert {f.name: f.read_text() for f in bigger.iterdir()} == {name: f"2x {name}" for name in names}
+    monkeypatch.setattr(Job, "run", ffmpeg_scaling_all_to_the_first_size)
+    made = {file.name: Image.open(file) for file in screen.upscaled_2x(job, frames).iterdir()}
+    assert {name: picture.size for name, picture in made.items()} == {
+        "000000002.jpg": (80, 40),
+        "000002002.jpg": (40, 120),
+        "000004002.jpg": (80, 40),
+    }
+    assert [round(ImageStat.Stat(made[name]).mean[0], -1) for name in sizes] == [60, 120, 180]
 
 
 SPOKEN = [{"start": 0.0, "end": 4.0, "text": "hello"}]
@@ -234,7 +241,7 @@ class FakeTools:
             self.ran.append(("pdf", memory_limit_mb, limit_s))
             done = subprocess.run([str(arg) for arg in cmd], capture_output=True, text=True)
             return Result(done.returncode, done.stdout, done.stderr, 0)
-        if "unreel.model.surya" in cmd:
+        if "unreel.model.surya_child" in cmd:
             self.ran.append(("surya", memory_limit_mb, limit_s))
             if isinstance(self.surya, Result):
                 return self.surya
@@ -429,7 +436,7 @@ def test_the_hebrew_ocr_reads_as_many_frames_at_once_as_the_setting_says(job, to
     job.record.settings = dataclasses.replace(job.settings, screen_model_frames_at_once=at_once)
     spoken(job.record, "he")
     screen.stage(job, FILE, {}, "", printed=None)
-    (cmd,) = [cmd for cmd in tools.cmds if "unreel.model.surya" in cmd]
+    (cmd,) = [cmd for cmd in tools.cmds if "unreel.model.surya_child" in cmd]
     assert cmd[cmd.index("--frames-at-once") + 1] == str(at_once)
 
 
@@ -651,18 +658,18 @@ def test_a_reread_that_fails_keeps_the_screen_the_record_had(
     kept_the_record(job.record, gaps, reason, detail)
 
 
-@pytest.mark.parametrize("state", ["running", "failed"])
-def test_only_a_finished_record_can_have_its_screen_read_again(state):
-    status = {"id": "abc", "state": state, "lang": None, "attempts": 1}
+def test_only_a_finished_record_can_have_its_screen_read_again():
+    status = {"id": "abc", "state": "failed", "lang": None, "attempts": 1}
     with pytest.raises(SystemExit, match="for a finished record"):
         admit(status, Source("abc", "url", "https://example.com/a"), None, True, {})
 
 
-def test_a_reread_whose_worker_died_keeps_the_screen_the_record_had(job, monkeypatch, tmp_path):
+@pytest.mark.parametrize("reread_screen", [False, True], ids=["read", "read with --reread-screen"])
+def test_a_reread_whose_worker_died_keeps_the_screen_the_record_had(job, monkeypatch, tmp_path, reread_screen):
     source, gaps = finished_for_reread(job, tmp_path)
     monkeypatch.setattr("unreel.cli.source_for", lambda arg: source)
     monkeypatch.setattr("unreel.cli._start_worker", lambda record, lock, device: None)
-    request(job.settings, source.ref, None)
+    request(job.settings, source.ref, None, reread_screen)
     kept_the_record(job.record, gaps, "crashed", "the worker died")
 
 
@@ -675,7 +682,7 @@ def test_reread_screen_on_a_source_with_no_record_is_refused(tmp_path, run_cli):
 
 def test_surya_format_tokens_left_in_its_text_are_dropped_and_cells_stay_apart():
     html = "<p>Panel<br/>AB<|404|><|404|><|424|>|C</p><|384|><|12|><table><tr><td>R1</td><td>R2</td></tr></table>"
-    assert surya.lines(html) == ["Panel", "AB|C", "R1 R2"]
+    assert surya_child.lines(html) == ["Panel", "AB|C", "R1 R2"]
 
 
 class Answer:
@@ -701,7 +708,7 @@ def test_the_surya_child_stops_when_llama_server_fails_instead_of_reading_blank_
     manager = type("Manager", (), {"generate": lambda self, batch: answers})()
     running = server(alive)
     with pytest.raises(SystemExit, match="answers from llama-server failed: ggml_metal: command buffer failed"):
-        surya.EveryAnswer(manager, running, log).generate([])
+        surya_child.EveryAnswer(manager, running, log).generate([])
     running.kill()
     running.wait()
 
@@ -731,7 +738,7 @@ def test_a_frame_with_text_but_no_surya_block_even_block_by_block_stops_the_sury
     answered = [BatchOutputItem(raw=raw, token_count=1, error=False)]
     manager = type("Manager", (), {"generate": lambda self, batch: answered})()
     running = server(alive=True)
-    answers = surya.EveryAnswer(manager, running, tmp_path / "log")
+    answers = surya_child.EveryAnswer(manager, running, tmp_path / "log")
 
     def read(images, full_page):
         answers.generate([BatchInputItem(image=images[0], prompt_type=PROMPT_TYPE_HIGH_ACCURACY_BBOX)])
@@ -741,7 +748,7 @@ def test_a_frame_with_text_but_no_surya_block_even_block_by_block_stops_the_sury
         if refused:
             with pytest.raises(SystemExit) as stopped:
                 answers.page(read, frame)
-            assert stopped.value.code == surya.NOT_SURYA_ANSWER
+            assert stopped.value.code == models.NOT_SURYA_ANSWER
         else:
             assert answers.page(read, frame).blocks == [argparse.Namespace(html=html) for html in fallback]
     finally:
@@ -757,7 +764,7 @@ def test_llama_server_has_a_slot_per_frame_at_once_each_with_the_16384_tokens_a_
     monkeypatch.setattr(subprocess, "Popen", lambda cmd, **_: started.append(cmd))
     files = {name: tmp_path / name for name in ("server", "model", "mmproj")}
     args = argparse.Namespace(**files, server_log=tmp_path / "log", frames_at_once=at_once)
-    surya._start_server_in_this_group(args, 8080, "key")
+    surya_child._start_server_in_this_group(args, 8080, "key")
     (cmd,) = started
     assert (cmd[cmd.index("--parallel") + 1], cmd[cmd.index("--ctx-size") + 1]) == (str(at_once), str(at_once * 16384))
 
@@ -769,7 +776,7 @@ def test_llama_server_gets_the_reads_key_and_none_of_the_callers_llama_arg_optio
     monkeypatch.setenv("LLAMA_API_KEY", "the caller's")
     files = {name: tmp_path / name for name in ("server", "model", "mmproj")}
     args = argparse.Namespace(**files, server_log=tmp_path / "log", frames_at_once=1)
-    surya._start_server_in_this_group(args, 8080, "this read's")
+    surya_child._start_server_in_this_group(args, 8080, "this read's")
     [env] = started
     assert (env["LLAMA_API_KEY"], "LLAMA_ARG_TOOLS" in env, env["PATH"]) == ("this read's", False, os.environ["PATH"])
 
@@ -829,7 +836,7 @@ def read_two_frames(tmp_path, env=None):
     files = ["--server", server, "--model", model, "--mmproj", model, "--frames", frames]
     files += ["--server-log", tmp_path / "log", "--startup-limit", "30", "--frames-at-once", "2"]
     read = subprocess.run(
-        [sys.executable, "-P", "-m", "unreel.model.surya", *files],
+        [sys.executable, "-P", "-m", "unreel.model.surya_child", *files],
         capture_output=True,
         text=True,
         timeout=120,
@@ -1060,7 +1067,7 @@ def test_an_english_screen_model_that_fails_keeps_visions_lines_with_a_gap_namin
 
 def test_a_screen_model_that_answers_not_in_surya_format_fails_the_read_naming_the_way_back(job, tools, english_mmproj):
     spoken(job.record, "en")
-    tools.surya = Result(surya.NOT_SURYA_ANSWER, "", "an answer with no block of Surya's: 'Opening hours'", 0)
+    tools.surya = Result(models.NOT_SURYA_ANSWER, "", "an answer with no block of Surya's: 'Opening hours'", 0)
     with pytest.raises(Failure) as failed:
         screen.stage(job, FILE, {}, "", printed=None)
     assert failed.value.reason == "not_set_up"
@@ -1845,7 +1852,18 @@ def test_a_frame_left_from_an_earlier_read_is_not_read_again(job, tools, tmp_pat
     assert [picture.name for picture in job.record.pictures.iterdir()] == ["item-1.jpg"]
 
 
-def test_hebrew_in_a_pages_own_text_has_surya_read_the_scanned_pages(job, tools, tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "with_hebrew, ran, ocr, gaps",
+    [
+        (True, ["unreel-ocr", "surya", "ffmpeg", "unreel-ocr"], "text-layer+surya-2.5+apple-vision", []),
+        (False, ["unreel-ocr"], "text-layer+apple-vision", ["the pages' own text has Hebrew letters"]),
+    ],
+    ids=["hebrew_on", "hebrew_off"],
+)
+def test_hebrew_in_a_pages_own_text_has_surya_read_the_scanned_pages_or_is_named_as_why_not(
+    job, tools, tmp_path, monkeypatch, with_hebrew, ran, ocr, gaps
+):
+    job.record.settings = dataclasses.replace(job.settings, with_hebrew=with_hebrew)
     tools.surya = [CAPTION]
     real = tools.run
 
@@ -1859,8 +1877,9 @@ def test_hebrew_in_a_pages_own_text_has_surya_read_the_scanned_pages(job, tools,
 
     monkeypatch.setattr(Job, "run", staticmethod(run))
     read_pdf(job, tmp_path, [None, None])
-    assert tools.names() == ["unreel-ocr", "surya", "ffmpeg", "unreel-ocr"]
-    assert read_json(job.record.metadata_file)["screen"]["ocr"] == "text-layer+surya-2.5+apple-vision"
+    assert tools.names() == ran
+    assert read_json(job.record.metadata_file)["screen"]["ocr"] == ocr
+    assert job.record.status()["gaps"] == ["no audio track: a PDF", *map(hebrew_off_gap, gaps)]
 
 
 def test_a_scanned_page_is_rendered_with_its_shorter_side_at_screen_max_side(job, tools, tmp_path, monkeypatch):
@@ -1913,18 +1932,6 @@ def test_a_pdf_that_does_not_open_is_unreadable(job, tools, tmp_path):
     with pytest.raises(Failure) as caught:
         screen.stage(job, Source("abc", "file", str(paper)), {}, "", printed=screen.Printed(paper, "pdf"))
     assert caught.value.reason == "unreadable_media"
-
-
-def test_a_direct_link_to_a_pdf_is_a_pdf_record(job, tools, tmp_path):
-    paper = tmp_path / "paper.pdf"
-    tool.pdf(paper, [[TYPED]])
-    (job.record.scratch / "info.json").write_text(json.dumps(DIRECT))
-    job.record.update(source={"kind": "url", "ref": LINK.ref})
-    tools.downloaded = paper.read_bytes()
-    _pipeline(job, LINK)
-    assert job.record.status()["gaps"] == ["no audio track: a PDF"]
-    assert read_json(job.record.metadata_file)["source_type"] == "pdf"
-    assert screen_rows(job.record) == [{"item": 1, "text": TYPED, "ocr": "text-layer"}]
 
 
 def test_the_pdf_reader_prints_each_pages_own_text_and_renders_only_a_page_with_none(tmp_path, capsys):

@@ -57,10 +57,7 @@ def shell(name: str | None) -> list[str] | None:
 
 
 def workflow(name: str) -> dict[Any, Any]:
-    found = list(REPO.glob(f".github/workflows*/{name}.yml"))
-    if len(found) != 1:
-        raise SystemExit(f"ci_local: want one {name}.yml under .github/workflows*/, found {found}")
-    loaded: dict[Any, Any] = yaml.safe_load(found[0].read_text())
+    loaded: dict[Any, Any] = yaml.safe_load((REPO / f".github/workflows/{name}.yml").read_text())
     return loaded
 
 

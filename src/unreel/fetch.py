@@ -8,7 +8,6 @@ import socket
 import sys
 import time
 from collections.abc import Callable
-from itertools import pairwise
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -16,7 +15,7 @@ from urllib.parse import urlsplit
 from . import machine
 from .addresses import NEEDS_AN_OUTSIDE_PROGRAM, PRIVATE_EXIT, refuse_private
 from .model.guard import Job, Result
-from .sites import SITES, Site, site_for
+from .sites import SITES, X_NO_POST, Site, site_for
 from .source import SourceType, canonical_url, is_instagram, is_instagram_host, refusal, site_of
 from .store import REASONS, Failure, Reason, write_atomic, write_json
 
@@ -337,9 +336,15 @@ def parse_json3(data: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         start = event["tStartMs"] / 1000
         lines.append({"start": start, "end": start + event.get("dDurationMs", 0) / 1000, "text": text})
-    # Automatic captions stay on screen while the next line rolls in, so their times overlap.
-    for line, following in pairwise(lines):
-        line["end"] = min(line["end"], following["start"])
+    return _ended_by_the_next(lines)
+
+
+def _ended_by_the_next(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    # Rolling captions stay on screen while the next line comes in. Lines that start together are two speakers.
+    starts = [line["start"] for line in lines]
+    for line in lines:
+        if (later := bisect.bisect_right(starts, line["start"])) < len(starts):
+            line["end"] = min(line["end"], starts[later])
     return lines
 
 
@@ -368,12 +373,7 @@ def parse_vtt(data: bytes) -> list[dict[str, Any]]:
         # A TED fragment repeats the cue the one before ended on, which yt-dlp's join misses with no blank line before.
         if text and (not lines or lines[-1] != line):
             lines.append(line)
-    # Rolling captions stay on screen while the next line comes in. Lines that start together are two speakers.
-    starts = [line["start"] for line in lines]
-    for line in lines:
-        if (later := bisect.bisect_right(starts, line["start"])) < len(starts):
-            line["end"] = min(line["end"], starts[later])
-    return lines
+    return _ended_by_the_next(lines)
 
 
 def has_video(found: dict[str, Any]) -> bool:
@@ -601,7 +601,7 @@ def _read_x_posts() -> None:
     # opening and its cover, never the rest.
     from yt_dlp.extractor import gen_extractor_classes
     from yt_dlp.extractor.twitter import TwitterIE
-    from yt_dlp.utils import traverse_obj
+    from yt_dlp.utils import ExtractorError, traverse_obj
 
     to_legacy = TwitterIE._graphql_to_legacy
     real_extract = TwitterIE._real_extract
@@ -637,7 +637,11 @@ def _read_x_posts() -> None:
 
     def kept(ie: TwitterIE, data: Any, twid: str) -> dict[str, Any]:
         status: dict[str, Any] = to_legacy(ie, data, twid)
-        tweet = traverse_obj(data, ("tweetResult", "result", unwrap, {dict}), get_all=False) or {}
+        tweet = traverse_obj(data, ("tweetResult", "result", unwrap, {dict}), get_all=False)
+        if not tweet:
+            if data == {"tweetResult": {}}:
+                raise ExtractorError(f"{X_NO_POST}: it was deleted, or the link is wrong", expected=True)
+            raise ExtractorError("X's answer holds no post, in a shape unreel does not know", expected=True)
         reposted = traverse_obj(tweet, repost, get_all=False)
         for kept_status, result in ((status, tweet), (status.get("retweeted_status"), reposted or {})):
             if not kept_status:

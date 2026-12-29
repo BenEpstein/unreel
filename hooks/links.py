@@ -21,6 +21,7 @@ from typing import Any, Literal, NamedTuple
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from fetch_link import holding_the_turn
+from real_runs import NOT_THE_CHANGE, Outcome
 from unreel import fetch
 from unreel import settings as settings_module
 from unreel.model import screen, words
@@ -46,8 +47,6 @@ LENGTH_SLACK_S = 1.0
 X_NO_VIDEO = "X answered that the post has no video, as it sometimes does for a logged out reader"
 
 Item = Literal["image", "video"]
-Outcome = Literal["pass", "fail", "not_started", "blocked", "no_video"]
-NOT_READY = ("no_headroom", "stopped", "not_set_up")
 
 
 class Kind(NamedTuple):
@@ -306,13 +305,9 @@ class Recording(Job):
         return result
 
 
-def without_comments(value: Any) -> Any:
+def without_comments(value: dict[str, Any]) -> dict[str, Any]:
     """Comments are other people's words, and unreel reads none."""
-    if isinstance(value, dict):
-        return {k: without_comments(v) for k, v in value.items() if k != "comments"}
-    if isinstance(value, list):
-        return [without_comments(v) for v in value]
-    return value
+    return {k: v for k, v in value.items() if k != "comments"}
 
 
 def without_where(value: Any) -> Any:
@@ -332,7 +327,7 @@ def without_where(value: Any) -> Any:
 
 def answer(link: str, result: Result) -> dict[str, Any]:
     try:
-        out = without_where(without_comments(fetch.without_cookies(json.loads(result.out))))
+        out = without_where(fetch.without_cookies(json.loads(result.out, object_hook=without_comments)))
     except json.JSONDecodeError:
         out = result.out
     return {"link": link, "code": result.code, "out": out, "err": result.err.replace(str(Path.home()), "~")}
@@ -400,7 +395,7 @@ def outcome(want: Kind, got: Seen | Failure) -> list[str]:
 
 def judged(want: Kind, got: Seen | Failure) -> tuple[Outcome, list[str]]:
     """A Mac not ready, a block, or X saying a video post has no video is not unreel's fault."""
-    if isinstance(got, Failure) and got.reason in NOT_READY:
+    if isinstance(got, Failure) and got.reason in NOT_THE_CHANGE:
         return "not_started", [f"{got.reason}: {got.detail}"]
     if isinstance(got, Failure) and got.reason == "blocked":
         return "blocked", [f"blocked: {got.detail}"]

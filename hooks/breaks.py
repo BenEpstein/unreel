@@ -118,7 +118,7 @@ class Ran(NamedTuple):
 
 
 def git(*args: str) -> str:
-    return subprocess.run(["/usr/bin/git", *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
 
 def is_code(path: str) -> bool:
@@ -160,13 +160,13 @@ def edits(node: ast.stmt | ast.expr) -> Iterator[tuple[ast.stmt | ast.expr, ast.
     its place."""
     if isinstance(node, ast.Compare):
         for i, op in enumerate(node.ops):
-            if (flipped := FLIP.get(type(op))) is not None:
-                yield (
-                    node,
-                    node,
-                    f"{type(op).__name__} -> {flipped.__name__}",
-                    ast.Compare(node.left, [*node.ops[:i], flipped(), *node.ops[i + 1 :]], node.comparators),
-                )
+            flipped = FLIP[type(op)]
+            yield (
+                node,
+                node,
+                f"{type(op).__name__} -> {flipped.__name__}",
+                ast.Compare(node.left, [*node.ops[:i], flipped(), *node.ops[i + 1 :]], node.comparators),
+            )
     elif isinstance(node, ast.BoolOp):
         other = ast.Or() if isinstance(node.op, ast.And) else ast.And()
         yield node, node, f"{type(node.op).__name__} -> {type(other).__name__}", ast.BoolOp(other, node.values)
@@ -313,7 +313,8 @@ def run_tests(
             return None
         finally:
             LIVE.discard(run.pid)
-            with contextlib.suppress(ProcessLookupError):
+            # macOS answers EPERM when the group holds only zombies.
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(run.pid, signal.SIGKILL)
 
 
@@ -322,7 +323,7 @@ def stop_on_signals() -> None:
 
     def stop(signum: int, _: object) -> None:
         for pid in list(LIVE):
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(pid, signal.SIGKILL)
         os._exit(128 + signum)
 

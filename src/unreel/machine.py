@@ -169,6 +169,16 @@ def uv_tool(command: str) -> str | None:
     return uv
 
 
+def _installed_from() -> dict[str, Any]:
+    found: dict[str, Any] = json.loads(metadata.distribution("unreel").read_text("direct_url.json") or "{}")
+    return found
+
+
+def git_commit() -> str | None:
+    installed_from = _installed_from()
+    return installed_from["vcs_info"]["commit_id"][:12] if "vcs_info" in installed_from else None
+
+
 def version() -> str:
     package = metadata.distribution("unreel")
     if in_checkout():
@@ -184,12 +194,11 @@ def version() -> str:
         ]
         build = subprocess.check_output(describe, text=True, timeout=_READ_TIMEOUT_S, stderr=subprocess.DEVNULL).strip()
     else:
-        installed_from = json.loads(package.read_text("direct_url.json") or "{}")
-        if "dir_info" in installed_from:
+        if "dir_info" in _installed_from():
             raise SystemExit(
                 "this unreel was installed from a folder, so its commit is unknown: install it as the README says"
             )
-        build = installed_from["vcs_info"]["commit_id"][:12] if "vcs_info" in installed_from else ""
+        build = git_commit() or ""
     return f"{package.version}+{build}" if build else package.version
 
 

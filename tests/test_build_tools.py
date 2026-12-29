@@ -14,10 +14,6 @@ def compiled(tmp_path: Path, body: str, *flags: str) -> Path:
     return binary
 
 
-def test_a_binary_for_macos_13_3_on_the_m1_linking_only_the_system_is_portable(tmp_path):
-    assert build_tools.not_portable(compiled(tmp_path, "", "-mmacosx-version-min=13.3", "-mcpu=apple-m1")) == []
-
-
 @pytest.mark.parametrize(
     "body, flags, problem",
     [

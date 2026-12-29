@@ -1,7 +1,9 @@
 # Use unreel
 
-Every command prints JSON, for you or your agent. Your agent can call the
-same through its MCP tools: see [Set up unreel](setup/README.md).
+Commands print JSON, for you or your agent, but `setup`, `update` and
+`uninstall`, which print plain lines, and `log --of door` and
+`log --of funnel`, which print those programs' own text. Your agent can call
+the same through its MCP tools: see [Set up unreel](setup/README.md).
 `unreel --help` lists every command, and each command's `--help` its
 options. `unreel settings` lists every setting, its default and its bounds.
 

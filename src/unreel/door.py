@@ -236,7 +236,7 @@ def serve(server: MCPServer, launchd: bool) -> None:
         by_hand = app(server, tailnet(), funnel_socket)
         listeners = [socket.create_server(TAILNET_SOCKET), by_hand_funnel_socket(funnel_socket)]
         try:
-            asyncio.run(on_demand(by_hand, listeners, BY_HAND_IDLE_S))
+            asyncio.run(OnDemand(by_hand, BY_HAND_IDLE_S).serve(sockets=listeners))
         finally:
             Path(funnel_socket).unlink()
         return
@@ -246,7 +246,7 @@ def serve(server: MCPServer, launchd: bool) -> None:
     except SystemExit as down:
         # launchd starts the job again while a connection waits unaccepted, so a door that cannot open still answers.
         gated = Starlette(routes=[Mount("/", Down(down))])
-    asyncio.run(on_demand(gated, sockets, IDLE_S))
+    asyncio.run(OnDemand(gated, IDLE_S).serve(sockets=sockets))
 
 
 def by_hand_funnel_socket(path: str) -> socket.socket:
@@ -323,7 +323,3 @@ class OnDemand(uvicorn.Server):
     async def on_tick(self, counter: int) -> bool:
         idle = not self.busy and time.monotonic() - self.last > self.idle_s  # untestable: > and >= part at one instant
         return await super().on_tick(counter) or idle
-
-
-async def on_demand(app: ASGIApp, sockets: list[socket.socket], idle_s: float) -> None:
-    await OnDemand(app, idle_s).serve(sockets=sockets)

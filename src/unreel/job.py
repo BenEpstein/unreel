@@ -70,7 +70,7 @@ def work(settings: Settings, id: str, device: str | None = None) -> None:
 def _read_machine(record: Record, read: Callable[[], dict[str, Any]]) -> dict[str, Any]:
     try:
         return read()
-    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, SystemExit) as error:
         record.events.emit("machine_read_failed", detail=f"{type(error).__name__}: {error}"[:300])
         return {}
 

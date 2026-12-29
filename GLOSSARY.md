@@ -134,7 +134,7 @@ What Apple Vision writes, unsure, for Hebrew it cannot read: Thai letters, or lo
 _Avoid_: ghost, noise
 
 **Hebrew on**:
-Saved by `setup --with-hebrew`: the Hebrew speech model and Surya are set up and used. Off by default. Then a read with Hebrew speech fails as `not_set_up`, and Hebrew seen only on screen or in the metadata leaves a gap.
+Saved by `setup --with-hebrew`: the Hebrew speech model and Surya are set up and used. Off by default. Then a read with Hebrew speech fails as `not_set_up`, and Hebrew seen only on screen, in the metadata or in a PDF page's own text leaves a gap.
 
 **Gap**:
 Something a record is missing, such as "screen not read".
@@ -178,6 +178,9 @@ One of a job's four parts, as `status` names them: `fetch`, `words`, `screen`, `
 **Tool**:
 One program a stage runs, such as yt-dlp or whisper.cpp.
 _Avoid_: step, command (that is one of unreel's own)
+
+**Child file**:
+A file of unreel's own that loads a model library, such as `surya_child.py`. It runs only as a tool, in its own process, so that its memory limit can stop the model.
 
 **Turn**:
 One job at a time on the Mac. The others wait their turn.

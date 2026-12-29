@@ -127,14 +127,17 @@ def test_log_of_the_library_door_or_funnel_reads_its_last_lines_by_the_filters_t
         (at - timedelta(hours=1), None, "request"),
         (at, None, "search"),
     ]
-    lines = [json.dumps({"ts": ts.isoformat(), "id": id, "event": event}) for ts, id, event in rows]
+    lines = [
+        json.dumps({"ts": ts.isoformat(), "id": id, "event": event, "said": "a\u2028b\x85c"}, ensure_ascii=False)
+        for ts, id, event in rows
+    ]
     settings.library_log.write_text("\n".join(lines) + "\n")
     door_setup.log_file(settings).write_text("one\ntwo\nthree\n")
 
     def logged(*filters: str) -> list[str]:
         run_cli(settings, "log", *filters)
         out: str = capsys.readouterr().out
-        return out.splitlines()
+        return out.removesuffix("\n").split("\n")
 
     assert [json.loads(line)["event"] for line in logged("--of", "library")] == ["guard", "request", "search"]
     assert [json.loads(line)["event"] for line in logged("--of", "library", "--since", "1h")] == ["request", "search"]
@@ -418,9 +421,9 @@ def test_the_caller_an_unreel_is_told_is_on_its_line(run_cli, tmp_path, monkeypa
     assert {key: line[key] for key in told} == told
 
 
-def test_a_read_names_the_record_it_made(run_cli, tmp_path, monkeypatch, capsys):
+def test_a_read_names_the_record_it_made(run_cli, tmp_path, monkeypatch, capsys, hold):
     settings = Settings(library=tmp_path / "library", tools=tmp_path / "tools")
-    monkeypatch.setattr(cli, "_start_worker", lambda *_: None)
+    monkeypatch.setattr(cli, "_start_worker", lambda record, lock, device: hold(lock))
     run_cli(settings, "https://youtu.be/abcdefghijk", "--wait", "0")
     [made] = [folder.name for folder in settings.library.iterdir() if folder.is_dir()]
     [line] = read_jsonl(audit.log_file(settings))

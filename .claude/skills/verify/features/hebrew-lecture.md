@@ -34,8 +34,6 @@ Preconditions:
 - whisper.cpp loads its model once per chunk and peaks at about 2.1 GB.
 - If the job is `done` before the kill, `lecture-resume` is not proved. Report it so. The file's id is the hash of its bytes, so a second try needs a new run: `cleanup`, `init`, `media he-lecture`.
 - The audio is about 1,278 s: about 39 s of speech at the start of each of the first 2 chunks of 600 s, silence after it, and a last chunk of that speech twice, so the kill has time to land while it is read. A tail under 30 s would join the chunk before, so `verify.py media` fails when the speech gets too short for 3 chunks.
-- Chunks are fixed at 600 s. The speech detector skips the silence, so each chunk costs Whisper about the time of its speech.
 - After the kill, whisper-cli may still run and hold the turn. The resumed worker stops it, a `guard` event with `rule` `orphan_killed`, before its turn starts. `check --event` matches names only, so look for that `rule` in the copied `log.jsonl`. That is unreel's own crash path.
 - Kill with `verify.py kill`, which confirms the pid is this record's worker. Never kill by process name.
 - This journey's chunks are mostly silence, so its first two chunks each have a `few_words` suspect mark, which its check names with `--gap`. A line that runs into the silence may have a `stretched` one: expected, but no `--gap` names it, so the check fails on it: report it with the line.
-- A record keeps its first language. A later read that names a different one is refused.

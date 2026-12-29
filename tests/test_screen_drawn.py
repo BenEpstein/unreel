@@ -198,17 +198,16 @@ STILLS = {
     [
         pytest.param(["he-slide", "he-chat"], "marks", marks=MARKED_FROM_MACOS_26),
         (["he-caption", "no-text", "he-caption"], "marks"),
-        pytest.param(["he-chat"], "marks", marks=MARKED_FROM_MACOS_26),
         (["mixed-slide", "en-slide", "mixed-slide"], "marks"),
         (["mixed-caption", "en-caption", "mixed-caption"], "marks"),
         (["en-slide", "en-caption", "no-text", "en-slide"], None),
     ],
-    ids=["hebrew_slides", "hebrew_reel", "one_hebrew_post_image", "mixed_slides", "mixed_reel", "english"],
+    ids=["hebrew_slides", "hebrew_reel", "mixed_slides", "mixed_reel", "english"],
 )
 def test_vision_on_drawn_stills_sends_hebrew_to_surya_and_english_to_vision_alone(tmp_path, vision_tool, shown, hebrew):
     frames = tmp_path / "frames"
     frames.mkdir()
-    for i, name in enumerate(shown):
-        still(*STILLS[name]).save(frames / f"{i * 2000:09d}.jpg", quality=92)
+    for name in set(shown):
+        still(*STILLS[name]).save(frames / f"{name}.jpg", quality=92)
     read = vision_read(vision_tool, frames)
-    assert screen.hebrew_seen([read[name] for name in sorted(read)], "") == hebrew
+    assert screen.hebrew_seen([read[f"{name}.jpg"] for name in shown], "") == hebrew

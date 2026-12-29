@@ -5,6 +5,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from fake_install import installed
 from packaging.version import Version
 from program import program
 
@@ -160,6 +161,17 @@ def test_update_is_refused_while_a_job_waits_its_turn(tool, tmp_path):
     turn = try_lock(machine.turn_file())
     assert turn is not None
     os.close(turn)
+
+
+def test_update_of_an_install_from_a_git_commit_is_refused_and_installs_nothing(tool, monkeypatch):
+    tool.releases.write_text(
+        json.dumps([release("v0.3.0", "unreel-0.3.0-py3-none-any.whl", "unreel-0.3.0-constraints.txt")])
+    )
+    commit = "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b"
+    installed(tool.environment, monkeypatch, {"url": "file:///src", "vcs_info": {"vcs": "git", "commit_id": commit}})
+    with pytest.raises(SystemExit, match=r"update refused: .* git commit 1a2b3c4d5e6f"):
+        update.update()
+    assert not tool.uv_said.exists()
 
 
 def test_update_from_a_checkout_is_refused(tmp_path, monkeypatch):

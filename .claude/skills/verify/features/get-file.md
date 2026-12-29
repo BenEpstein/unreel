@@ -32,4 +32,3 @@ Preconditions:
 - The id of a file is the hash of its bytes, so `media` made again gives a new id only when `say`, the card or ffmpeg make other bytes. A second read of the same bytes prints the same record, and its `request` in the record log has `decision` `already_done`.
 - `metadata.path` and the record's `source` are the path as resolved: `/private/var/...` where `media` printed `/var/...`.
 - The speech is a synthetic voice. Whisper hears it well, but a check on a single short word is fragile: check content words.
-- `metadata.json` for a file holds `title`, `path`, `bytes`, `source_type` `file`, `duration`, `transcript` and `screen`, and no site metadata.

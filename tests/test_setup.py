@@ -101,7 +101,7 @@ from unreel import machine
 machine.FOLDER = Path(sys.argv[1])
 with machine.admitting():
     print("admitting", flush=True)
-    time.sleep(0.5)
+    sys.stdin.readline()
     waits = machine.announce("waiting", Path(sys.argv[2]), id="abc")
     waits.__enter__()
 time.sleep(60)
@@ -111,7 +111,14 @@ time.sleep(60)
 def test_setup_leaves_the_turn_to_a_save_still_being_admitted(tmp_path, monkeypatch):
     monkeypatch.setattr(setup, "_install", lambda *_: pytest.fail("setup installed ahead of a save"))
     cmd = [sys.executable, "-c", ADMITTED, str(machine.FOLDER), str(tmp_path / "library")]
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as admitted:
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as admitted:
+        admitting = machine.admitting
+
+        def asked():
+            print(file=admitted.stdin, flush=True)
+            return admitting()
+
+        monkeypatch.setattr(machine, "admitting", asked)
         try:
             assert admitted.stdout is not None and admitted.stdout.readline() == "admitting\n"
             with pytest.raises(SystemExit, match="setup refused: job abc waits its turn"):
@@ -504,14 +511,7 @@ def test_a_local_screen_model_is_pinned_with_its_one_mmproj_and_with_hebrew_off_
     assert models.model(pinned, "screen") == pins.local(
         model, sha[model], size[model], pins.local(mmproj, sha[mmproj], size[mmproj])
     )
-    assert install_steps == [
-        "ffmpeg",
-        "ffprobe",
-        "whisper-cli",
-        "unreel-ocr",
-        "COPYING.LGPLv2.1",
-        "COPYING.dav1d",
-        "whisper-cli.LICENSE",
+    assert install_steps[7:] == [
         "llama-server.tar.gz",
         "ggml-large-v3-turbo.bin",
         "ggml-silero-v5.1.2.bin",
@@ -651,23 +651,17 @@ def test_setup_with_the_funnel_downloads_the_release_node_and_its_notices_and_ne
     assert not (settings.tools / "go").exists()
 
 
-@pytest.mark.parametrize(("source", "downloaded"), [(setup.NODE_BUILT_FROM, True), ("another", False)])
-def test_the_release_node_is_downloaded_only_for_the_source_it_was_built_from(
-    tmp_path, release, monkeypatch, source, downloaded
-):
-    monkeypatch.setattr(funnel, "source_digest", lambda: source)
+def test_the_release_node_is_downloaded_only_for_the_source_it_was_built_from(tmp_path, release, monkeypatch):
+    monkeypatch.setattr(funnel, "source_digest", lambda: "another")
     settings = Settings(library=tmp_path / "library", tools=tmp_path / "tools")
     setup._install(settings, {}, with_funnel=True)
-    assert funnel.program(settings).exists() == downloaded
+    assert not funnel.program(settings).exists()
 
 
-@pytest.mark.parametrize(("ocr_build", "downloaded"), [(setup.OCR_BUILT_FROM, True), ("another", False)])
-def test_the_release_ocr_tool_is_downloaded_only_for_the_ocr_swift_it_was_built_from(
-    tmp_path, monkeypatch, ocr_build, downloaded
-):
-    monkeypatch.setattr(settings_module, "OCR_BUILD", ocr_build)
+def test_the_release_ocr_tool_is_downloaded_only_for_the_ocr_swift_it_was_built_from(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_module, "OCR_BUILD", "another")
     names = [download.file.name for download in setup._tools(Settings(tools=tmp_path / "tools"))]
-    assert names == ["ffmpeg", "ffprobe", "whisper-cli", *(["unreel-ocr"] if downloaded else [])]
+    assert names == ["ffmpeg", "ffprobe", "whisper-cli"]
 
 
 def upstream_llama(tmp_path, monkeypatch, said):

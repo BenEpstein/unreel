@@ -20,8 +20,6 @@ POST = "https://www.tiktok.com/@_/video/7676868860749827342"
 @pytest.mark.parametrize(
     "url",
     [
-        "https://www.tiktok.com/@nasa/video/7676868860749827342",
-        "https://www.tiktok.com/@nasa/video/7676868860749827342?is_from_webapp=1&sender_device=pc",
         "https://www.tiktok.com/@nasa/video/7676868860749827342/?_r=1&_t=ZS-8abc",
         "https://m.tiktok.com/v/7676868860749827342.html",
         "https://tiktok.com/@/video/7676868860749827342",

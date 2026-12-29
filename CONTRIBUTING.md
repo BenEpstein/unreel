@@ -43,10 +43,6 @@ No test needs a model.
 same library as your installed `unreel`, so point it at a scratch library
 with `UNREEL_SETTINGS=<file>` (`unreel settings --help`).
 
-`scripts/build_tools.py` builds ffmpeg and ffprobe from FFmpeg's pinned release
-with only what unreel uses: [docs/licences.md](docs/licences.md#ffmpeg) says
-what that is and what its licence asks.
-
 ## Prove it works
 
 A change works when the real command does it on a real Mac, with the real

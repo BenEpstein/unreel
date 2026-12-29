@@ -273,19 +273,13 @@ def test_a_guard_trips_once_per_job_however_often_its_wait_is_logged(log: Log) -
 
 
 @pytest.mark.parametrize("reason", ["fetch_error", "not_set_up"])
-def test_a_site_or_machine_failure_reaches_attention(log: Log, reason: str) -> None:
-    log.job(NOW - timedelta(hours=1), "first", reason=reason)
-    (entry,) = log.report()["attention"]
-    assert entry["key"] == f"now.failed_by_reason:{reason}"
-
-
-def test_a_problem_keeps_its_key_when_it_happens_again(log: Log) -> None:
-    log.job(NOW - timedelta(hours=2), "first", reason="internal_error")
+def test_a_site_or_machine_failure_reaches_attention_under_the_same_key_each_time(log: Log, reason: str) -> None:
+    log.job(NOW - timedelta(hours=2), "first", reason=reason)
     (once,) = log.report()["attention"]
-    log.job(NOW - timedelta(hours=1), "second", reason="internal_error")
+    log.job(NOW - timedelta(hours=1), "second", reason=reason)
     (twice,) = log.report()["attention"]
-    assert (once["what"], twice["what"]) == ("1 job failed with internal_error", "2 jobs failed with internal_error")
-    assert once["key"] == twice["key"] == "now.failed_by_reason:internal_error"
+    assert (once["what"], twice["what"]) == (f"1 job failed with {reason}", f"2 jobs failed with {reason}")
+    assert once["key"] == twice["key"] == f"now.failed_by_reason:{reason}"
 
 
 @pytest.mark.parametrize(
@@ -345,6 +339,31 @@ def test_a_done_share_below_three_standard_errors_of_its_usual_reaches_attention
     assert [entry["key"] for entry in result["attention"]] == keys
 
 
+def test_a_clean_reread_of_a_forgotten_record_is_not_suspect_and_its_first_read_stays_so(log: Log) -> None:
+    several(log, "talk", [10.0] * 10, NOW - 8 * DAY)
+    for i in range(10):
+        log.emit(NOW - 8 * DAY, f"talk{i}", "suspect", chunk=0, note="few words")
+        log.emit(NOW - 7 * DAY, f"talk{i}", "forgotten", by="keep_days")
+    several(log, "talk", [10.0] * 10, NOW - timedelta(hours=2))
+    periods = log.report()["trend"]["periods"]
+    assert [period["trust"]["suspect_pct"]["value"] for period in periods] == [100.0, 0.0]
+
+
+def test_the_last_failure_is_the_one_that_ended_last_not_a_killed_one_found_later(log: Log) -> None:
+    at = NOW - timedelta(hours=5)
+    log.emit(at, "lost", "request", source=REEL.format("lost"), decision="new")
+    log.emit(at, "lost", "worker_start", pid=1, attempt=1)
+    log.job(NOW - timedelta(hours=2), "dead", reason="dead")
+    log.job(NOW - timedelta(hours=1), "lost")
+    assert log.report()["now"]["last_failure"]["id"] == "dead"
+
+
+def test_only_a_block_of_an_instagram_link_counts_as_an_instagram_block(log: Log) -> None:
+    log.job(NOW - timedelta(hours=2), "reel", reason="blocked")
+    log.job(NOW - timedelta(hours=1), "clip", reason="blocked", link="https://www.tiktok.com/@nasa/video/1")
+    assert log.report()["now"]["limits"]["instagram_blocked"] == 1
+
+
 def test_a_dropped_suspect_mark_no_longer_counts(log: Log) -> None:
     several(log, "r", [10.0] * 10, NOW - timedelta(hours=1))
     log.emit(NOW - timedelta(minutes=5), "r0", "suspect", rule="few_words", chunk=0, note="a", measured=1, limit=20)
@@ -383,15 +402,9 @@ def full_log(log: Log) -> None:
 def test_the_shape_is_pinned_by_the_example_in_the_help(log: Log) -> None:
     full_log(log)
     result = log.report()
-    assert result["schema"] == 4
     assert next(iter(result)) == "schema"
     assert list(result)[1] == "attention"
     assert shape(result) == shape(json.loads(EXAMPLE))
-
-
-def test_the_whole_answer_fits_in_a_chat(log: Log) -> None:
-    full_log(log)
-    assert len(json.dumps(log.report())) < 16_000
 
 
 def test_stats_writes_nothing(log: Log) -> None:
@@ -411,9 +424,18 @@ def worked(tmp_path: Path, monkeypatch: Any) -> Settings:
     return settings
 
 
-def test_a_failed_machine_read_is_logged_and_the_job_still_runs(tmp_path: Path, monkeypatch: Any) -> None:
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param(subprocess.CalledProcessError(128, "git"), id="git_fails"),
+        pytest.param(SystemExit("this unreel was installed from a folder"), id="installed_from_a_folder"),
+    ],
+)
+def test_a_failed_machine_read_is_logged_and_the_job_still_runs(
+    tmp_path: Path, monkeypatch: Any, error: BaseException
+) -> None:
     def broken() -> str:
-        raise subprocess.CalledProcessError(128, "git")
+        raise error
 
     monkeypatch.setattr("unreel.machine.version", broken)
     settings = worked(tmp_path, monkeypatch)

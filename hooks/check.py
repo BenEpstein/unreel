@@ -94,7 +94,7 @@ def run(
 
 
 def git(*args: str) -> str:
-    return run(["/usr/bin/git", *args]).stdout.strip()
+    return run(["git", *args]).stdout.strip()
 
 
 def load(file: Path) -> Any:
@@ -125,7 +125,6 @@ class Context(NamedTuple):
 
 class Step(TypedDict):
     ok: bool
-    wall_s: float
     last: str
     failed: list[str]
     seed: NotRequired[int]
@@ -173,7 +172,7 @@ def context(commit: str) -> Context:
     base = git("merge-base", commit, "origin/main")
     if base == commit:
         base = git("rev-parse", f"{commit}^")
-    changed = run(["/usr/bin/git", "diff", "-z", "--name-only", "--no-renames", base, commit]).stdout.split("\0")
+    changed = run(["git", "diff", "-z", "--name-only", "--no-renames", base, commit]).stdout.split("\0")
     paths = tuple(path for path in changed if areas_of(path))
     owed = tuple(area for area in OWES if any(area in areas_of(path) for path in paths))
     baseline = json.loads(git("show", f"{base}:{BASELINE_FILE}"))
@@ -185,12 +184,12 @@ def still_checked_out(c: Context) -> None:
         raise SystemExit(f"check: the checkout moved from {c.commit} to {head} during the run. Run again")
 
 
-def fast_file(c: Context) -> Path:
-    return FOLDER / "fast" / f"{c.tree}.json"
+def fast_file(tree: str) -> Path:
+    return FOLDER / "fast" / f"{tree}.json"
 
 
 def owed_diff(c: Context) -> str:
-    return run(["/usr/bin/git", "diff", "--full-index", "--no-renames", c.base, c.commit, "--", *c.paths]).stdout
+    return run(["git", "diff", "--full-index", "--no-renames", c.base, c.commit, "--", *c.paths]).stdout
 
 
 def real_file(c: Context) -> Path:
@@ -202,7 +201,6 @@ def commit_file(commit: str) -> Path:
 
 
 def step(command: list[str], cwd: Path | None = None) -> Step:
-    began = time.monotonic()
     done = run(list(command), check=False, cwd=cwd)
     out = (done.stdout + done.stderr).strip()
     if not 0 <= done.returncode <= 128:
@@ -212,7 +210,6 @@ def step(command: list[str], cwd: Path | None = None) -> Step:
     summary = out.rpartition(" short test summary info ")[2]
     ran: Step = {
         "ok": done.returncode == 0,
-        "wall_s": wall(began),
         "last": out.splitlines()[-1] if out else "",
         "failed": [hit[1] for line in summary.splitlines() if (hit := FAILED_TEST.match(line))],
     }
@@ -261,12 +258,12 @@ def reused(what: str, at: str) -> None:
 
 
 def fast_result(c: Context, rerun: str | None) -> Fast:
-    found: Fast | None = load(fast_file(c))
+    found: Fast | None = load(fast_file(c.tree))
     if found and not rerun:
         reused("fast tests", found["at"])
         return found
     fast = fast_tests(clone_at(c.commit), rerun)
-    keep(fast_file(c), fast)
+    keep(fast_file(c.tree), fast)
     return fast
 
 
@@ -296,9 +293,7 @@ def tested_the_change(real: Real) -> bool:
 
 
 def output_shape(commit: str, checkout: Path) -> str:
-    objects = [
-        git("-C", str(checkout), "rev-parse", f"{commit}:{path}") for path in (MODEL_AREA.rstrip("/"), *MODEL_FILES)
-    ]
+    objects = [git("-C", str(checkout), "rev-parse", f"{commit}:{path}") for path in (MODEL_AREA, *MODEL_FILES)]
     return benchmark.sha(" ".join([*objects, *MODEL_RUN_FILES, *real_runs.machine_key()]).encode())
 
 
@@ -624,7 +619,7 @@ def push() -> int:
     try:
         # A push never waits for the Mac, and runs no real run: it reads a kept one or names `check.py prove`.
         c = context(checked_out())
-        if fast_file(c).exists():
+        if fast_file(c.tree).exists():
             save(c, fast_result(c, None), load(real_file(c)) if c.owed else None)
         else:
             for name in SHOWN_BY_THE_PUSH:
@@ -667,9 +662,15 @@ def main_check(checkout: Path, rerun: str | None) -> int:
         reused("check of main", done["at"])
         print(done["said"])
         return 0 if done["state"] == "Green" else 1
-    at, began = now(), time.monotonic()
+    at = now()
     with check_lock():
-        v = checked_main(checkout, head, shape)
+        fast: Fast | None = load(fast_file(there("rev-parse", "HEAD^{tree}")))
+        if rerun or not fast or fast_verdict(fast).worse:
+            fast = fast_tests(checkout)
+        else:
+            reused("fast tests", fast["at"])
+            fast["steps"]["sync"] = step(["uv", "sync", "--locked"], checkout)
+        v = checked_main(checkout, head, shape, fast)
     installs = v.state == "Green"
     if installs:
         install(checkout, head, v)
@@ -678,14 +679,14 @@ def main_check(checkout: Path, rerun: str | None) -> int:
     if v.state != "Green":
         kept_theirs = "" if installs else "Your agents keep the unreel they had. "
         said += f"\n\n{kept_theirs}If main broke, open a revert PR of the merge before `{head[:7]}`."
-    keep(file, {"at": at, "state": v.state, "said": said, "wall_s": wall(began), "rerun": rerun})
     print(said)
     set_status(head, v.status, v.headline)
+    keep(file, {"at": at, "state": v.state, "said": said, "rerun": rerun})
     return 0 if v.state == "Green" else 1
 
 
-def checked_main(checkout: Path, head: str, shape: str) -> Verdict:
-    v = fast_verdict(fast_tests(checkout))
+def checked_main(checkout: Path, head: str, shape: str, fast: Fast) -> Verdict:
+    v = fast_verdict(fast)
     if v.worse:
         return v
     baseline = read_json(checkout / BASELINE_FILE)

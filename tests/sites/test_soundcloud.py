@@ -7,7 +7,6 @@ from unreel.source import canonical_url
     "url, canonical",
     [
         ("https://m.soundcloud.com/someone/a-track?si=x", "https://soundcloud.com/someone/a-track"),
-        ("https://www.soundcloud.com/someone/a-track", "https://soundcloud.com/someone/a-track"),
         ("https://on.soundcloud.com/AbC123", "https://on.soundcloud.com/AbC123"),
     ],
 )

@@ -249,6 +249,24 @@ class Record:
             shutil.rmtree(self.scratch)
         return self.update(state="failed", error=error)
 
+    def crash(self) -> Status:
+        log = self.worker_log
+        said = log.read_text(errors="replace").strip()[-300:] if log.exists() else ""
+        return self.fail(
+            Failure("crashed", f"the worker died. worker.log ends with: {said}" if said else "the worker died")
+        )
+
+    def fail_if_worker_died(self) -> Status | None:
+        status = self.status()
+        if status is None or status["state"] != "running" or (lock := try_lock(self.lock_file)) is None:
+            return status
+        try:
+            status = self.status()
+            assert status is not None
+            return self.crash() if status["state"] == "running" else status
+        finally:
+            os.close(lock)
+
     def _restore_before_reread(self, before: dict[str, Any], failure: Failure) -> Status:
         self.events.emit("reread_failed", reason=failure.reason, detail=failure.detail)
         write_json(self.metadata_file, before["metadata"])
@@ -257,35 +275,45 @@ class Record:
         gaps = [*before["gaps"], f"{SCREEN_NOT_READ} again, {failure.reason}: {failure.detail}"]
         return self.update(state="done", stage="record", progress=None, screen=before["screen"], gaps=gaps, reread=None)
 
+    def _content(self) -> tuple[Path, ...]:
+        return self.metadata_file, self.transcript_file, self.screen_file, self.pictures, self.chunks, self.scratch
+
+    def is_forgotten(self, status: Status) -> bool:
+        return status["state"] == "forgotten" and not any(path.exists() for path in self._content())
+
+    def delete_content(self) -> None:
+        flags = self.settings.flags_file
+        with held(self.settings.flags_lock):
+            rows = read_jsonl(flags) if flags.exists() else []
+            if (others := [row for row in rows if row["id"] != self.id]) != rows:
+                write_jsonl(flags, others)
+        for path in self._content():
+            if path.is_dir():
+                shutil.rmtree(path)
+            else:
+                path.unlink(missing_ok=True)
+
     def forget(self, by: Forgetter, read_before: float | None = None) -> Forgetting:
         if (lock := try_lock(self.lock_file)) is None:
             return "busy"
         try:
             status = self.status()
             assert status is not None
-            if status["state"] == "forgotten" or (
-                read_before is not None and self.read_stamp.stat().st_mtime >= read_before
-            ):
+            if self.is_forgotten(status):
+                return "kept"
+            cut_short = status["state"] == "forgotten"
+            if not cut_short and read_before is not None and self.read_stamp.stat().st_mtime >= read_before:
                 return "kept"
             kept = {key: status[key] for key in KEPT_WHEN_FORGOTTEN}
             write_json(self.status_file, kept | {"state": "forgotten", "progress": None, "gaps": []})
-            for file in (self.metadata_file, self.transcript_file, self.screen_file):
-                file.unlink(missing_ok=True)
-            for folder in (self.pictures, self.chunks, self.scratch):
-                if folder.exists():
-                    shutil.rmtree(folder)
-            flags = self.settings.flags_file
-            with held(self.settings.flags_lock):
-                rows = read_jsonl(flags) if flags.exists() else []
-                if (others := [row for row in rows if row["id"] != self.id]) != rows:
-                    write_jsonl(flags, others)
+            self.delete_content()
             self.events.emit("forgotten", by=by)
             return "forgot"
         finally:
             os.close(lock)
 
     def view(self) -> dict[str, Any]:
-        status = self.status()
+        status = self.fail_if_worker_died()
         assert status is not None
         return {
             "id": self.id,
@@ -340,6 +368,8 @@ def admit(
             "gaps": [],
         }
     refuse_change(status, lang, metadata or {})
+    if status["state"] == "running":
+        return "crashed", None
     if reread_screen:
         if status["state"] != "done":
             raise SystemExit(f"{status['id']} is {status['state']}: --reread-screen is for a finished record")
@@ -355,8 +385,6 @@ def admit(
         }
     if status["state"] == "done":
         return "already_done", None
-    if status["state"] == "running":
-        return "crashed", None
     return "retry", {
         **status,
         **queued,
@@ -372,9 +400,9 @@ def records(settings: Settings) -> Iterator[Record]:
             yield Record(settings, folder.name)
 
 
-def remembered(settings: Settings) -> Iterator[Record]:
+def not_forgotten(settings: Settings) -> Iterator[Record]:
     for record in records(settings):
-        if (status := record.status()) is not None and status["state"] != "forgotten":
+        if (status := record.status()) is not None and not record.is_forgotten(status):
             yield record
 
 
@@ -383,7 +411,7 @@ def forget_unread(settings: Settings) -> list[str]:
         return []
     oldest = time.time() - settings.keep_days * DAY_S
     forgot = []
-    for record in remembered(settings):
+    for record in not_forgotten(settings):
         if not record.read_stamp.exists():
             record.read_stamp.touch()
         elif record.forget("keep_days", read_before=oldest) == "forgot":

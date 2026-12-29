@@ -1,6 +1,6 @@
+import fcntl
 import json
 import os
-import threading
 import time
 from pathlib import Path
 
@@ -10,7 +10,7 @@ from fake_home import MADE
 from unreel import cli, job
 from unreel.settings import Settings
 from unreel.source import source_for
-from unreel.store import DAY_S, Record, forget_unread, held, is_locked, read_jsonl, try_lock
+from unreel.store import DAY_S, Record, forget_unread, is_locked, read_jsonl, try_lock
 
 LINK = "https://example.com/talk"
 
@@ -86,6 +86,35 @@ def test_a_record_not_read_for_keep_days_keeps_only_its_history_and_loses_its_fl
     assert not is_locked(gone.lock_file)
 
 
+@pytest.fixture(params=["write_jsonl", "shutil.rmtree"], ids=["at_the_flags", "at_the_pictures"])
+def cut_short(tmp_path, monkeypatch, request):
+    def killed(*_: object) -> None:
+        raise KeyboardInterrupt
+
+    record = made(Settings(library=tmp_path / "library", keep_days=3), source_for(LINK).id, 0)
+    with monkeypatch.context() as cut, pytest.raises(KeyboardInterrupt):
+        cut.setattr(f"unreel.store.{request.param}", killed)
+        record.forget("forget")
+    return record
+
+
+def test_a_forget_cut_short_is_finished_by_the_next_one(cut_short):
+    settings = cut_short.settings
+    assert forget_unread(settings) == [cut_short.id]
+    assert sorted(path.name for path in cut_short.folder.iterdir()) == [".lock", ".read", "log.jsonl", "status.json"]
+    assert read_jsonl(settings.flags_file) == []
+    assert forget_unread(settings) == []
+
+
+def test_a_new_read_after_a_forget_cut_short_starts_with_none_of_the_old_text(cut_short, monkeypatch):
+    monkeypatch.setattr(cli, "_start_worker", lambda *_: None)
+    cli.request(cut_short.settings, LINK, "he")
+    status = cut_short.status()
+    assert (status["state"], status["lang"]) == ("running", "he")
+    assert sorted(path.name for path in cut_short.folder.iterdir()) == [".lock", ".read", "log.jsonl", "status.json"]
+    assert read_jsonl(cut_short.settings.flags_file) == []
+
+
 def test_forever_forgets_nothing_however_old(tmp_path):
     settings = Settings(library=tmp_path, keep_days="forever")
     record = made(settings, "old", 10_000)
@@ -132,12 +161,9 @@ def test_a_read_waits_while_a_forget_holds_the_record_then_reads_it_again(tmp_pa
     record = made(settings, source_for(LINK).id, 0)
     lock = try_lock(record.lock_file)
     assert lock is not None
-    asked = threading.Thread(target=cli.request, args=(settings, LINK, None))
-    asked.start()
-    asked.join(0.3)
-    assert asked.is_alive()
-    os.close(lock)
-    asked.join(5)
+    monkeypatch.setattr(cli, "sleep", lambda _: os.close(lock))
+    cli.request(settings, LINK, None)
+    assert not is_locked(record.lock_file)
     [request] = [row for row in read_jsonl(record.events.record_file) if row["event"] == "request"]
     assert request["decision"] == "already_done"
 
@@ -149,16 +175,23 @@ def test_a_read_waits_while_a_forget_holds_the_record_then_reads_it_again(tmp_pa
         pytest.param(lambda settings, record: record.forget("forget"), id="forget"),
     ],
 )
-def test_a_flag_and_a_forget_wait_for_each_other_on_the_flags(tmp_path, call):
+def test_a_flag_and_a_forget_wait_for_each_other_on_the_flags(tmp_path, monkeypatch, call):
     settings = Settings(library=tmp_path)
     record = made(settings, "one", 0)
-    with held(settings.flags_lock):
-        asked = threading.Thread(target=call, args=(settings, record))
-        asked.start()
-        asked.join(0.3)
-        assert asked.is_alive()
-    asked.join(5)
-    assert not asked.is_alive()
+    lock = try_lock(settings.flags_lock)
+    assert lock is not None
+    flock = fcntl.flock
+
+    def released_once_asked(fd, how):
+        if how == fcntl.LOCK_EX:
+            with pytest.raises(BlockingIOError):
+                flock(fd, how | fcntl.LOCK_NB)
+            os.close(lock)
+        flock(fd, how)
+
+    monkeypatch.setattr(fcntl, "flock", released_once_asked)
+    call(settings, record)
+    assert not is_locked(settings.flags_lock)
 
 
 def test_a_record_forgotten_by_the_next_job_is_read_again_from_its_link(home, tmp_path):

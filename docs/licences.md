@@ -46,7 +46,7 @@ and `ffprobe`. `setup` downloads each of these beside its tool.
 | `whisper-cli` | unreel's tools release, built from [whisper.cpp](https://github.com/ggml-org/whisper.cpp) at commit `5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec` | MIT |
 | the Vision OCR tool | unreel's tools release, built from [src/unreel/model/ocr.swift](../src/unreel/model/ocr.swift) in this repo, on macOS's own Vision framework | MIT |
 | `unreel-funnel`, only with `--funnel` | unreel's tools release, built with Go 1.27.4 from [src/unreel/funnel_go/](../src/unreel/funnel_go/) in this repo, on [tailscale.com](https://github.com/tailscale/tailscale) v1.106.3 and the modules in [go.sum](../src/unreel/funnel_go/go.sum) | MIT, with Go's and each module's own notices, tailscale.com's BSD 3-Clause among them, in `unreel-funnel.LICENSE` |
-| `llama-server`, only with `--with-hebrew` | [llama.cpp](https://github.com/ggml-org/llama.cpp)'s own release `b12662` for macOS arm64, its `LICENSE` inside | MIT |
+| `llama-server`, only with `--with-hebrew` or a `--screen-model` that names a Surya model | [llama.cpp](https://github.com/ggml-org/llama.cpp)'s own release `b12662` for macOS arm64, its `LICENSE` inside | MIT |
 
 ## What installs with unreel
 
@@ -169,8 +169,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    `DAV1D_SOURCE_SHA256`, in `scripts/build_tools.py` move to the new
    release, its signature checked first.
 2. CI builds the tools again and uploads them, with that source and its
-   licence, to a new release, `tools-2` and on. `TOOLS_RELEASE` and the two
-   hashes in `_tools` in `src/unreel/setup.py` take what CI printed.
+   licence, to a new release, `tools-2` and on. `TOOLS_RELEASE` in
+   `src/unreel/setup.py` moves to it, and with it the hash and size of every
+   file `setup` takes from it, as CI printed them: `whisper-cli`, the OCR
+   tool, the Funnel node and the licences too, not only `ffmpeg` and
+   `ffprobe`, since each release is built whole.
 3. A new release of unreel carries the new pins. `unreel update` installs it
    and runs `setup`, which finds the files' hashes changed and downloads the
    new `ffmpeg` and `ffprobe`.

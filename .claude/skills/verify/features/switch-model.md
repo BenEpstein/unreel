@@ -43,6 +43,4 @@ Preconditions: a run is open. `init` gave it a scratch tools folder, the live to
 ## Gotchas
 
 - The screen steps need Hebrew set up on the live tools folder: they reuse its linked Surya files and `llama-server`, so the switch downloads nothing. A bare `datalab-to/surya-ocr-2.5-gguf/surya-2.5.gguf` pins the repo's newest commit, another than the default's, and downloads 1.4 GB.
-- The scratch tools folder links the live default models at their pinned paths. A live tools folder set up by an unreel before #348 has them by other names: `doctor` names each one missing, and `check.py main`'s setup of a main with #348 fetches them.
-- `setup` through `verify.py unreel` never takes `--tailscale`, `--funnel` or their `--no-` forms: they act on the Mac's own launchd services whatever the settings say.
 - The forget step is what makes the second read hear the words again: the file's bytes are the same, so it is the same record. `forget` takes the id: the path `media` printed is not the one the record keeps, `/private/var/...`.

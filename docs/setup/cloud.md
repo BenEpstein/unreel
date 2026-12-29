@@ -75,8 +75,8 @@ logged in to Tailscale as the login in `tagOwners`, and choose Connect:
 $ unreel setup --tailscale --funnel
 disk: 2 to download, 27.8 MB, and 118.7 GB free
 ...
-bin/unreel-funnel: downloading 27.7 MB from https://github.com/BenEpstein/unreel/releases/download/tools-1/unreel-funnel
-bin/unreel-funnel.LICENSE: downloading 0.1 MB from https://github.com/BenEpstein/unreel/releases/download/tools-1/unreel-funnel.LICENSE
+unreel-funnel: downloading 27.7 MB from https://github.com/BenEpstein/unreel/releases/download/tools-1/unreel-funnel
+unreel-funnel.LICENSE: downloading 0.1 MB from https://github.com/BenEpstein/unreel/releases/download/tools-1/unreel-funnel.LICENSE
 ready. tools: /Users/you/.local/share/unreel  library: /Users/you/.local/share/unreel/library  command: /Users/you/.local/bin/unreel
 {"recheck": {...}}
 funnel: the tailnet policy, at https://login.tailscale.com/admin/acls/file, needs these merged into what it has:

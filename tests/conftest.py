@@ -6,6 +6,7 @@ import signal
 import sys
 import time
 import zlib
+from functools import partial
 from itertools import groupby
 from pathlib import Path
 from types import SimpleNamespace
@@ -292,3 +293,9 @@ def page(loopback, net, monkeypatch):
         return SimpleNamespace(failure=caught.value, tried=net.tried(), paced=paced, read_links=read_links)
 
     return read
+
+
+@pytest.fixture
+def hold(request):
+    """Holds a record's lock to the test's end, as the worker of a fake `_start_worker` would while it lives."""
+    return lambda lock: request.addfinalizer(partial(os.close, os.dup(lock)))
