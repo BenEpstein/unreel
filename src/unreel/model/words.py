@@ -19,15 +19,14 @@ DUPLICATE_MIN_WORDS = 8
 DUPLICATE_MOST_WORDS_PER_S = 10
 DUPLICATE_SAME_SHARE = 0.5
 DUPLICATE_SLACK_WORDS = 5
-# ffmpeg picks a reader by the file's bytes, not its name, from hundreds, so it may open only these kinds.
+# ffmpeg picks a reader by the file's bytes, not its name, from hundreds.
 KINDS = "mov,matroska,ogg,mp3,wav,aiff,flac,aac,mpegts"
 ONLY_KINDS = ["-format_whitelist", KINDS]
 NOT_A_KIND = re.compile(r"^\[([^\s@\]]+) @ 0x[0-9a-f]+\] Format not on whitelist", re.MULTILINE)
 Chunk = dict[str, Any]
 Line = dict[str, Any]
 AUDIO = "bestaudio/best"
-# A format with video, and sound unless yt-dlp says it has none. Plain `b` takes an audio only format when no format
-# has both.
+# Plain `b` takes an audio only format when no format has both.
 FROM_VIDEO = "b[vcodec!=?none]"
 
 
@@ -48,8 +47,7 @@ def caption_track(found: dict[str, Any], lang: str | None) -> tuple[str, bool] |
     for code in sorted(codes):
         if f"{code}-orig" in automatic:
             return f"{code}-orig", True
-    # Automatic tracks without the -orig suffix can be machine translations, so they are
-    # used only when yt-dlp labels no original track.
+    # Automatic tracks without the -orig suffix can be machine translations.
     if not any(key.endswith("-orig") for key in automatic):
         for code in sorted(codes):
             if code in automatic:
@@ -83,7 +81,6 @@ def probe(job: Job, media: Path, scratch: Path) -> Probe:
 
 
 def refuse_too_long(job: Job, duration: float, what: str) -> None:
-    """The length is what the file or the site says, and a crafted file can say trillions of seconds."""
     if duration > (most := job.settings.max_duration_s):
         raise Failure("too_large", f"{what} says it lasts {duration:.0f} s, over {most} s")
 

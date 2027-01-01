@@ -189,7 +189,6 @@ def use_benchmark_library(settings: Settings, other_models: dict[pins.Role, str]
             models.model(library, role)
         except Failure as failure:
             raise SystemExit(f"--model {role}: {failure.detail}. A benchmark run never sets a model up") from None
-    # Checkouts on older code share this folder and write their own names into it, so each run starts it empty.
     while held := [record.id for record in records(library) if is_locked(record.lock_file)]:
         print(f"waiting: the worker of an earlier benchmark run still holds {held[0]}", flush=True)
         sleep(5)
@@ -343,8 +342,6 @@ def _screen(file: Path) -> Screen:
 
 
 def most_at_once_mb(tools: list[dict[str, Any]]) -> int | None:
-    """A tool's start is its end less its wall time, each rounded, so two tools a thread ran back to back can seem to
-    overlap by a few ms: each thread, named by the event's `stage`, counts one tool at a time."""
     spans = []
     for tool in tools:
         end = datetime.fromisoformat(tool["ts"]).timestamp()

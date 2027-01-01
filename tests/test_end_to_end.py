@@ -1,5 +1,3 @@
-"""The real `unreel` command end to end, once per link kind on its recording and once for a file."""
-
 import json
 from itertools import groupby
 
@@ -85,7 +83,6 @@ def test_a_recorded_link_gives_back_what_its_kind_must(home, name):
     items = [1] if want.source_type in ("image", "pdf") else list(range(1, len(want.items) + 1))
     if items:
         assert [line["item"] for line in shown["screen_text"]] == items
-        # A PDF page with its own text is read from it, and keeps no picture.
         kept = [picture["item"] for picture in shown["pictures"]]
         assert [item for item, _ in groupby(kept)] == ([] if want.source_type == "pdf" else items)
         stills = [n for n in items if n not in played]

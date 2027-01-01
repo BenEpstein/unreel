@@ -42,7 +42,6 @@ def uninstall(settings: Settings, with_library: bool) -> None:
     if uv is None:
         print(f"command: kept, this unreel runs from {tool}, not a uv tool install")
         return
-    # UV_TOOL_DIR names the folder this install is in, whatever the caller's shell says.
     done = subprocess.run([uv, "tool", "uninstall", tool.name], env={**os.environ, "UV_TOOL_DIR": str(tool.parent)})
     if done.returncode:
         raise SystemExit(

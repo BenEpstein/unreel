@@ -1,5 +1,4 @@
-"""macOS checks a file the first time it runs as a program, for seconds under load, and remembers the file, not its
-text: a link to a checked file runs at once, and a new file with the same text is checked again."""
+"""macOS checks a file the first time it runs as a program, for seconds, and remembers the file, not its text."""
 
 import contextlib
 import hashlib

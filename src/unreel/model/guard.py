@@ -23,9 +23,8 @@ GB = 1024 * MB
 TOOL_SLOTS = (0, 1)
 SAMPLE_S = 0.2
 
-# struct rusage_info_v4 in <sys/resource.h>: a 16 byte uuid, then uint64 fields.
-# ri_lifetime_max_phys_footprint is the 29th of them. The footprint counts Metal
-# buffers, which RSS does not.
+# struct rusage_info_v4 in <sys/resource.h>: a 16 byte uuid, then uint64 fields, the 29th of them
+# ri_lifetime_max_phys_footprint. The footprint counts Metal buffers, which RSS does not.
 _RUSAGE_INFO_V4 = 4
 _RUSAGE_WORDS = 37
 _LIFETIME_MAX_FOOTPRINT = 2 + 28
@@ -60,7 +59,7 @@ def _members(pgid: int) -> list[int]:
 def summed_peaks(pids: list[int]) -> int:
     total = 0
     for pid in pids:
-        # macOS refuses to read a setuid process such as /bin/ps. None of unreel's tools is one.
+        # macOS refuses to read a setuid process such as /bin/ps.
         with contextlib.suppress(ProcessLookupError, PermissionError):
             total += peak_footprint(pid)
     return total
@@ -120,7 +119,7 @@ def _kill_orphan(file: Path) -> dict[str, Any] | None:
     if child["boot"] != machine.boot():
         found = "written before the last boot"
     elif _still_alive(child["members"]) & set(members):
-        # A pid is not reused while a group of that id lives, so one of ours alive in the group proves it ours.
+        # A pid is not reused while a group of that id lives.
         _kill_group(group)
         found = None
     elif members:
@@ -151,7 +150,7 @@ def headroom_problem(settings: Settings) -> str | None:
 
 def _read_back(file: IO[bytes]) -> str:
     file.seek(0)
-    # Whisper can split a multibyte character across tokens, so its output is not always valid UTF-8.
+    # Whisper can split a multibyte character across tokens.
     return file.read().decode(errors="replace")
 
 
@@ -168,7 +167,6 @@ class Result:
 class _Peaks:
     lock: threading.Lock = field(default_factory=threading.Lock)
     live: dict[int, int] = field(default_factory=dict)
-    # A tool that ended beside a live one: its peak, until that one samples or ends.
     gone: dict[int, int] = field(default_factory=dict)
 
     @contextlib.contextmanager
@@ -268,7 +266,6 @@ class Job:
         tool = Path(cmd[0]).name
         began = time.monotonic()
         child = {"boot": machine.boot(), "worker": os.getpid(), "worker_started": _started(os.getpid())}
-        # A file with no name is gone the moment its last holder dies, also on a kill.
         with (
             tempfile.TemporaryFile() if secret_out else log.with_suffix(".out").open("w+b") as o,
             log.with_suffix(".err").open("w+b") as e,
@@ -295,8 +292,7 @@ class Job:
                     exit_event = select.KQ_FILTER_PROC, select.KQ_EV_ADD | select.KQ_EV_ONESHOT, select.KQ_NOTE_EXIT
                     exited_wakes.control([select.kevent(proc.pid, *exit_event)], 0)
                 except ProcessLookupError:
-                    # kqueue refuses a process once its exit has begun, before waitid can see the exit (xnu
-                    # kern_exit.c: proc_prepareexit hides it from proc_find, proc_exit makes it a zombie later).
+                    # kqueue refuses a process once its exit has begun, before waitid can see it (xnu kern_exit.c).
                     os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOWAIT)
                 leader = {"pid": proc.pid, "started": _started(proc.pid)}
                 child |= leader
@@ -307,7 +303,7 @@ class Job:
                         self.record.events.emit("guard", rule="tool_time_limit", tool=tool, limit_s=round(limit_s))
                         raise Failure("tool_timeout", f"{tool} passed its {round(limit_s)} s limit")
                     watch_says_end = watch is not None and watch()
-                    # WNOWAIT leaves the exited process readable, so a short run's peak is not lost.
+                    # WNOWAIT leaves the exited process readable.
                     exited = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
                     members = sorted(_members(proc.pid))
                     if members != recorded:
@@ -322,18 +318,15 @@ class Job:
                         ended_by_watch = True
                         break
                     if exited_wakes.control(None, 1, SAMPLE_S):
-                        # NOTE_EXIT fires before the exit is waitable, and the next sample is SAMPLE_S away.
+                        # NOTE_EXIT fires before the exit is waitable.
                         os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOWAIT)
             finally:
-                # The last sample, as the kill finds the tool: it can grow after the loop's.
                 peak = max(peak, summed_peaks(recorded))
-                # Before the wait, while the unreaped pid still names the group: what the step started dies with it.
                 _kill_group(proc.pid)
                 measured = max(measured, self.peaks.together(self.slot, peak))
                 _, waited, used = os.wait4(proc.pid, 0)
                 proc.returncode = os.waitstatus_to_exitcode(waited)
                 machine.child_file(self.slot).unlink(missing_ok=True)
-                # Over the limit is the job's failure, whatever else was ending the run: a stop hides no overlap.
                 if measured > memory_limit:
                     beside = measured != peak
                     self.record.events.emit(

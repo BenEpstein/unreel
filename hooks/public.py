@@ -1,8 +1,3 @@
-"""The public benchmark files: each fetched from a link anyone can reach, pinned by the hash of what it served.
-
-`uv run --locked python hooks/public.py` adds to the benchmark set every file of `hooks/public.json` it lacks.
-"""
-
 import shutil
 import subprocess
 import sys

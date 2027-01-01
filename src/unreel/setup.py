@@ -21,7 +21,6 @@ TOOLS_RELEASE = "https://github.com/BenEpstein/unreel/releases/download/tools-1"
 OCR_BUILT_FROM = "e5aec5c917f3eef44084b0dc09ed879888d28fe3d4d127b617ee2c8749feb8d7"
 NODE_BUILT_FROM = "e9359284e1c8f4a363e1fbf4c3c31254d9177f54ebe68b35b905075716608d13"
 LLAMA_RELEASE = "https://github.com/ggml-org/llama.cpp/releases/download/b12662/llama-b12662-bin-macos-arm64.tar.gz"
-# scripts/build_tools.py prints the hashes of the tools release.
 WHISPER_CLI_SHA256 = "c921ecda7a728298262e404860bd2f161341b58dcecc7272fa7a6e0d24d0bf95"
 WHISPER_LICENCE_SHA256 = "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
 OCR_TOOL_SHA256 = "ef423a7372c90b9c4de729f543a68ce755b39727915b7193607bc03d37ec4d2f"
@@ -30,13 +29,12 @@ NODE_LICENCE_SHA256 = "8ce678ded51d4c1a25ea33ea43c120d2e5addba27b869faacdba0a74e
 LLAMA_RELEASE_SHA256 = "766109a857b1f458c8c94908e0e7300a393c96aa927757a882a52db64b7dcd56"
 FFMPEG_SHA256 = "02361b3969891622c0ace3f00099879caea988c956e2ad2a5761342967742899"
 FFPROBE_SHA256 = "3e4f8e1b6e86bb3af6de0deb97a544dbd221e3d540928c2087161376e0e69eb3"
-# Copied unchanged from the FFmpeg and dav1d sources scripts/build_tools.py pins.
 FFMPEG_LICENCE_SHA256 = "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
 DAV1D_LICENCE_SHA256 = "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
 DOWNLOAD_STALL_S = 60
 STEP_LIMIT_S = 1800
 GO_VERSION = "go1.27.4"
-# From https://go.dev/dl/?mode=json, Go's own list of its releases and their sha256.
+# From https://go.dev/dl/?mode=json
 GO_SHA256 = "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
 GO_SIZE = 68_231_011
 
@@ -53,7 +51,6 @@ class Download(NamedTuple):
 
 
 def _tools(settings: Settings) -> list[Download]:
-    """docs/licences.md names ffmpeg's and ffprobe's source and licence, the LGPL."""
     ffmpeg = Download(settings.ffmpeg, _released(settings.ffmpeg), FFMPEG_SHA256, 8_585_448)
     ffprobe = Download(settings.ffprobe, _released(settings.ffprobe), FFPROBE_SHA256, 8_409_688)
     whisper = Download(settings.whisper_cli, _released(settings.whisper_cli), WHISPER_CLI_SHA256, 8_135_480)
@@ -72,8 +69,7 @@ def _node(settings: Settings) -> list[Download]:
 
 
 def _licences(settings: Settings, node: list[Download]) -> list[Download]:
-    """The licences and notices of the code built into each program the release ships, on the Mac beside it, as the
-    LGPL and dav1d's BSD licence ask of ffmpeg's. The OCR tool is unreel's own code alone."""
+    """The LGPL and dav1d's BSD licence ask for ffmpeg's notices beside it."""
     return [
         _licence(settings.ffmpeg_dir / "COPYING.LGPLv2.1", FFMPEG_LICENCE_SHA256, 26_517),
         _licence(settings.ffmpeg_dir / "COPYING.dav1d", DAV1D_LICENCE_SHA256, 1_317),
@@ -144,7 +140,6 @@ def folders(settings: Settings) -> list[Path]:
         settings.ocr_builds,
         settings.models,
         _go_folder(settings),
-        # An older setup built the tools here, from git.
         settings.tools / "whisper.cpp",
         settings.tools / "llama.cpp",
     ]
@@ -324,7 +319,6 @@ def _run(*cmd: str | Path, cwd: Path) -> str:
 
 
 def _unpack_llama_server(settings: Settings) -> None:
-    """Every setup unpacks it again (16 MB, under a second), so no crash leaves another build in its place."""
     folder = settings.llama_server.parent
     part = folder.with_name(folder.name + ".part")
     if part.exists():
@@ -387,7 +381,6 @@ def _download(model: Model | Download) -> None:
 
 
 def _writable_then_again(remove: Callable[[str], object], path: str, _: BaseException) -> None:
-    """Go without -modcacherw, as unreel's setup ran it before, leaves its module cache read only."""
     Path(path).parent.chmod(0o700)
     remove(path)
 
@@ -409,7 +402,7 @@ def _go_modules(folder: Path) -> Path:
 
 
 def _go_environment(folder: Path, *, online: bool) -> dict[str, str]:
-    """`go` reads its settings from the environment and from `go env -w`'s file: neither of the caller's reaches it."""
+    """`go` reads its settings from the environment and from `go env -w`'s file."""
     return {
         "PATH": f"{_go(folder).parent}:/usr/bin:/bin",
         "HOME": str(folder),
@@ -420,7 +413,7 @@ def _go_environment(folder: Path, *, online: bool) -> dict[str, str]:
         "GOENV": "off",
         "GOWORK": "off",
         "GOTOOLCHAIN": "local",
-        # -modcacherw: Go keeps its module cache read only, which nothing but Go itself can then remove.
+        # Without -modcacherw Go keeps its module cache read only.
         "GOFLAGS": "-mod=readonly -modcacherw",
         "GOPROXY": "https://proxy.golang.org" if online else "off",
         "GOSUMDB": "sum.golang.org",
@@ -445,7 +438,6 @@ def _run_go(folder: Path, *args: str, online: bool) -> None:
 
 
 def fetch_go(folder: Path) -> None:
-    """Go itself, checked by its sha256, and the Funnel node's modules, checked by go.sum and sum.golang.org."""
     if not _go(folder).exists():
         tarball = Download(
             folder / f"{GO_VERSION}.darwin-arm64.tar.gz",
@@ -469,7 +461,6 @@ def fetch_go(folder: Path) -> None:
 
 
 def test_node(folder: Path) -> None:
-    """The Funnel node's own tests, offline, with the Go and the modules `fetch_go` got into `folder`."""
     if not _go(folder).exists() or not _go_modules(folder).is_dir():
         raise SystemExit(
             f"no Go or no modules for the Funnel node in {folder}: "
@@ -486,9 +477,6 @@ def go_build(folder: Path, built: Path) -> None:
 
 
 def build_node(settings: Settings) -> None:
-    """Only for a Funnel node source that is not the release's. Go is 2 GB for a 26 MB node: it is fetched for a
-    build and deleted after it, also after a failed one, and so is one an older setup left, even when the node is
-    built."""
     folder = _go_folder(settings)
     try:
         if funnel.is_built(settings):

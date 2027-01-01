@@ -33,13 +33,13 @@ from .pins import (
 HF_ANSWER_S = 60
 HEADER_BYTES = 256
 WHISPER_HEADER_BYTES = 8
-# whisper.cpp's GGML_FILE_MAGIC, 0x67676d6c, as its loader reads it: a little endian uint32.
+# whisper.cpp's GGML_FILE_MAGIC, 0x67676d6c, a little endian uint32.
 GGML = b"lmgg"
 GGUF = b"GGUF"
 # whisper.cpp's own rule: a model is multilingual when its vocabulary has 51865 tokens or more.
 MULTILINGUAL_VOCAB = 51865
 NOT_SURYA_ANSWER = 3
-# Surya 2.5's GGUF names no Surya: its architecture is the one thing its header says that the Surya engine needs.
+# Surya 2.5's GGUF names no Surya, only its architecture.
 SURYA_ARCHITECTURE = "qwen35"
 # gguf-py's writer, which llama.cpp's converters use, writes general.architecture as the first key.
 FIRST_KEY = b"general.architecture"

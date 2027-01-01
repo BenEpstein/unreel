@@ -34,8 +34,6 @@ NEWEST_WHEEL = [
 
 
 class Mac:
-    """A scratch HOME, a PATH of fakes, and a release listing on disk: no network, no real uv."""
-
     def __init__(self, tmp_path: Path) -> None:
         self.home = tmp_path / "home"
         self.home.mkdir()
@@ -48,7 +46,6 @@ class Mac:
         record = ["import json, sys", f"open({str(self.said)!r}, 'a').write(json.dumps(sys.argv) + '\\n')"]
         unreel = tmp_path / "unreel"
         program.program(unreel, "\n".join(record))
-        # The uv in PATH installs into the folder UV_TOOL_BIN_DIR names, so a run without it fails.
         self.fake(
             "uv",
             "import os, pathlib",
@@ -58,8 +55,7 @@ class Mac:
             "    bin.mkdir(parents=True, exist_ok=True)",
             "    (bin / 'unreel').unlink(missing_ok=True)",
             f"    (bin / 'unreel').symlink_to({str(unreel)!r})",
-            # As uv does: the shell's file changes only when the PATH it is given lacks the folder,
-            # and a second change, before a new shell has read the first, fails.
+            # uv fails on a second update-shell before a new shell has read the first.
             "if sys.argv[1:3] == ['tool', 'update-shell']:",
             "    zshenv = pathlib.Path(os.environ['HOME'], '.zshenv')",
             "    if os.environ['UV_TOOL_BIN_DIR'] in os.environ['PATH'].split(':'):",

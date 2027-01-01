@@ -50,7 +50,7 @@ def fresh_repos(tmp_path_factory):
     git(folder, "init", "-q", "--bare", "-b", "main", "origin.git")
     clone = folder / "clone"
     git(folder, "clone", "-q", "origin.git", "clone")
-    # After a commit or a push git starts upkeep in the background, whose lock file can vanish while `repo` copies it.
+    # After a commit or a push git starts upkeep in the background, whose lock file can vanish.
     for made in (folder / "origin.git", clone):
         git(made, "config", "maintenance.auto", "false")
     git(clone, "checkout", "-qb", "main")
@@ -502,8 +502,6 @@ def test_the_parts_github_splits_the_tests_into_hold_every_test_once_and_a_part_
 
 
 class FakeGitHub:
-    """`gh` as `post` calls it: a PR of the given body, none, or a failure."""
-
     def __init__(self, pr):
         self.pr = pr
         self.sent: dict[str, Any] = {}
@@ -645,7 +643,6 @@ def test_main_with_failed_fast_tests_or_a_model_run_short_of_a_file_installs_not
             lambda: {"items": {"reel-en-nasa": {"state": "failed", "failure": "whisper_error"}}},
             "Reel En Nasa failed: whisper_error",
         ),
-        # Built in the test, once the repo fixture points done()'s files at tmp_path.
         (
             lambda: {"items": {"reel-en-nasa": done("slow") | {"wall_s": 41.0}}},
             "Reel En Nasa took 41.0 s, over the 40 s",
@@ -708,7 +705,6 @@ NEWEST = "0123456789abcdef"
 def installing(
     monkeypatch, tmp_path, turn_held=(), alive=(), listed=None, newest=NEWEST, shown="done", failing="", main_now=HEAD
 ):
-    """`turn_held` answers each try for the turn, `alive` the runs each try that got it finds; then all is free."""
     installed = tmp_path / "bin" / "unreel"
     listed = listed or f"unreel v0.1.0 [required:  git+file://{tmp_path}@{HEAD}]"
     held, runs = iter(turn_held), iter(alive)

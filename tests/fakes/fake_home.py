@@ -1,6 +1,3 @@
-"""A home of its own for the real `unreel` command in a fast test: fake tools and models, its settings, its library, its
-turn, and yt-dlp's answers replayed from a recording."""
-
 import json
 import os
 import subprocess
@@ -18,8 +15,6 @@ from unreel.settings import Settings
 
 FAKES = Path(__file__).parent
 WAIT_S = 60
-# A request of a process that keeps the environment's proxy goes to port 9, where nothing answers. yt-dlp's process
-# drops the proxy, and its fake makes no request.
 PROXIES = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
 NO_PROXY = "http://127.0.0.1:9"
 GENERAL = pins.DEFAULTS["speech"].path
@@ -110,7 +105,6 @@ class Home:
         (self.folder / tool.RELEASE).touch()
 
     def downloads(self) -> list[str]:
-        """What each download was for, in order: `media` for the words, `video` for the screen, `captions`, `images`."""
         log = self.folder / ytdlp.DOWNLOADS
         return log.read_text().splitlines() if log.exists() else []
 

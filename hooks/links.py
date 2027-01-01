@@ -58,8 +58,6 @@ class Kind(NamedTuple):
     sound: bool = True
     captions: bool = False
     picture: bool = True
-    # A long talk's screen video is about a GB, and youtube-video checks the same download. A site of one file serves
-    # the screen the file the sound came from.
     screen_download: bool = True
     gaps: tuple[str, ...] = ()
     fails: Reason | None = None
@@ -139,8 +137,7 @@ KINDS: dict[str, Kind] = {
         "Both found signals worth a second look",
         length_s=106.2,
     ),
-    # Logged out, X gives an Article post with the Article's title, opening and cover, and an Article's own link as a
-    # login page.
+    # Logged out, X gives an Article's title, opening and cover, and answers the Article's own link with a login page.
     "x-article-post": Kind(
         "https://x.com/Write/status/1765884209527394325",
         "image post",
@@ -251,8 +248,6 @@ KINDS: dict[str, Kind] = {
         gaps=(A_PDF,),
     ),
 }
-# A site no official account shows in public, or one unreel refuses or has no reader for, has no link kind: its link
-# shape tests in tests/sites/ are all it has.
 NO_EXAMPLE: dict[Site, str] = {
     DROPBOX: "no official account's own post on Dropbox was found to share in public",
     LOOM: "no official account shares a Loom in public, and Loom keeps its videos out of search",
@@ -306,13 +301,10 @@ class Recording(Job):
 
 
 def without_comments(value: dict[str, Any]) -> dict[str, Any]:
-    """Comments are other people's words, and unreel reads none."""
     return {k: v for k, v in value.items() if k != "comments"}
 
 
 def without_where(value: Any) -> Any:
-    """A media link names the CDN edge that served this Mac and the request, in its query or its path. unreel reads
-    only an image's size."""
     if isinstance(value, dict):
         return {k: without_where(v) for k, v in value.items()}
     if isinstance(value, list):
@@ -394,7 +386,6 @@ def outcome(want: Kind, got: Seen | Failure) -> list[str]:
 
 
 def judged(want: Kind, got: Seen | Failure) -> tuple[Outcome, list[str]]:
-    """A Mac not ready, a block, or X saying a video post has no video is not unreel's fault."""
     if isinstance(got, Failure) and got.reason in NOT_THE_CHANGE:
         return "not_started", [f"{got.reason}: {got.detail}"]
     if isinstance(got, Failure) and got.reason == "blocked":

@@ -20,7 +20,6 @@ BUILDS = Path(tempfile.gettempdir()) / "unreel-ocr-tests"
 
 @pytest.fixture(scope="session")
 def vision_tool():
-    """One build per source and compiler, never replaced: macOS checks a new program for seconds when it first runs."""
     compiler = subprocess.run(["swiftc", "--version"], check=True, capture_output=True, text=True).stdout
     tool = BUILDS / hashlib.sha256(f"{OCR_BUILD}\n{compiler}".encode()).hexdigest()
     if not tool.exists():
@@ -80,7 +79,7 @@ def test_a_drawn_hebrew_caption_over_an_english_slide_keeps_both(tmp_path, visio
         font=ImageFont.truetype(HEBREW_FONT, 44, layout_engine=ImageFont.Layout.BASIC),
     )
     draw.rectangle((0, 1000, 720, 1140), fill="yellow")
-    # Pillow without raqm lays letters out left to right, so the caption is written reversed to read right to left.
+    # Pillow without raqm lays letters out left to right.
     draw.text(
         (80, 1020),
         "לחם טרי בכל בוקר"[::-1],
@@ -101,8 +100,7 @@ HEBREW_UI = "/System/Library/Fonts/ArialHB.ttc"
 HEBREW_BOLD = "/System/Library/Fonts/SFHebrew.ttf"
 LATIN = "/System/Library/Fonts/Helvetica.ttc"
 SLIDE, REEL = (1280, 720), (720, 1280)
-# screen.HEBREW_LOOKALIKES is what Vision reads Hebrew as on macOS 26. macOS 15 reads these stills' lines in mixed
-# case, as no mark, so a silent Hebrew slide or chat goes to Vision alone there: an open gap below macOS 26.
+# Vision reads Hebrew as screen.HEBREW_LOOKALIKES on macOS 26, and in mixed case on macOS 15.
 MARKED_FROM_MACOS_26 = pytest.mark.skipif(
     int(platform.mac_ver()[0].split(".")[0]) < 26, reason="Vision before macOS 26 reads this Hebrew in mixed case"
 )
@@ -113,7 +111,6 @@ def still(size, background, lines):
     draw = ImageDraw.Draw(picture)
     for font, px, (x, y), text, colour in lines:
         rtl = bool(screen.HEBREW_LETTERS.search(text))
-        # Pillow without raqm lays letters out left to right, so Hebrew is written reversed to read right to left.
         draw.text(
             (x, y),
             text[::-1] if rtl else text,

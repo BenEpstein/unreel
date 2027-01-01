@@ -16,7 +16,6 @@ prompt_cache: list[bytes] = []
 PAGE = 16384
 LATER_ANSWERED = threading.Event()
 WAIT_FOR_LATER_S = 5
-# Long enough for the reader to finish frame 1 before frame 0 answers.
 AFTER_LATER_S = 1
 
 
@@ -74,7 +73,6 @@ if __name__ == "__main__":
     parser.add_argument("-m", dest="model", type=Path, required=True)
     parser.add_argument("--load-mode", default="auto")
     parser.add_argument("--no-ui", action="store_true", required=True)
-    # Holds frame 0 until frame 1 is answered, so only a reader with 2 frames in flight gets both.
     parser.add_argument("--later-frame-first", action="store_true")
     args, _ = parser.parse_known_args()
     weights: bytes | mmap.mmap
@@ -83,8 +81,8 @@ if __name__ == "__main__":
             weights = file.read()
         else:
             weights = mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ)
-            # The real server reads every weight for each token, so the whole mapped model is resident.
+            # llama-server reads every weight for each token.
             sum(weights[at] for at in range(0, len(weights), PAGE))
-    # Not http.server's, which looks up the name of 127.0.0.1 as it binds: 35 s on GitHub's macOS runner.
+    # http.server's looks up the name of 127.0.0.1 as it binds: 35 s on GitHub's macOS runner.
     serving = socketserver.ThreadingTCPServer if args.later_frame_first else socketserver.TCPServer
     serving(("127.0.0.1", args.port), Handler).serve_forever()

@@ -44,12 +44,10 @@ src = ["src", "tests", "hooks", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "PTH", "C4"]
-# Hebrew letters are real content here, not lookalikes of Latin ones.
 ignore = ["RUF001"]
 
 [tool.mypy]
 strict = true
-# unreel runs on a Mac only, and GitHub checks its types on Linux.
 platform = "darwin"
 files = ["src", "tests", "hooks", "scripts/build_tools.py", "scripts/ci_local.py", ".claude/skills/verify/verify.py", ".claude/skills/verify/fresh_mac.py", ".claude/hooks/model_warning.py"]
 mypy_path = "src:hooks:scripts:.claude/skills/verify:.claude/hooks:tests/fakes:tests/formal"
@@ -67,7 +65,7 @@ disallow_untyped_calls = false
 [tool.pytest.ini_options]
 pythonpath = ["hooks", "scripts", ".claude/skills/verify", ".claude/hooks", "tests/fakes", "tests/formal"]
 addopts = ["-p", "hung"]
-# A few times the slowest test seen: TLC on a changed spec, 128 s on a loaded Mac.
+# The slowest test seen: TLC on a changed spec, 128 s on a loaded Mac.
 hung_after_s = "600"
 
 [build-system]

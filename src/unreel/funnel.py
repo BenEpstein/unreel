@@ -1,5 +1,3 @@
-"""The Funnel node: unreel's own tailnet node, the door's one entry from the internet, through Tailscale Funnel."""
-
 import hashlib
 import ipaddress
 import plistlib
@@ -16,7 +14,7 @@ SOURCE = Path(__file__).with_name("funnel_go")
 HOSTNAME = "unreel"
 TAG = "tag:unreel"
 LABEL = "unreel.funnel"
-# Every Tailscale feature the node does not use stays out of its build: tailscale.com/feature/featuretags.
+# The names are in tailscale.com/feature/featuretags.
 OMIT = (
     "advertiseexitnode",
     "advertiseroutes",
@@ -42,7 +40,7 @@ OMIT = (
     "webbrowser",
     "webclient",
 )
-# tsnet keeps the node's keys and its TLS key under this name in its folder.
+# tsnet keeps the node's keys and its TLS key under this name.
 KEYS = "tailscaled.state"
 SIGN_IN_LIMIT_S = 900
 SIGN_OUT_LIMIT_S = 30
@@ -56,7 +54,6 @@ def program(settings: Settings) -> Path:
 
 
 def stamp(settings: Settings) -> Path:
-    """The digest of the source the node was built from."""
     return program(settings).with_name("unreel-funnel.source")
 
 
@@ -73,7 +70,6 @@ def files(settings: Settings) -> list[Path]:
 
 
 def name(net: Tailnet) -> str:
-    """The node's name: its hostname in this Mac's tailnet domain."""
     return f"{HOSTNAME}.{net.name.split('.', 1)[1]}"
 
 
@@ -103,7 +99,7 @@ def _private_folder(folder: Path) -> None:
 
 
 def _node_environment() -> dict[str, str]:
-    """No TS_* or TSNET_* of the caller's: TS_ALLOW_SELF_INGRESS, for one, would let another tagged node set Src."""
+    """With TS_ALLOW_SELF_INGRESS set, another tagged node could set Src."""
     return {"PATH": "/usr/bin:/bin", "HOME": str(Path.home())}
 
 
@@ -112,8 +108,7 @@ def _command(settings: Settings, mode: str) -> list[str]:
 
 
 def policy(owner: str) -> list[str]:
-    """What the tailnet policy needs for the node, merged into what it has: unreel never edits the policy. The test
-    makes Tailscale refuse to save a policy that lets the node reach the owner's devices."""
+    """Tailscale refuses to save a policy that fails its own `tests`."""
     return [
         f'"tagOwners": {{"{TAG}": ["{owner}"]}}',
         f'"nodeAttrs": [{{"target": ["{TAG}"], "attr": ["funnel"]}}]',
@@ -124,8 +119,6 @@ def policy(owner: str) -> list[str]:
 
 
 def sign_in(settings: Settings, net: Tailnet) -> None:
-    """In the foreground, with the node's agent stopped: one node at a time on its keys. Tailscale prints its sign-in
-    link when the node has none, or the tailnet signed it out."""
     if launchd.running(LABEL):
         print(f"funnel: the node runs, signed in as {name(net)}")
         return
@@ -172,10 +165,8 @@ def _agent(settings: Settings) -> bytes:
                 settings.funnel_from,
             ],
             "RunAtLoad": True,
-            # The node exits 0 when only a person can mend it (signed out, name taken, Funnel not allowed).
             "KeepAlive": {"SuccessfulExit": False},
             "ThrottleInterval": 60,
-            # A new build changes the plist, so putting it again starts the new build.
             "EnvironmentVariables": _node_environment() | {"UNREEL_FUNNEL_SOURCE": source_digest()},
             "StandardOutPath": str(log_file(settings)),
             "StandardErrorPath": str(log_file(settings)),
@@ -184,7 +175,6 @@ def _agent(settings: Settings) -> bytes:
 
 
 def turn_on(settings: Settings) -> None:
-    """Starts the node also when launchd has it loaded and stopped, as after a person mended what stopped it."""
     if not is_built(settings):
         raise SystemExit(f"{program(settings)} is not built from this unreel: run setup --tailscale --funnel")
     log = log_file(settings)
@@ -205,8 +195,7 @@ def stop() -> None:
 
 
 def sign_out(settings: Settings) -> None:
-    """Signed out before its keys are deleted. The tailnet keeps the signed out device, and its name, until a person
-    removes it: a node signed in while it is there is named unreel-1."""
+    """The tailnet keeps a signed out device, and its name, until a person removes it."""
     state = state_folder(settings)
     signed_in = (state / KEYS).exists()
     if signed_in:
@@ -240,8 +229,7 @@ def sign_out(settings: Settings) -> None:
 
 
 def turn_off(settings: Settings, *, with_door: bool) -> None:
-    """Signing out needs Tailscale's servers, so it comes last: the node and the door are off, or without the Funnel
-    socket, before."""
+    """Signing out needs Tailscale's servers."""
     stop()
     if with_door:
         door_setup.shut_door()

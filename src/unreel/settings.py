@@ -66,7 +66,7 @@ def _size(v: str) -> bool:
     return bool(parse_bytes(v))
 
 
-# The Funnel node reads these with Go's netip.ParsePrefix: no bare address, mask, leading zero or IPv6 zone.
+# Go's netip.ParsePrefix reads these: no bare address, mask, leading zero or IPv6 zone.
 PREFIX = re.compile(r"[^/%]+/(0|[1-9][0-9]*)")
 
 

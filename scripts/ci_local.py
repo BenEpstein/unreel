@@ -1,16 +1,4 @@
-"""Runs every step of the check and release workflows on this Mac, as a fresh GitHub runner would, and times each.
-
-uv run --locked python scripts/ci_local.py
-
-Each job gets its own clone of this checkout's HEAD, a fresh HOME (so its own uv cache and Python), and a PATH of uv and
-the system folders only. The release jobs also get a sandbox that denies the real home folder: nothing of this Mac's
-library, tools folder, settings or caches can reach them. The check jobs run outside it, as `check.py fast` runs the
-same tests, since macOS's sandbox refuses every setuid program, such as the /bin/ps its tests list processes with. The
-runner's `uses:` steps are the clone (checkout) and uv on PATH (setup-uv). A job with a matrix runs once per value. Only
-GitHub keeps a cache from one run to the next, so each job starts with none, and only GitHub can attest and publish, so
-the attestation is skipped and named, and a stand-in `gh` checks each file a release would upload and makes no release.
-Everything is deleted at the end.
-"""
+"""macOS's sandbox refuses every setuid program, such as /bin/ps."""
 
 import itertools
 import os
@@ -52,7 +40,6 @@ echo "ci_local: would release $tag"
 
 
 def shell(name: str | None) -> list[str] | None:
-    """GitHub's own command for a step's `shell:`, or None for one this script does not run."""
     return {None: ["bash", "-e"], "bash": ["bash", "--noprofile", "--norc", "-eo", "pipefail"]}.get(name)
 
 
@@ -72,7 +59,6 @@ def events(version: str) -> dict[str, tuple[str, str]]:
 
 
 def each(name: str, job: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
-    """The job once per value of its matrix, named as GitHub names each, with the value filled into its commands."""
     matrix: dict[str, list[object]] = job.get("strategy", {}).get("matrix", {})
     if not matrix:
         return [(name, job)]

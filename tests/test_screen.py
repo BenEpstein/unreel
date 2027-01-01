@@ -871,7 +871,7 @@ def test_with_hebrew_off_a_hebrew_record_fails_before_any_ocr_and_names_the_setu
     assert not off.record.screen_file.exists()
 
 
-# Lines Vision wrote on frames with Hebrew on them, by eye, and on frames with none.
+# Lines Vision wrote on frames with Hebrew on them, and on frames with none.
 LOOKALIKE_CAPITALS = seen("\u201eTIX ZALI CAL\u0131CO", confidence=0.3)
 THAI_FOR_HEBREW = seen("\u0e20\u0e32\u0e27\u0e2a\u0e32\u0e17\u0e01 7V", confidence=0.5)
 UNSURE_ENGLISH = seen("about Al agents", confidence=0.5)

@@ -37,7 +37,6 @@ PROOF_HOME = Path("~/.cache/unreel/fresh-mac").expanduser()
 BARE_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
 NEEDED_FREE_GB = 30
 TESTED_PYTHON = (CHECKOUT / ".python-version").read_text().strip()
-# The words each video says and shows, from the verify feature maps get-file and hebrew-screen.
 EN_WORDS = (["kettle", "apples"], ["elephants", "4729"])
 HE_WORDS = (["בוקר"], ["שלום עולם", "quarterly report"])
 
@@ -70,8 +69,7 @@ class Run:
             "LOGNAME": os.environ["USER"],
             "SHELL": "/bin/zsh",
             "LANG": "en_US.UTF-8",
-            # The Xcode tools' shims in /usr/bin (git, python3, swiftc, c++) fail on a missing DEVELOPER_DIR, as on
-            # a Mac without the tools, where they offer to install them instead.
+            # The Xcode tools' shims in /usr/bin fail on a missing DEVELOPER_DIR, and offer an install without it.
             "DEVELOPER_DIR": str(self.scratch / "no-xcode-tools"),
             "UNREEL_RELEASES": (self.scratch / "release" / "releases.json").as_uri(),
         }
@@ -127,7 +125,6 @@ class Run:
     def status(self, name: str, hebrew: bool) -> None:
         done = self.step(name, [str(self.unreel), "status"], BARE_PATH, 60)
         said = parsed(done.out)
-        # With no unreel on the bare PATH, status names the install itself, which the link points at.
         command = said.get("paths", {}).get("command")
         ok = said.get("missing") == [] and command is not None and Path(command).resolve() == self.unreel.resolve()
         ok = ok and (said.get("hebrew") == "on") == hebrew
@@ -158,7 +155,6 @@ def constant(setup_py: str, name: str) -> str:
 
 
 def pin_release(setup_py: str, pins: dict[str, str]) -> str:
-    """Points setup's tools at the fake release and pins the tools built for it."""
     for name, value in pins.items():
         setup_py = setup_py.replace(f'\n{name} = "{constant(setup_py, name)}"\n', f'\n{name} = "{value}"\n')
     return setup_py
@@ -215,7 +211,6 @@ def fake_release(scratch: Path, setup_ref: str, installer_ref: str) -> str:
 
 
 def outside() -> dict[str, str]:
-    """What a fresh install must leave alone on this Mac: the shell profiles, the installed command and settings."""
     home = Path.home()
     names = [".zshrc", ".zprofile", ".zshenv", ".bashrc", ".bash_profile", ".profile", ".config/fish/config.fish"]
     files = [home / name for name in names] + [unreel_settings.DEFAULT_FILE.expanduser()]
@@ -228,7 +223,6 @@ def outside() -> dict[str, str]:
 
 
 def make_media(kind: str, folder: Path, ffmpeg: Path) -> str:
-    """verify.py's media, made here as that helper keeps it in a run of its own."""
     spec = MEDIA[kind]
     speech, card, out = folder / f"{kind}.aiff", folder / f"{kind}.png", folder / spec.name
     subprocess.run(["/usr/bin/say", "-v", spec.voice, "-o", str(speech), spec.speech], check=True)
@@ -253,7 +247,6 @@ def leftovers(scratch: Path) -> list[str]:
 
 
 def fresh_mac(run: Run, setup_ref: str, installer_ref: str, ffmpeg: Path) -> None:
-    """`ffmpeg` makes the media only: the install has none on its PATH."""
     began = time.monotonic()
     made = fake_release(run.scratch, setup_ref, installer_ref)
     run.report("release", "fake release, file://", None, True, f"{made}, in {time.monotonic() - began:.0f} s")
@@ -296,7 +289,6 @@ def main() -> int:
         raise SystemExit(f"--setup-ref {args.setup_ref} does not hold origin/main: merge main into it first")
     if (free := machine.free_disk(PROOF_HOME)) < NEEDED_FREE_GB * 10**9:
         raise SystemExit(f"{free // 10**9} GB free, and a run needs {NEEDED_FREE_GB} GB: the models, and a job's floor")
-    # A Mac that never ran unreel has no folder for the turn: `unreel` makes it at start, this script by hand.
     machine.FOLDER.mkdir(parents=True, exist_ok=True)
     turn = machine.take_turn("fresh_mac refused", "Wait first: verify.py wait --minutes <n>")
     lower_priority_to(unreel_settings.NICENESS)

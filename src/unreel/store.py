@@ -131,7 +131,7 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def fold(text: str) -> str:
-    """Whisper puts invisible direction marks and punctuation inside Hebrew text, so neither may block a match."""
+    """Whisper puts invisible direction marks and punctuation inside Hebrew text."""
     bare = "".join(
         c for c in unicodedata.normalize("NFD", text.casefold()) if unicodedata.category(c) not in ("Mn", "Cf")
     )

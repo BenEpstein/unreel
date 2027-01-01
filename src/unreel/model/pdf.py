@@ -1,20 +1,10 @@
-"""A PDF's pages, read in a process of their own so the guard holds pdfium's memory and time.
-
-`python -m unreel.model.pdf <pdf> <frame prefix> <side> <most pages> <most characters>` prints
-`{"pages": n, "characters": c, "lines": [...]}`: when n is no more than the most, each page's own text as its lines,
-up to the page whose text takes c past the most characters, left out. A page with too little, as a scanned page, has
-none there, and is rendered to `<frame prefix><page>.jpg`, its shorter side `side` px, for the OCR.
-"""
-
 import json
 import sys
 from pathlib import Path
 
 import pypdfium2
 
-# A scanned page often carries a page number or a stamp as text: under this, the page is read by the OCR.
 OWN_TEXT_CHARACTERS = 20
-# A page of an odd shape, as a long strip, would render past what memory and JPEG hold.
 LONGEST_SIDE = 10000
 
 

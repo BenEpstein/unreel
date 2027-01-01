@@ -42,8 +42,7 @@ from .settings import MOST_CALLS_RUNNING
 IDLE_S = 60
 BY_HAND_IDLE_S = float("inf")
 FUNNEL_REFUSALS_LOGGED_EVERY_S = 60
-# Tailscale Serve sets these on every request it proxies, and drops a caller's own copies:
-# https://tailscale.com/s/serve-headers. The Funnel node sets X-Forwarded-For alone, from tsnet's FunnelConn.Src.
+# Tailscale Serve sets these and drops a caller's own copies: https://tailscale.com/s/serve-headers
 LOGIN = "Tailscale-User-Login"
 ADDRESS = "X-Forwarded-For"
 CLOUD = "funnel:"
@@ -86,7 +85,7 @@ class FunnelRefusals:
 
 
 def entry(scope: Scope, funnel_socket: str) -> Entry | None:
-    """The socket a request came in on: uvicorn names a unix socket in `server` as its path and None."""
+    """uvicorn names a unix socket in `server` as its path and None."""
     server = scope.get("server")
     return "tailnet" if server == TAILNET_SOCKET else "funnel" if server == (funnel_socket, None) else None
 
@@ -96,8 +95,6 @@ def funnel_hosts(tailnet: Tailnet) -> tuple[str, str]:
 
 
 class Gate:
-    """The socket a request came in on, never a header, says whether it came from the tailnet or through Funnel."""
-
     def __init__(self, app: ASGIApp, tailnet: Tailnet, funnel_socket: str) -> None:
         self.app = app
         self.tailnet = tailnet
@@ -186,7 +183,6 @@ class Gate:
         return device
 
     def cloud(self, headers: Headers) -> str:
-        """A call through Funnel carries no login, so its client's token alone lets it in."""
         whence = f"through Funnel from {headers.get(ADDRESS)}"
         if (host := headers.get("host")) not in self.funnel_hosts:
             said = "refused: the host is not the Funnel node's name"
@@ -211,7 +207,7 @@ def _note(device: str | None, outcome: Outcome, error: str) -> None:
 
 def app(server: MCPServer, tailnet: Tailnet, funnel_socket: str) -> Starlette:
     names = [tailnet.name, f"{tailnet.name}:*", *funnel_hosts(tailnet)]
-    # Stateless, the SDK answers each request in a task started from it, so a tool sees the Gate's DEVICE.
+    # Stateless, the SDK answers each request in a task started from it.
     shielded = server.streamable_http_app(
         stateless_http=True, json_response=True, transport_security=TransportSecuritySettings(allowed_hosts=names)
     )
@@ -220,8 +216,6 @@ def app(server: MCPServer, tailnet: Tailnet, funnel_socket: str) -> Starlette:
 
 
 class Down:
-    """A door that cannot open says why on the tailnet, and only that it is down on any other socket."""
-
     def __init__(self, why: SystemExit) -> None:
         self.why = why
 
@@ -244,18 +238,17 @@ def serve(server: MCPServer, launchd: bool) -> None:
     try:
         gated: ASGIApp = app(server, tailnet(), str(door_setup.funnel_socket(settings_module.load())))
     except SystemExit as down:
-        # launchd starts the job again while a connection waits unaccepted, so a door that cannot open still answers.
+        # launchd starts the job again while a connection waits unaccepted.
         gated = Starlette(routes=[Mount("/", Down(down))])
     asyncio.run(OnDemand(gated, IDLE_S).serve(sockets=sockets))
 
 
 def by_hand_funnel_socket(path: str) -> socket.socket:
-    """The socket launchd would hold for the Funnel node, made as launchd makes it: only this user connects."""
     folder = Path(path).parent
     folder.mkdir(parents=True, exist_ok=True)
     folder.chmod(0o700)
     if Path(path).is_socket() and not _answers(path):
-        # uvicorn ends a door stopped by a signal by that signal again, past any `finally` that would remove it.
+        # uvicorn raises the stop signal again once it has shut down, past any `finally`.
         Path(path).unlink()
     listener = socket.socket(socket.AF_UNIX)
     try:
@@ -277,7 +270,6 @@ def _answers(path: str) -> bool:
 
 
 def launchd_sockets() -> list[socket.socket]:
-    """The tailnet socket, and the Funnel socket while the Funnel node is on: launchd names no other."""
     libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
     found = []
     for name in (LAUNCHD_SOCKETS, FUNNEL_SOCKETS):
@@ -295,8 +287,6 @@ def launchd_sockets() -> list[socket.socket]:
 
 
 class OnDemand(uvicorn.Server):
-    """Ends once no HTTP request has run for `idle_s`; launchd keeps the socket and starts it again."""
-
     def __init__(self, app: ASGIApp, idle_s: float) -> None:
         super().__init__(
             uvicorn.Config(
@@ -309,7 +299,7 @@ class OnDemand(uvicorn.Server):
         self.last = time.monotonic()
 
     async def track(self, scope: Scope, receive: Receive, send: Send) -> None:
-        # The lifespan scope lasts the server's whole life, so it never counts as busy.
+        # ASGI's lifespan scope lasts the server's whole life.
         if scope["type"] != "http":
             await self.gated(scope, receive, send)
             return
@@ -321,5 +311,5 @@ class OnDemand(uvicorn.Server):
             self.last = time.monotonic()
 
     async def on_tick(self, counter: int) -> bool:
-        idle = not self.busy and time.monotonic() - self.last > self.idle_s  # untestable: > and >= part at one instant
+        idle = not self.busy and time.monotonic() - self.last > self.idle_s
         return await super().on_tick(counter) or idle

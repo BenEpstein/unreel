@@ -105,7 +105,6 @@ sys.exit(failed)
 
 
 def real_tools_in_reach() -> list[str]:
-    """A fake program is a link into SHARED, so anything else these names reach is the Mac's own."""
     found = {"launchctl": shutil.which("launchctl"), "tailscale": door_setup.tailscale_cli()}
     return [
         f"{name} at {path}" for name, path in found.items() if path and Path(path).resolve().parent != SHARED.resolve()
@@ -132,7 +131,6 @@ class Fakes:
         (self.folder / "launchd.json").write_text(json.dumps(loaded))
 
     def stays_after_bootout(self, prints: dict[str, int]) -> None:
-        """Each target stays loaded, stopping, for that many `launchctl print`s after its bootout."""
         (self.folder / "stopping.json").write_text(json.dumps({"after_bootout": prints, "left": {}}))
 
     def refuse(self, *launchctl: str) -> None:

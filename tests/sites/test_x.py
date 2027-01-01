@@ -56,7 +56,6 @@ def a_video(n):
 
 
 def answer(text, media=(), links=(), note=None, quoted=None, article=None):
-    """X's GraphQL answer to a logged-out reader, in the shape yt-dlp's X reader reads it."""
     legacy = {
         "full_text": text,
         "created_at": "Wed Oct 10 20:19:24 +0000 2018",
@@ -83,7 +82,6 @@ def answer(text, media=(), links=(), note=None, quoted=None, article=None):
 
 @pytest.fixture
 def read_x(monkeypatch):
-    """yt-dlp's own X reader and YoutubeDL in process, X's answer made in place of the web."""
     from yt_dlp import YoutubeDL
     from yt_dlp.extractor.twitter import TwitterIE
 
@@ -211,7 +209,7 @@ def test_x_is_asked_for_an_article_yt_dlp_leaves_out(read_x):
     assert asked["fieldToggles"]["withArticleRichContentState"] is True
 
 
-# What X gives a logged out reader of an Article post, in the shape of its answer of 3 Dec 2026.
+# The shape of X's answer to a logged out reader, 3 Dec 2026.
 OPENING = "Today, we are excited to announce Articles, a new way to write and share long-form content with your"
 
 

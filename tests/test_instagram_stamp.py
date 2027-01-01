@@ -10,15 +10,12 @@ from unreel.model.guard import Job
 from unreel.settings import INSTAGRAM_GAP_TESTED_S, Settings
 from unreel.store import Failure, Record
 
-# The tested gap, and a library that set a longer one: the stamp is one per Mac, shared by both.
 GAPS = (INSTAGRAM_GAP_TESTED_S, 40)
-# Quarter seconds add up exactly in binary, so a read the code paced right is never a rounding error short.
 SECONDS = st.integers(0, 4 * 90).map(lambda quarters: quarters / 4)
 ORDERS = settings(derandomize=True, max_examples=300, database=None, deadline=None)
 
 
 def test_two_instagram_reads_are_never_closer_than_the_gap_in_any_order_of_jobs(tmp_path, monkeypatch):
-    """The turn makes the reads one at a time. This checks the stamp in every order of them."""
     clock = SimpleNamespace(now=1_800_000_000.0)
 
     def wait(seconds):

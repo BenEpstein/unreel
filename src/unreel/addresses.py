@@ -10,8 +10,7 @@ from typing import Any
 PRIVATE_EXIT = 88
 NEEDS_AN_OUTSIDE_PROGRAM = "needs a program outside yt-dlp to download"
 PROXIES = ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")
-# NAT64, the old IPv4 compatible form and a mapped address carry an IPv4 address in their last 4 bytes. Python's
-# own checks read the mapped one alone.
+# NAT64, the old IPv4 compatible form and a mapped address carry an IPv4 address in their last 4 bytes.
 CARRIES_IPV4 = [ipaddress.ip_network(net) for net in ("64:ff9b::/96", "::/96", "::ffff:0:0/96")]
 INTERFACE_ADDRESS = re.compile(r"\s+inet6? (\S+?)(?:%\S+)?(?: --> \S+)? (?:netmask 0x([0-9a-f]+)|prefixlen (\d+))\b.*")
 
@@ -19,7 +18,6 @@ Network = ipaddress.IPv4Network | ipaddress.IPv6Network
 
 
 def own_networks(ifconfig: str) -> list[Network]:
-    """The networks this Mac is on, its own global IPv6 addresses' among them, from `ifconfig`'s output."""
     networks = []
     for line in ifconfig.splitlines():
         if not re.match(r"\s+inet6? ", line):
@@ -39,10 +37,8 @@ def is_public(ip: str, own: list[Network]) -> bool:
 
 
 def refuse_private() -> None:
-    """In yt-dlp's process: every host lookup and every connection, Python's and libcurl's, reaches a public address
-    that is no network of this Mac, and only yt-dlp's own downloaders download. A refusal ends the process at once,
-    since yt-dlp's readers take most errors of a request for a page to skip."""
-    # yt-dlp's Python readers take --proxy "", and libcurl reads these. A proxy would look the site's host up itself.
+    """yt-dlp's readers take most errors of a request for a page to skip."""
+    # libcurl reads these.
     for name in PROXIES:
         os.environ.pop(name, None)
     own = own_networks(subprocess.run(["/sbin/ifconfig"], capture_output=True, text=True, check=True).stdout)
@@ -89,8 +85,7 @@ def _refuse_in_python(refuse: Any) -> None:
 
 
 def _refuse_in_curl(refuse: Any) -> None:
-    # curl_cffi's libcurl looks hosts up and follows redirects in C, and asks CURLOPT_OPENSOCKETFUNCTION for each
-    # socket it connects. curl_cffi's own setopt takes no such callback, so its C setopt gets it.
+    # curl_cffi's libcurl looks hosts up and follows redirects in C, and its own setopt takes no open socket callback.
     from curl_cffi import Curl, CurlOpt, ffi, lib
     from curl_cffi.aio import CURL_SOCKET_BAD
 

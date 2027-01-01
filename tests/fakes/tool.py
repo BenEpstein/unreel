@@ -1,12 +1,3 @@
-"""ffprobe, ffmpeg, whisper-cli and unreel-ocr for the fast tests.
-
-The media is made: a JSON file that says how long it lasts, what is said when and what the screen shows when. The fake
-tools read it and answer as the real ones do, and whisper-cli logs the model it was asked for. A test can make a tool
-odd: it fails, holds until the test releases it, or eats memory until the guard ends it.
-
-Each call of a fake tool is a new process, so PIL and pypdfium2 load only in the calls that use them.
-"""
-
 import base64
 import io
 import json
@@ -23,7 +14,6 @@ ASKED = "models.jsonl"
 ODD = "odd.json"
 RELEASE = "release"
 EATEN_MB = 600
-# A held tool the test never releases ends on its own, so none outlives a test whose stop failed.
 HELD_S = 120
 
 Odd = Literal["fails", "holds", "eats memory"]
@@ -87,7 +77,6 @@ def _text_page(lines: list[str]) -> bytes:
 
 
 def pdf(file: Path, pages: list[list[str] | None]) -> None:
-    """A PDF of a page of its own text per list of lines, and a scanned page, an image with no text, per None."""
     import pypdfium2
     from PIL import Image
 

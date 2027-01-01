@@ -50,8 +50,6 @@ def test_a_step_that_exits_at_once_returns_before_the_next_memory_sample(job, tm
 
 
 class RefusingKqueue:
-    """macOS refuses an exit wake for a tool whose exit has begun, and waitid sees that exit only later."""
-
     kqueue = select.kqueue
 
     def __init__(self):

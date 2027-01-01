@@ -11,20 +11,16 @@ from . import audit, machine
 from .setup import DOWNLOAD_STALL_S, take_turn
 
 RELEASES = "https://api.github.com/repos/BenEpstein/unreel/releases"
-# uv reads no .python-version for a tool: without --python it takes the newest Python it has, else the first on
-# PATH, else downloads its newest.
+# uv reads no .python-version for a tool.
 PYTHON = "3.13"
 
 
 WHEEL = "-py3-none-any.whl"
-# Beside each wheel, the release's uv.lock as `uv export --prune yt-dlp` writes it: the versions the release was tested
-# with. yt-dlp and what only it needs stay out, so install and update take the newest: a new yt-dlp pins its own
-# yt-dlp-ejs and caps curl-cffi, and a lock's would hold it back.
+# A new yt-dlp pins its own yt-dlp-ejs and caps curl-cffi, so the constraints leave all three out.
 CONSTRAINTS = "-constraints.txt"
 
 
 def newest_release() -> tuple[str, str]:
-    """The newest release's wheel and its constraints."""
     try:
         with urllib.request.urlopen(RELEASES, timeout=DOWNLOAD_STALL_S) as response:
             releases = json.load(response)

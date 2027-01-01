@@ -40,8 +40,8 @@ MAX_SHARE_UNDER_SURYA_TEXT = 0.5
 VISION_SURE = 1.0
 MIN_WORD = 3
 FEW_PICTURES = 8
-# Measured on public reels and talks: a talking head whose captions and hands change stays within 0.62 of
-# the first frame of its stretch, a new shot starts at 0.65.
+# Measured on public reels and talks: a talking head stays within 0.62 of the first frame of its stretch, a new shot
+# starts at 0.65.
 LOOKS_DIFFERENT = 0.65
 NEW_WORDS = 3
 SAID_WITHIN_S = 2
@@ -58,15 +58,13 @@ MARK_LETTERS = 6
 MARK_LOOKALIKE_SHARE = 0.9
 MARKED_PICTURES = 2
 MARKED_SHARE = 0.05
-# ffmpeg's readers of a post's image kinds. A reader of any other kind is code a stranger's file could aim at.
 IMAGE_KINDS = "jpeg_pipe,png_pipe,webp_pipe"
 IMAGE_STARTS = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")
 NOT_AN_IMAGE_KIND = "Format not on whitelist"
 PDF_START = b"%PDF-"
 ITEM = "item-"
 FRAME_NAME = re.compile(rf"(?:{ITEM}(?P<item>\d+))?-?(?P<at>\d{{9,}})?")
-# One Vision process's peak grows with the frames it reads: about 250 MB over a 20 minute talk, about 200 over its
-# first 5 frames.
+# Vision's peak grows with the frames it reads: about 200 MB over its first 5, 250 MB over a 20 minute talk.
 VISION_FRAMES_BESIDE = 5
 Box = list[int]
 FrameText = tuple[str, Ocr]
@@ -115,7 +113,6 @@ def changes(frames: list[Frame]) -> list[Line]:
 
 
 def item_lines(items: list[tuple[int, list[FrameText]]]) -> list[Line]:
-    """Each item of a post is a picture of its own, so its lines are all its text, not what the item before lacked."""
     return [row for item, lines in items for row in _by_ocr({"item": item}, list(_shown(lines).values()))]
 
 
@@ -303,7 +300,7 @@ class NotRead(Exception):
 
 
 def download_format(max_side: int) -> list[str]:
-    """yt-dlp's `res` is the shorter side, so reels count too."""
+    """yt-dlp's `res` is the shorter side."""
     return ["-f", "bv*", "-S", f"res:{max_side}"]
 
 
@@ -349,14 +346,11 @@ PrintedKind = Literal["image", "pdf"]
 
 
 class Printed(NamedTuple):
-    """A source whose text is on it, not said."""
-
     file: Path
     kind: PrintedKind
 
 
 def printed(file: Path) -> Printed | None:
-    """A JPEG, PNG, WebP or PDF by its first bytes: a link's name, a server's word and a file's name can be wrong."""
     with file.open("rb") as opened:
         head = opened.read(12)
     if head.startswith(PDF_START):
@@ -367,10 +361,8 @@ def printed(file: Path) -> Printed | None:
 
 
 def direct_printed(job: Job, found: dict[str, Any]) -> Printed | None:
-    """What a direct link holds, downloaded to tell. A link the server named audio or video has formats."""
     if not found.get("direct") or found.get("formats"):
         return None
-    # The words' own download, so a link that is not printed is not downloaded again for them.
     return printed(fetch.media(job, job.record.scratch, words.download_format(fetch.page_site(found))))
 
 
@@ -378,8 +370,7 @@ def _item_frames(job: Job, images: list[tuple[int, Path]], frames: Path) -> None
     shutil.rmtree(frames, ignore_errors=True)
     frames.mkdir()
     for n, downloaded in images:
-        # With no extension, ffmpeg tells an image's kind by its bytes alone. By a name such as .jpg its image2
-        # reader would take the file, a reader of patterns and folders that IMAGE_KINDS leaves out.
+        # By a name such as .jpg ffmpeg takes its image2 reader, which reads patterns and folders.
         image = downloaded.rename(downloaded.with_suffix(""))
         frame = frames / f"{ITEM}{n}.jpg"
         cut = job.run(
@@ -402,7 +393,7 @@ def _item_frames(job: Job, images: list[tuple[int, Path]], frames: Path) -> None
             ],
             frames.with_name("convert"),
         )
-        # An animated PNG or WebP starts as a still one does, and ffmpeg names it no other way.
+        # An animated PNG or WebP starts as a still one does.
         if NOT_AN_IMAGE_KIND in cut.err:
             raise Failure("unsupported", f"item {n} is no still JPEG, PNG or WebP, such as an animated image")
         if cut.code != 0 or not frame.exists():
@@ -495,7 +486,7 @@ def upscaled_2x(job: Job, frames: Path) -> Path:
     bigger = frames.with_name("frames2x")
     shutil.rmtree(bigger, ignore_errors=True)
     bigger.mkdir()
-    # ffmpeg scales every picture of one run to the size of its first, so each size gets its own run.
+    # ffmpeg scales every picture of one run to the size of its first.
     by_size: dict[tuple[int, int], list[str]] = {}
     for frame in sorted(frames.glob("*.jpg")):
         with Image.open(frame) as opened:
@@ -727,14 +718,12 @@ def _read_post(job: Job, items: list[dict[str, Any]], hebrew_speech: bool, metad
 def _read_image(job: Job, image: Path, hebrew_speech: bool, metadata_text: str) -> ScreenRead:
     need_files(job.settings.ocr_tool)
     job.wait_for_headroom()
-    # Reading an item renames it, and a file is where its owner keeps it.
     copy = job.record.scratch / "image"
     shutil.copyfile(image, copy)
     return _read_items(job, [(1, copy)], [], hebrew_speech, metadata_text, None)
 
 
 def _read_pdf(job: Job, pdf: Path, hebrew_speech: bool, metadata_text: str) -> ScreenRead:
-    """A page's own text first: only a page with none, as a scanned one, is rendered for the OCR and kept."""
     record, s = job.record, job.settings
     job.wait_for_headroom()
     frames = record.scratch / "frames"
@@ -765,7 +754,6 @@ def _read_pdf(job: Job, pdf: Path, hebrew_speech: bool, metadata_text: str) -> S
     record.events.emit("frames", sampled=count, every_s=None, scanned=scanned)
     if scanned:
         need_files(s.ocr_tool)
-        # Hebrew in the pages' own text has the OCR read the scanned pages as Hebrew too.
         pages_text = " ".join(text for _, lines in own for text, _ in lines)
         ocr = _ocr(job, frames, scanned, hebrew_speech, metadata_text, None, pages_text)
         saved = _keep(job, frames, _every_item(ocr.shown))
@@ -909,7 +897,6 @@ class Beside:
             self._pool = ThreadPoolExecutor(1, thread_name_prefix="screen")
             beside = self.job.beside(self._called_off, "screen")
             args = (beside, self.source, self.found, False, self.metadata_text, self._words_ended)
-            # Only words start this read, and a printed source has none.
             self._read = self._pool.submit(_read_source, *args, printed=None)
 
     def take(self, hebrew: bool) -> ScreenRead | None:

@@ -342,8 +342,6 @@ def media(args: argparse.Namespace) -> int:
 
 
 def spread(spec: Media) -> list[str]:
-    """The speech starts each chunk and silence fills the rest, so a file of several chunks costs little Whisper time.
-    The last chunk holds it twice, so the kill while it is read has time to land."""
     n = spec.chunks
     if n == 1:
         return []
@@ -465,7 +463,6 @@ def drive_door(args: argparse.Namespace) -> int:
     logged = len(read_jsonl(log)) if log.exists() else 0
     began, started = time.monotonic(), now()
     up = [str(UNREEL), "mcp", "--http"]
-    # Only the LaunchAgent's own variables, no TERM: Tailscale's app binary answers as a CLI only with one.
     env = door_setup.agent_environment(tailnet.cli) | {"UNREEL_SETTINGS": run["settings"]}
     server = subprocess.Popen(up, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
@@ -509,7 +506,6 @@ def listening(server: subprocess.Popen[str]) -> bool:
 async def call_door(
     headers: dict[str, str], tool: str, arguments: dict[str, Any], funnel_socket: str | None
 ) -> tuple[CallToolResult | None, str]:
-    """Through the Funnel socket as the Funnel node sends it, or to 127.0.0.1 as Tailscale Serve does."""
     last: list[httpx2.Response] = []
 
     async def keep(response: httpx2.Response) -> None:

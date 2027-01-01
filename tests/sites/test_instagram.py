@@ -294,7 +294,6 @@ def video(n, base=IMAGES):
 
 
 def made(*media):
-    """What `--dump-single-json` prints for a post of these items, made by yt-dlp's own Instagram reader."""
     from yt_dlp import YoutubeDL
 
     owner = {
@@ -464,7 +463,6 @@ def test_a_saved_info_that_fails_to_load_never_reads_its_link_again(loopback, ne
 
 
 def unsized(n, base):
-    """An image as Instagram's logged-out answer gives it: its links name their size, and carry no width."""
     links = [f"{base}/{n}.jpg?stp=dst-jpg_e35_s{side}x{side}_tt6" for side in (1080, 640, 320, 150)]
     return {"pk": str(3_000_000_000_000_000_000 + n), "image_versions2": {"candidates": [{"url": u} for u in links]}}
 
@@ -499,8 +497,6 @@ def test_an_item_whose_links_name_no_size_fails_the_fetch(job, monkeypatch):
 
 
 class RealInstagramReader:
-    """yt-dlp's own Instagram reader and YoutubeDL, in process, fed a made answer of Instagram's in place of the web."""
-
     def __init__(self, monkeypatch, answers):
         from yt_dlp.extractor.instagram import InstagramIE
 

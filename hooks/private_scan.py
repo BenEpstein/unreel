@@ -24,7 +24,6 @@ from unreel.source import source_for
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_POSTS = ("hooks/links.py", "hooks/public.json")
-# Built from pieces, so this file passes its own scan.
 PRIVATE = {
     "a Mac's tailnet name: write `<your-mac>.<your-tailnet>.ts.net`, or a name under `example-tailnet.ts.net`": (
         re.compile(r"(?<![\w-])(?!example-tailnet\.)[A-Za-z0-9-]+\.ts\.net\b", re.IGNORECASE)
@@ -117,10 +116,7 @@ def _record_text(folder: Path) -> str:
 
 
 def read_saves(library: Path, public: set[str], wanted: set[tuple[str, ...]], words_from: Iterable[Path] = ()) -> Saves:
-    """The library's saves but the public posts, and the words of every file under `words_from`, such as transcripts
-    kept outside the library. Of the words, only the runs `wanted` holds, to keep it small."""
     events = [json.loads(line) for line in (library / "library.jsonl").read_text().splitlines()]
-    # A refused request has a source and no record id.
     sources = {(e["id"], e["source"]) for e in events if e.get("source") and e.get("id") not in public}
     links = {s for _, s in sources if re.match(r"https?://", s)}
     files = {PurePosixPath(s).name for _, s in sources if not re.match(r"https?://", s)}
@@ -160,7 +156,6 @@ def saved(text: str, saves: Saves) -> list[tuple[int, str]]:
 
 
 def commits(texts: Iterable[str]) -> set[str]:
-    """Every hex token of the texts that names a commit of this repo."""
     tokens = sorted({h for text in texts for h in HEX.findall(text) if re.search("[a-f]", h) and re.search("[0-9]", h)})
     answer = subprocess.run(
         ["git", "cat-file", "--batch-check=%(objecttype)"],
@@ -178,7 +173,6 @@ def git(*args: str) -> str:
 
 
 def tree(ref: str) -> dict[str, bytes]:
-    """Every file of the ref's tree but its links, by name."""
     entries = [e.split("\t", 1) for e in git("ls-tree", "-r", "-z", ref).split("\0") if e]
     return {
         name: subprocess.run(["git", "cat-file", "blob", oid], cwd=ROOT, capture_output=True, check=True).stdout
@@ -192,7 +186,6 @@ def gh(*args: str) -> str:
 
 
 def pr_texts(number: int) -> dict[str, str]:
-    """The lines a PR adds, by file, and the binary files it changes, named with no text."""
     texts: dict[str, list[str]] = {}
     name = ""
     for line in gh("pr", "diff", str(number)).splitlines():

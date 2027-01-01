@@ -367,7 +367,6 @@ def test_setup_without_the_flag_keeps_hebrew_as_the_settings_say(tmp_path, run_c
 
 
 def whisper_model(file, vocabulary, size=8):
-    """A ggml file's header as whisper.cpp reads it: the magic, then the vocabulary size, both little endian."""
     file.parent.mkdir(parents=True, exist_ok=True)
     with file.open("wb") as out:
         out.write(b"lmgg" + vocabulary.to_bytes(4, "little"))
@@ -520,7 +519,6 @@ def test_a_local_screen_model_is_pinned_with_its_one_mmproj_and_with_hebrew_off_
     assert {pinned.llama_server, model, mmproj} <= set(setup.installs(pinned))
 
 
-# The sizes setup pins: the models, ffmpeg, ffprobe, whisper-cli and unreel-ocr, and with Hebrew llama-server's archive.
 @pytest.mark.parametrize("with_hebrew, downloads", [(False, "1.7 GB"), (True, "4.7 GB")])
 def test_setup_refuses_with_the_numbers_when_the_disk_cannot_hold_what_it_downloads(
     tmp_path, monkeypatch, with_hebrew, downloads

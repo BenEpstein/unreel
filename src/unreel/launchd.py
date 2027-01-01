@@ -1,5 +1,3 @@
-"""unreel's LaunchAgents: the door, and the Funnel node while it is on."""
-
 import os
 import plistlib
 import re
@@ -34,7 +32,6 @@ def _print(label: str) -> str | None:
 
 
 def loaded_from(label: str) -> Path | None:
-    """The plist launchd loaded `label` from, which may be gone or another file than the one unreel writes."""
     printed = _print(label)
     if printed is None:
         return None
@@ -50,15 +47,13 @@ def running(label: str) -> bool:
 
 
 def _clear_sockets(plist: bytes) -> None:
-    """While it has a plist loaded, launchd listens on each of its socket paths: they are cleared only once it is
-    unloaded, or just before it loads."""
+    """While it has a plist loaded, launchd listens on each of its socket paths."""
     for socket in plistlib.loads(plist).get("Sockets", {}).values():
         if "SockPathName" in socket:
             Path(socket["SockPathName"]).unlink(missing_ok=True)
 
 
 def put(label: str, wanted: bytes) -> None:
-    """Loads `wanted` unless launchd has it loaded already."""
     loaded, kept = loaded_from(label), file(label)
     if loaded == kept and kept.exists() and kept.read_bytes() == wanted:
         return
@@ -70,7 +65,6 @@ def put(label: str, wanted: bytes) -> None:
 
 
 def start(label: str) -> None:
-    """Starts `label` also when launchd has it loaded and stopped."""
     launchctl("kickstart", f"{domain()}/{label}")
 
 
@@ -94,7 +88,6 @@ def remove(label: str) -> None:
 
 
 def state(label: str, mend: str) -> str | None:
-    """None when neither launchd nor the plist knows `label`."""
     loaded, kept = loaded_from(label), file(label)
     if loaded is None:
         return "not loaded" if kept.exists() else None
