@@ -10,7 +10,8 @@ from typing import Any
 PRIVATE_EXIT = 88
 NEEDS_AN_OUTSIDE_PROGRAM = "needs a program outside yt-dlp to download"
 PROXIES = ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")
-# NAT64, the old IPv4 compatible form and a mapped address carry an IPv4 address in their last 4 bytes.
+# NAT64, the old IPv4 compatible form and a mapped address carry an IPv4 address in their last 4 bytes. Python's
+# own checks read the mapped one alone.
 CARRIES_IPV4 = [ipaddress.ip_network(net) for net in ("64:ff9b::/96", "::/96", "::ffff:0:0/96")]
 INTERFACE_ADDRESS = re.compile(r"\s+inet6? (\S+?)(?:%\S+)?(?: --> \S+)? (?:netmask 0x([0-9a-f]+)|prefixlen (\d+))\b.*")
 

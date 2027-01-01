@@ -11,12 +11,13 @@ from . import audit, machine
 from .setup import DOWNLOAD_STALL_S, take_turn
 
 RELEASES = "https://api.github.com/repos/BenEpstein/unreel/releases"
-# uv reads no .python-version for a tool.
+# uv reads no .python-version for a tool: without --python it takes the newest Python it has, else the first on
+# PATH, else downloads its newest.
 PYTHON = "3.13"
 
 
 WHEEL = "-py3-none-any.whl"
-# A new yt-dlp pins its own yt-dlp-ejs and caps curl-cffi, so the constraints leave all three out.
+# Without yt-dlp and what only it needs: a new yt-dlp pins its own yt-dlp-ejs and caps curl-cffi.
 CONSTRAINTS = "-constraints.txt"
 
 

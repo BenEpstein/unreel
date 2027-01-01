@@ -107,7 +107,8 @@ def _start_server_in_this_group(args: argparse.Namespace, port: int, key: str) -
                 CHECKPOINT,
                 "--jinja",
                 "--special",
-                # llama-server keeps each finished prompt's KV state in RAM by default, up to 8 GiB.
+                # llama-server keeps each finished prompt's KV state in RAM by default, up to 8 GiB: about
+                # 54 MB a frame.
                 "--cache-ram",
                 "0",
                 # A mapped model is clean memory, which the footprint leaves out.
@@ -127,7 +128,8 @@ def _start_server_in_this_group(args: argparse.Namespace, port: int, key: str) -
 
 
 class EveryAnswer:
-    """surya turns a request that failed into an empty answer and reads the page as blank."""
+    """surya turns a request that failed into an empty answer and reads the page as blank. A whole frame's
+    answer with no Surya block it reads again block by block, and keeps as blank when that gives no text."""
 
     def __init__(self, manager: Any, server: subprocess.Popen[bytes], log: Path) -> None:
         self.manager, self.server, self.log = manager, server, log

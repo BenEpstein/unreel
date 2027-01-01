@@ -477,6 +477,7 @@ def go_build(folder: Path, built: Path) -> None:
 
 
 def build_node(settings: Settings) -> None:
+    """Go is 2 GB on disk, for a 26 MB node."""
     folder = _go_folder(settings)
     try:
         if funnel.is_built(settings):

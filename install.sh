@@ -3,7 +3,7 @@ set -euo pipefail
 
 RELEASES="${UNREEL_RELEASES:-https://api.github.com/repos/BenEpstein/unreel/releases}"
 UV_INSTALLER="https://astral.sh/uv/0.13.10/install.sh"
-# uv reads no .python-version for a tool.
+# uv reads no .python-version for a tool: without --python it takes whatever Python it finds.
 PYTHON=3.13
 NEEDED_MB=2200
 NEEDED_MB_HEBREW=5200

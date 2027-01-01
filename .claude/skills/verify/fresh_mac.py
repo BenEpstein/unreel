@@ -69,7 +69,8 @@ class Run:
             "LOGNAME": os.environ["USER"],
             "SHELL": "/bin/zsh",
             "LANG": "en_US.UTF-8",
-            # The Xcode tools' shims in /usr/bin fail on a missing DEVELOPER_DIR, and offer an install without it.
+            # The Xcode tools' shims in /usr/bin fail on a missing DEVELOPER_DIR. On a Mac without the tools they offer
+            # to install them.
             "DEVELOPER_DIR": str(self.scratch / "no-xcode-tools"),
             "UNREEL_RELEASES": (self.scratch / "release" / "releases.json").as_uri(),
         }

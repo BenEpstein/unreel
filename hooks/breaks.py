@@ -278,7 +278,7 @@ def run_tests(
     env = {name: value for name, value in os.environ.items() if name != SEEN}
     env |= {"PYTHONPATH": str(copy / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
     command = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *more, *tests]
-    # A process cannot raise its inherited CPU limit.
+    # A process cannot raise its hard CPU limit.
     cpu_s = min(math.ceil(limit_s), resource.getrlimit(resource.RLIMIT_CPU)[1])
     limited = ["/bin/sh", "-c", f'ulimit -t {cpu_s} && exec "$@"', "sh", *command]
     with (
