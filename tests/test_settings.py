@@ -77,7 +77,7 @@ def test_a_fixed_value_in_the_file_or_set_is_refused_as_fixed(load):
                 ('funnel_from = "160.79.104.0/33"', "funnel_from"),
                 ('funnel_from = "160.79.104.1/21"', "funnel_from"),
                 ('funnel_from = "160.79.104.0/21,153.61.208.0/20"', "funnel_from"),
-                # Each of these Go's netip.ParsePrefix refuses, as TestGoRefusesTheNetworksSettingsRefuses holds.
+                # Go's netip.ParsePrefix refuses each of these.
                 ('funnel_from = "160.79.104.5"', "funnel_from"),
                 ('funnel_from = "160.79.104.0/255.255.248.0"', "funnel_from"),
                 ('funnel_from = "160.79.104.0/021"', "funnel_from"),

@@ -52,7 +52,6 @@ def git(repo, *args):
 
 
 def a_pr(tmp_path, monkeypatch, files):
-    """A repo whose PR commit writes `files` over a base, with the tests' conftest watching as unreel's does."""
     repo = tmp_path / "repo"
     hooks = Path(breaks.__file__).parent
     base_files = {
@@ -72,7 +71,6 @@ def a_pr(tmp_path, monkeypatch, files):
         git(repo, "add", "-A")
         git(repo, "commit", "-qm", message)
     monkeypatch.chdir(repo)
-    # As the editable install's .pth puts the checkout's own src on the path, never a copy's.
     monkeypatch.setenv("PYTHONPATH", str(repo / "src"))
     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
     monkeypatch.setenv("PYTEST_PLUGINS", "xdist.plugin")
@@ -106,7 +104,6 @@ def test_tests_that_fail_with_nothing_broken_stop_the_breaks(tmp_path, monkeypat
 
 
 def gone(pid):
-    """Whether a killed process is gone, once launchd has reaped it."""
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
         try:

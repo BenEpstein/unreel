@@ -38,7 +38,6 @@ def start(home: Home, ending: str) -> str:
 
 
 def fake_step(home: Home, ending: str) -> tuple[Path, Path]:
-    # The fake ffprobe starts a server of its own, as the Surya reader starts its llama-server.
     tool = home.settings.ffprobe
     tool.unlink()
     up = home.folder.parent / "server-up"
@@ -56,7 +55,7 @@ def fake_step(home: Home, ending: str) -> tuple[Path, Path]:
 
 
 def alive(home: Home) -> list[str]:
-    # macOS hides the environment of its own binaries, such as /bin/sh, so a step is also known by its path.
+    # macOS hides the environment of its own binaries, such as /bin/sh.
     listed = subprocess.run(["/bin/ps", "-E", "-ww", "-x", "-o", "pid=,command="], capture_output=True, text=True)
     listed.check_returncode()
     return [line for line in listed.stdout.splitlines() if str(home.folder) in line]
@@ -69,7 +68,6 @@ def server_alive(home: Home) -> bool:
 def wait_until(home: Home, done: Callable[[], bool], what: str) -> None:
     end = time.monotonic() + 30
     while not done():
-        # The environment ps prints can hold tokens, so a failure shows the start of each line only.
         assert time.monotonic() < end, f"{what} after 30 s. Alive: {[line[:120] for line in alive(home)]}"
         time.sleep(0.02)
 

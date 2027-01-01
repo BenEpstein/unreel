@@ -53,7 +53,6 @@ match sys.argv[1:]:
 
 @contextmanager
 def short_tools() -> Iterator[Settings]:
-    """A tools folder whose door socket path macOS can hold: a test's own tmp_path is too long for it."""
     folder = Path(tempfile.mkdtemp(prefix="unreel-", dir="/tmp"))
     try:
         yield Settings(tools=folder / "tools", library=folder / "library")
@@ -62,7 +61,6 @@ def short_tools() -> Iterator[Settings]:
 
 
 def node(settings: Settings, name: str = FUNNEL_NAME) -> None:
-    """A Funnel node built from this source, that signs in as `name`."""
     built = funnel.program(settings)
     built.parent.mkdir(parents=True, exist_ok=True)
     program(built, NODE)
@@ -76,7 +74,6 @@ def node_calls(settings: Settings) -> list[dict[str, Any]]:
 
 
 def go(folder: Path) -> Path:
-    """A fake Go in `folder`, which keeps its calls beside `folder`: setup deletes `folder` after a build."""
     binary = folder / "go" / "bin" / "go"
     binary.parent.mkdir(parents=True)
     program(binary, GO)

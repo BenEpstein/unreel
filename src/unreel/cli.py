@@ -212,7 +212,6 @@ def _refuse_past_caps(settings: Settings, shown: str, device: str | None) -> Non
         )
     if device is None:
         return
-    # A worker of an install from before the door announces no device.
     theirs = sum(run.get("device") == device for run in waiting)
     if theirs >= settings.max_waiting_per_device:
         raise SystemExit(
@@ -260,7 +259,6 @@ def _start_worker(record: Record, record_lock: int, device: str | None) -> None:
             pass_fds=(record_lock,),
             env=audit.child_environment(),
         )
-    # The cap counts the workers that announced themselves, so the next request waits until this one has.
     while worker.poll() is None and not any(
         run["id"] == record.id and run["library"] == str(record.settings.library)
         for run in machine.alive_runs("waiting", "job")
@@ -764,7 +762,7 @@ def _run(action: audit.Action) -> int:
     action.command = args.command
     action.args = audit.kept(vars(args), AUDITED[args.command])
     if args.command == "mcp":
-        # The MCP SDK takes 0.4 s to import, which every other command would pay.
+        # The MCP SDK takes 0.4 s to import.
         from . import door
         from .mcp import server
 

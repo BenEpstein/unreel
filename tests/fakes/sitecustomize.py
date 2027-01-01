@@ -1,6 +1,3 @@
-"""Loaded by every Python process of a fast end to end run, through PYTHONPATH. Python's host lookup refuses any host
-but this Mac, yt-dlp's main answers from a recording instead of the site, and the worker runs as the tests do."""
-
 import socket
 import sys
 from typing import Any
@@ -24,7 +21,6 @@ if "unreel.fetch" in sys.orig_argv:
 
     yt_dlp.main = ytdlp.main
 
-# A fast test's worker runs at the tests' priority, and the Mac's memory pressure is no test's to wait on.
 if "_work" in sys.orig_argv:
     import hashlib
 

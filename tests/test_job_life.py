@@ -1,6 +1,3 @@
-"""A job's life through the real `unreel` command: each way it fails, a failure read again, stop, the turn and the
-waiting cap, a screen read again, and Hebrew found with no `--lang`."""
-
 import json
 import os
 import signal
@@ -29,7 +26,6 @@ def talk(tmp_path):
 
 
 def ytdlp_error(recording: dict[str, Any], reader: str, said: str) -> dict[str, Any]:
-    """The answer yt-dlp gives in place of the recording's first."""
     read = recording["answers"][0]
     return {"link": read["link"], "out": "", "err": f"ERROR: [{reader}] {read['out']['id']}: {said}\n", "code": 1}
 
@@ -59,7 +55,6 @@ def test_a_reel_instagram_answers_empty_is_blocked_when_the_control_reel_fails_t
     assert home.unread() == []
 
 
-# One answer judged by its site's words and one by the words of every site: test_fetch.py holds the whole table.
 @pytest.mark.parametrize(
     "said, reason",
     [

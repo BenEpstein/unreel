@@ -133,7 +133,6 @@ VAD = Pin(
     "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf",
     885_098,
 )
-# The check's model key hashes these files in this order, as main kept it.
 EVERY_DEFAULT = (DEFAULTS["speech"], DEFAULTS["hebrew_speech"], VAD, SURYA, SURYA_MMPROJ)
 
 

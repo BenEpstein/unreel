@@ -429,7 +429,6 @@ def test_list_refuses_an_answer_too_long_for_one(command):
     assert ", over the 20,000 of one answer: " in said
 
 
-# Counted by claude-opus-5-5 through `claude -p` usage on 3 Dec 2026: the JSON `show` gives of the kept transcript
-# of a public benchmark file, lecture-he-public (Hebrew), is 21,792 bytes and 9,547 tokens.
+# Counted by claude-opus-5-5 on 3 Dec 2026: `show` of lecture-he-public is 21,792 bytes and 9,547 tokens.
 def test_the_token_estimate_never_counts_fewer_than_claude_did():
     assert mcp._tokens("a" * 21_792) >= 9_547

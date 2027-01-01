@@ -28,7 +28,6 @@ JAR_SHA256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
 KEPT = JAR.parent / "outcomes"
 FETCH = "uv run --locked python tests/formal/tlc.py fetch"
 TRANSLATE = "uv run --locked python tests/formal/tlc.py translate"
-# The code each spec describes, and its digest when the spec was last checked against it.
 COVERED = {
     "Guard": {
         "unreel.model.guard:Job.run": "544705bd8bc8",
@@ -87,7 +86,7 @@ COVERED = {
         "unreel.model.guard:kill_orphans": "9a0c4ca54d0f",
     },
 }
-# TLC's own advice for model checking; a small heap, so a check beside the tests leaves the Mac its memory.
+# TLC's own advice for model checking.
 JVM = ("-XX:+UseParallelGC", "-Xmx1g")
 VIOLATED = re.compile(r"^Error: Invariant (\w+) is violated", re.MULTILINE)
 TEMPORAL = "Error: Temporal properties were violated."
@@ -107,7 +106,6 @@ class Outcome:
 
 
 def fingerprint(source: str) -> str:
-    """Of what the code does: a comment or a layout change leaves it as it was."""
     return hashlib.sha256(ast.dump(ast.parse(textwrap.dedent(source))).encode()).hexdigest()[:12]
 
 
@@ -120,7 +118,6 @@ def digest(code: str) -> str:
 
 
 def path(output: str) -> list[str]:
-    """TLC's trace as one numbered line per step: the label taken, the process that took it, and what it changed."""
     steps: list[str] = []
     before: dict[str, str] = {}
     for number, label, block in STATE.findall(output):
@@ -157,8 +154,7 @@ def fetch() -> None:
 
 
 def _java(*args: str | Path, cwd: Path) -> str:
-    # TLC unpacks its standard modules (Naturals.tla, ...) into java.io.tmpdir and deletes them when it ends, so
-    # TLC runs side by side (pytest -n 4) must not share one.
+    # TLC unpacks its standard modules into java.io.tmpdir and deletes them when it ends.
     temp = f"-Djava.io.tmpdir={cwd}"
     done = subprocess.run(
         [JAVA, *JVM, temp, "-cp", jar(), *args], cwd=cwd, capture_output=True, text=True, check=False, timeout=900
@@ -167,7 +163,6 @@ def _java(*args: str | Path, cwd: Path) -> str:
 
 
 def translated(spec: str) -> str:
-    """The spec's file with its PlusCal translated, as pcal.trans writes it."""
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder) / f"{spec}.tla"
         shutil.copy(HERE / f"{spec}.tla", copy)
@@ -198,10 +193,6 @@ def rules(cfg: str) -> dict[str, list[str]]:
 
 
 def check(spec: str, constants: dict[str, bool | str] | None = None, rule: str | None = None) -> Outcome:
-    """Checks the spec as committed under its .cfg, with these constants, and only this rule if one is named.
-
-    TLC's answer depends only on the spec, the config and how TLC runs, so a finished check is kept by them and
-    an unchanged one runs once per Mac."""
     cfg = config(spec, constants or {}, rule)
     tla = (HERE / f"{spec}.tla").read_text()
     runs_as = [

@@ -63,7 +63,7 @@ WHISPER_FLAGS = [
     "-DBUILD_SHARED_LIBS=OFF",
     f"-DCMAKE_OSX_DEPLOYMENT_TARGET={OLDEST_MACOS}",
     "-DGGML_NATIVE=OFF",
-    # ggml links OpenMP when the builder's Mac has Homebrew's libomp, which a user's Mac lacks.
+    # ggml links OpenMP when Homebrew's libomp is installed.
     "-DGGML_OPENMP=OFF",
     f"-DCMAKE_C_FLAGS=-mcpu={CHIP}",
     f"-DCMAKE_CXX_FLAGS=-mcpu={CHIP}",
@@ -79,8 +79,7 @@ DAV1D_FLAGS = [
     "-Denable_tests=false",
     f"-Dc_args=-mmacosx-version-min={OLDEST_MACOS}",
 ]
-# dav1d has no switch for the i8mm and SVE code it picks at run time, which the M1 lacks, and the portability check
-# reads every instruction, so its config.h turns them off.
+# dav1d has no switch for the i8mm and SVE code it picks at run time, which the M1 lacks.
 NOT_ON_M1_IN_DAV1D = re.compile(r"^#define HAVE_(I8MM|SVE|SVE2) 1$", re.MULTILINE)
 FFMPEG_SOURCE = "https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz"
 FFMPEG_SOURCE_SHA256 = "ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a3ed39664aa7da"
@@ -88,9 +87,8 @@ PCM = (
     "pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_f64be,pcm_u8,pcm_s8,"
     "pcm_alaw,pcm_mulaw"
 )
-# No --enable-gpl, --enable-version3 or --enable-nonfree keeps it LGPL 2.1 (docs/licences.md). --disable-i8mm and
-# --disable-sve: as in dav1d. configure links CoreFoundation, CoreMedia and CoreVideo even with VideoToolbox off, and
-# nothing then calls them, so -dead_strip_dylibs leaves them out.
+# Without --enable-gpl, --enable-version3 and --enable-nonfree FFmpeg is LGPL 2.1 (docs/licences.md). Its configure
+# links CoreFoundation, CoreMedia and CoreVideo even with VideoToolbox off.
 FFMPEG_FLAGS = [
     "--disable-everything",
     "--disable-autodetect",
@@ -160,7 +158,6 @@ def unpacked(url: str, sha256: str, out: Path) -> Path:
 def build_ffmpeg(out: Path) -> tuple[list[Path], list[Path]]:
     dav1d = unpacked(DAV1D_SOURCE, DAV1D_SOURCE_SHA256, out)
     prefix = dav1d / "installed"
-    # meson, ninja and pkg-config are dev packages, which uv puts beside this Python.
     path = f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}"
     env = os.environ | {"PATH": path, "PKG_CONFIG_PATH": str(prefix / "lib" / "pkgconfig")}
     run("meson", "setup", "build", f"--prefix={prefix}", *DAV1D_FLAGS, cwd=dav1d, env=env)
@@ -194,8 +191,6 @@ def build_funnel(out: Path) -> tuple[list[Path], list[Path]]:
 
 
 def funnel_notices(folder: Path) -> str:
-    """unreel's licence, Go's, and each linked module's: at its root, and in each linked package's folder up to it,
-    where a module keeps the notice of code it took in."""
     go = setup._go(folder)
     each = "{{with .Module}}{{.Path}}\t{{.Version}}\t{{.Dir}}\t{{end}}{{.Dir}}"
     env = setup._go_environment(folder, online=False)
@@ -203,7 +198,7 @@ def funnel_notices(folder: Path) -> str:
     modules: dict[str, tuple[Path, list[Path]]] = {}
     for line in listed.splitlines():
         *module, package = line.split("\t")
-        # Go's own packages have no module, and unreel's own has no version.
+        # go list gives Go's own packages no module, and the main module no version.
         if not module or not module[1]:
             continue
         root = Path(module[2])
@@ -267,13 +262,12 @@ def not_portable(binary: Path) -> list[str]:
 
 
 def disassembly(binary: Path) -> list[str]:
-    # otool reads an instruction only if the chip it disassembles for has it, and Xcode 16's default chip lacks SVE,
-    # which it then prints as data. The M4's SME brings SVE, i8mm and bf16 with it.
+    # Xcode 16's otool prints SVE as data for its default chip. The M4's SME brings SVE, i8mm and bf16.
     return run("otool", "-tv", "-mcpu=apple-m4", binary).splitlines()
 
 
 def literals(lines: list[str]) -> set[int]:
-    """The words a load from a literal pool reads: data in the code, which otool shows as instructions."""
+    """otool shows a literal pool's data as instructions."""
     data: set[int] = set()
     for line in lines:
         if found := LITERAL_LOAD.search(line):
@@ -293,7 +287,6 @@ def main() -> None:
     args = parser.parse_args()
     out = args.folder.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    # The release reads stdout as the list of built files and their hashes: a download's progress goes to stderr.
     with contextlib.redirect_stdout(sys.stderr):
         built = [BUILDS[tool](out) for tool in args.tools or BUILDS]
     binaries = [binary for programs, _ in built for binary in programs]

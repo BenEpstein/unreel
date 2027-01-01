@@ -156,7 +156,7 @@ class Real(TypedDict):
 
 
 def areas_of(path: str) -> set[Area]:
-    # The Mac's disk ignores case, so SRC/unreel/model/words.py is src/unreel/model/words.py.
+    # macOS's disk ignores case.
     path = path.casefold()
     found: set[Area] = set()
     if path in DOWNLOAD_FILES:
@@ -167,7 +167,6 @@ def areas_of(path: str) -> set[Area]:
 
 
 def context(commit: str) -> Context:
-    """The commit, and what it owes against main, judged by main's bars, never the bars the PR brings."""
     git("fetch", "-q", "origin", "main")
     base = git("merge-base", commit, "origin/main")
     if base == commit:
@@ -226,7 +225,6 @@ def fast_tests(at: Path, rerun: str | None = None) -> Fast:
 
 @contextmanager
 def check_lock() -> Iterator[None]:
-    """One check at a time on this Mac, whichever checkout started it."""
     waiting = False
     while (lock := try_lock(FOLDER / "check.lock")) is None:
         if not waiting:
@@ -242,10 +240,8 @@ def check_lock() -> Iterator[None]:
 
 
 def clone_at(commit: str) -> Path:
-    """The check's own clone, so an edit made while the fast tests run is not in them. It keeps its `.venv`."""
     clone = FOLDER / "clone"
     git("init", "-q", str(clone))
-    # Left by a check killed during its checkout. The check's lock says no other git runs here.
     (clone / ".git" / "index.lock").unlink(missing_ok=True)
     for args in (("fetch", "-q", str(CHECKOUT), commit), ("checkout", "-qf", "--detach", commit), ("clean", "-qffd")):
         git("-C", str(clone), *args)
@@ -389,8 +385,6 @@ def changed(v: Verdict, use: str, what: str, found: list[str], merged: bool) -> 
 
 
 def model_verdict(runs: Runs, main: dict[str, Any], baseline: dict[str, Any], merged: bool = False) -> Verdict:
-    """`merged`: main's own run against its last, whose changes the maintainer passed in their PRs, so they are only
-    listed."""
     v = Verdict()
     if "not_run" in runs:
         v.unproven.append(f"the model run did not run: {runs['not_run']}")
@@ -586,7 +580,6 @@ def prove(rerun: str | None) -> int:
 
 
 def fast_command(commit: str, branch: str) -> int:
-    """What `push` leaves in the background. A run that dies leaves its commit pending, which no merge passes."""
     if on_github(commit, LAND_WAIT_S) and not commit_file(commit).exists():
         set_status(commit, "pending", f"Not proven: the fast tests, started {now()}, have no result yet")
         try:
@@ -617,7 +610,6 @@ def push() -> int:
         print(f"no check: this push sends {pushed}, not the checked out commit, so it gets no result")
         return 0
     try:
-        # A push never waits for the Mac, and runs no real run: it reads a kept one or names `check.py prove`.
         c = context(checked_out())
         if fast_file(c.tree).exists():
             save(c, fast_result(c, None), load(real_file(c)) if c.owed else None)
@@ -627,7 +619,7 @@ def push() -> int:
     except SystemExit as error:
         print(f"CHECK FAILED, the push goes on with no result for this commit: {error}", file=sys.stderr)
         return 0
-    # The commit reaches GitHub only after this hook exits, and a status needs it there.
+    # GitHub takes a status only for a commit it has, and a push lands after its pre-push hook.
     log = FOLDER / f"{commit}.post.log"
     with log.open("w") as out:
         subprocess.Popen(
@@ -723,8 +715,6 @@ def installed_unreel() -> Path:
 
 @contextmanager
 def the_update_turn() -> Iterator[int]:
-    """The turn, as `unreel update` holds it: no job running or waiting and no benchmark alive, so the install never
-    swaps the command under a job."""
     began, waiting = time.monotonic(), False
     while True:
         with ExitStack() as held:

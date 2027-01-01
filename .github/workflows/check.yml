@@ -12,8 +12,7 @@ concurrency:
   group: check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Every test runs on a Mac: unreel loads macOS's own libraries. One push starts 5 Mac jobs, the most GitHub runs at
-# once for an account, so a sixth would wait for one of them.
+# GitHub runs at most 5 Mac jobs at once for an account.
 jobs:
   lint:
     runs-on: ubuntu-24.04
@@ -49,9 +48,6 @@ jobs:
         run: |
           echo "ocr=${TMPDIR%/}/unreel-ocr-tests" >> "$GITHUB_OUTPUT"
           echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
-      # What a Mac keeps from one run of the tests to the next: TLC's outcome for each spec and config, and the OCR
-      # tool built from each source by each compiler. Each is named by what made it, so a changed one is made again,
-      # and saved again once the tests, the source or the runner's image changes.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -73,7 +69,6 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
-      # Go, the Funnel node's modules and what Go built from them.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/unreel/go

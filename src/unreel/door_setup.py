@@ -19,7 +19,7 @@ from .settings import Settings
 PORT = 8765
 SERVE_PORT = 8443
 PROXY = f"http://127.0.0.1:{PORT}"
-# The Mac App Store and standalone apps keep the CLI in the app and put it on PATH only when asked.
+# The Mac App Store and standalone apps put the CLI on PATH only when asked.
 TAILSCALE_IN_APP = Path("/Applications/Tailscale.app/Contents/MacOS/Tailscale")
 READ_TIMEOUT_S = 10
 LABEL = "unreel.door"
@@ -65,15 +65,15 @@ def tailnet() -> Tailnet:
         raise SystemExit(
             "this Mac has no ts.net name: turn on MagicDNS for its tailnet, so Tailscale Serve can reach it"
         )
-    # The control plane grants the `https` capability once the tailnet has HTTPS on; without it Serve sets up nothing.
+    # The control plane grants `https` once the tailnet has HTTPS on.
     if "https" not in (me.get("CapMap") or {}):
         raise SystemExit(f"this Mac's tailnet has HTTPS off, and Tailscale Serve needs it: {HTTPS_HOWTO}")
     return Tailnet(cli, status["User"][str(me["UserID"])]["LoginName"], me["DNSName"].removesuffix("."))
 
 
 def tailscale_environment() -> dict[str, str]:
-    """The app's binary answers as a CLI only with TERM or TAILSCALE_BE_CLI set. launchd sets neither, and without
-    them it starts the GUI, says why it failed on stderr and exits 0 with nothing on stdout."""
+    """Tailscale's app binary answers as a CLI only with TERM or TAILSCALE_BE_CLI set. Without them it starts the GUI
+    and exits 0 with nothing on stdout."""
     return {**os.environ, "TAILSCALE_BE_CLI": "1"}
 
 
@@ -114,7 +114,7 @@ def route(cli: str) -> str:
     if not held:
         return FREE
     proxies = [{path: handler.get("Proxy") for path, handler in site["Handlers"].items()} for site in web.values()]
-    # Only an HTTPS route has Serve set the login headers the Gate trusts; a TCP forward would pass a caller's own.
+    # Serve sets its login headers only on an HTTPS route.
     if held.keys() == {"TCP", "Web"} and held["TCP"] == {"HTTPS": True} and proxies == [{"/": PROXY}]:
         return OURS
     return f"held by another route: {json.dumps(held)}"
@@ -125,7 +125,6 @@ def agent_file() -> Path:
 
 
 def funnel_socket(settings: Settings) -> Path:
-    """The door's socket for the Funnel node alone, a unix socket only the Mac owner's uid connects to."""
     return settings.tools / "run" / "door-funnel.sock"
 
 
@@ -147,7 +146,7 @@ def agent_environment(cli: str) -> dict[str, str]:
 
 
 def _agent(cli: str, settings: Settings, with_funnel: bool) -> bytes:
-    """`ProgramArguments` names this install's Python itself: launchd hands its socket only to the process it starts."""
+    """launchd hands its socket only to the process it starts."""
     sockets: dict[str, Any] = {
         LAUNCHD_SOCKETS: {"SockNodeName": "127.0.0.1", "SockServiceName": str(PORT), "SockFamily": "IPv4"}
     }
@@ -186,7 +185,6 @@ def put_door_agent(cli: str, settings: Settings, with_funnel: bool) -> None:
 
 
 def drop_funnel_socket(settings: Settings) -> None:
-    """The door, while it is on, without its Funnel socket."""
     if not agent_file().exists():
         return
     cli = tailscale_cli()

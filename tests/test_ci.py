@@ -8,12 +8,10 @@ import tlc
 import check
 import ci_local
 
-# No command runs inside it: its quotes hold no `(` and no backtick.
 NAMES_A_VALUE = re.compile(r'echo "\w+=[^"`(]*" >> "\$GITHUB_OUTPUT"')
 
 
 def runs(job):
-    """Every command of the job but a step that only names values for a later step, such as what a cache keeps."""
     commands = [step["run"] for step in job["steps"] if "run" in step]
     return [
         shlex.split(command)
@@ -37,7 +35,6 @@ def test_github_runs_the_fast_steps_of_the_macs_check_word_for_word_after_fetchi
     assert steps == {}
 
 
-# A sixth Mac job would wait for one of the 5 GitHub runs at once for an account.
 def test_every_part_of_the_tests_is_a_job_of_its_own_and_one_push_starts_no_more_than_5_mac_jobs():
     jobs = ci_local.workflow("check")["jobs"]
     tests = ci_local.each("tests", jobs["tests"])
@@ -65,8 +62,7 @@ def test_only_the_release_jobs_run_in_the_sandbox():
     assert set(ci_local.workflow("release")["jobs"]) == ci_local.SANDBOXED
 
 
-# GitHub's default shell runs `bash -e`, and `shell: bash` adds pipefail: a failed command before a pipe fails
-# only the second.
+# GitHub's default shell runs `bash -e`, and `shell: bash` adds pipefail.
 @pytest.mark.parametrize(("shell", "pipe_fails"), [(None, False), ("bash", True)])
 def test_a_step_runs_in_the_shell_github_would_run_it_in(tmp_path, shell, pipe_fails):
     command = ci_local.shell(shell)

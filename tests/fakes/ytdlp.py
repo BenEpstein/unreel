@@ -1,8 +1,3 @@
-"""yt-dlp's main in a fast end to end run. A read answers the next answer of the run's recording, in the order it was
-recorded. A download writes the run's made media: the media, a direct link's image or PDF showing the screen's first
-text, item n's image showing the screen's nth text, the texts repeating when the items outnumber them, or the captions
-of what is said, and logs what it was for."""
-
 import json
 import os
 import sys
@@ -69,7 +64,7 @@ def main(args: list[str]) -> None:
         ]
         Path(f"{out}.{after(args, '--sub-langs')}.json3").write_text(json.dumps({"events": events}))
     elif info.get("direct") and info["webpage_url"].endswith(".pdf"):
-        # yt-dlp names a PDF's ext unknown_video, as any it does not allow.
+        # yt-dlp names a PDF's ext unknown_video.
         tool.pdf(Path(out.replace("%(ext)s", info["ext"])), [[made["screen"][0][2]] * 2])
     elif info.get("direct") and info["ext"] in ("jpg", "jpeg", "png", "webp"):
         tool.frame(Path(out.replace("%(ext)s", info["ext"])), made["screen"][0][2])

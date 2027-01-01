@@ -53,8 +53,6 @@ FLIP: dict[type[ast.cmpop], type[ast.cmpop]] = {
 
 
 class Seen:
-    """A pytest plugin: which test ran which line of the changed files, in pytest's own process."""
-
     def __init__(self, folder: Path, root: Path, files: list[str]) -> None:
         self.folder = folder
         self.files = {str((root / name).resolve()): name for name in files}
@@ -94,7 +92,6 @@ class Seen:
 
 
 def watch(config: pytest.Config) -> None:
-    """Note which test runs which changed line when the run asks for it, in pytest's process and each worker."""
     if SEEN in os.environ:
         config.pluginmanager.register(
             Seen(Path(os.environ[SEEN]), config.rootpath, os.environ[FILES].split(os.pathsep)), "breaks-seen"
@@ -111,8 +108,6 @@ class Break(NamedTuple):
 
 
 class Ran(NamedTuple):
-    """Which tests ran each changed line, as `path:line`, and how long each test took."""
-
     lines: dict[str, set[str]]
     seconds: dict[str, float]
 
@@ -138,8 +133,6 @@ def changed_lines(base: str) -> dict[str, set[int]]:
 
 
 def left_alone(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
-    """A type, a default argument, a message, a print, a docstring, the main guard or a flag passed by name:
-    a test that pinned any of them would be slop."""
     if isinstance(node, ast.Constant) and isinstance(parents.get(node), ast.keyword):
         return True
     at: ast.AST | None = node
@@ -155,9 +148,6 @@ def left_alone(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
 
 
 def edits(node: ast.stmt | ast.expr) -> Iterator[tuple[ast.stmt | ast.expr, ast.stmt | ast.expr, str, ast.AST]]:
-    """What a weakened rule looks like: a test dropped, flipped or always one way, a step or a name left
-    out. Each is the node it replaces, the part of it the edit is about, what it does, and the node put in
-    its place."""
     if isinstance(node, ast.Compare):
         for i, op in enumerate(node.ops):
             flipped = FLIP[type(op)]
@@ -199,12 +189,10 @@ def is_main_guard(node: ast.AST) -> bool:
 
 
 def is_print(node: ast.AST) -> bool:
-    """Output for a person, not a rule."""
     return isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and ast.unparse(node.value.func) == "print"
 
 
 def replaced(tree: ast.Module, parents: dict[ast.AST, ast.AST], old: ast.AST, new: ast.AST) -> str:
-    """The file's text with one node swapped, then the tree put back as it was."""
     parent = parents[old]
     for name, value in ast.iter_fields(parent):
         if value is old:
@@ -224,8 +212,6 @@ def replaced(tree: ast.Module, parents: dict[ast.AST, ast.AST], old: ast.AST, ne
 
 
 def breaks_of(text: str, lines: set[int]) -> Iterator[tuple[int, range, str, str]]:
-    """Each break of a changed line, as the first line of what it edits, the lines of the node it replaces,
-    what it does, and the whole file with it. A rule on a continuation line counts as changed."""
     tree = ast.parse(text)
     parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
 
@@ -244,8 +230,7 @@ def span(node: ast.stmt | ast.expr) -> range:
 
 
 def function_lines(text: str) -> set[int]:
-    """The lines that run when a function is called, not when its module is imported. A body on the `def` line
-    is left out: a call runs it without the line event that comes with a new line."""
+    """CPython sends no line event for a body on the `def` line."""
     return {
         line
         for node in ast.walk(ast.parse(text))
@@ -282,7 +267,6 @@ def plan_file(path: str, text: str, lines: set[int], ran: Ran) -> list[Break]:
         else:
             tests = whole_file
         if tests:
-            # A break that makes its tests run three times as long has broken them, as a loop that never ends does.
             limit_s = STARTUP_S + 3 * sum(ran.seconds[test] for test in tests)
             todo.append(Break(path, first, what, source, tuple(sorted(tests)), limit_s))
     return todo
@@ -291,13 +275,10 @@ def plan_file(path: str, text: str, lines: set[int], ran: Ran) -> list[Break]:
 def run_tests(
     copy: Path, tests: tuple[str, ...], limit_s: float, *more: str, said: Path = Path(os.devnull)
 ) -> int | None:
-    """pytest's exit code on these tests in a copy, or None past the limit."""
-    # A copy's tests never write to the folder of a watched run this one sits in.
     env = {name: value for name, value in os.environ.items() if name != SEEN}
     env |= {"PYTHONPATH": str(copy / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
     command = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *more, *tests]
-    # A break left behind by a killed `breaks.py` must not spin for good on a machine that runs other work.
-    # A shell refuses to raise its CPU limit, as a break's tests of `run_all` ask from inside a break's own limit.
+    # A process cannot raise its hard CPU limit.
     cpu_s = min(math.ceil(limit_s), resource.getrlimit(resource.RLIMIT_CPU)[1])
     limited = ["/bin/sh", "-c", f'ulimit -t {cpu_s} && exec "$@"', "sh", *command]
     with (
@@ -319,8 +300,6 @@ def run_tests(
 
 
 def stop_on_signals() -> None:
-    """A `breaks.py` told to stop takes its running breaks with it."""
-
     def stop(signum: int, _: object) -> None:
         for pid in list(LIVE):
             with contextlib.suppress(ProcessLookupError, PermissionError):
@@ -338,8 +317,6 @@ def caught(copy: Path, b: Break) -> bool:
     said = copy.with_suffix(".said")
     try:
         code = run_tests(copy, b.tests, b.limit_s, said=said)
-        # The unbroken run found every test, so only the break hid one: by changing a test's parameters,
-        # or by stopping the import. The whole of each test function tells which.
         if GONE.search(said.read_text()):
             code = run_tests(copy, tuple(sorted({test.partition("[")[0] for test in b.tests})), b.limit_s)
     finally:
@@ -348,13 +325,11 @@ def caught(copy: Path, b: Break) -> bool:
 
 
 def run_all(todo: list[Break], workers: int) -> list[Break]:
-    """The breaks no test caught, each run in its own copy of the commit."""
     with tempfile.TemporaryDirectory(prefix="breaks-") as folder:
         copies: Queue[Path] = Queue()
         head = git("rev-parse", "HEAD").strip()
         for i in range(workers):
             copy = Path(folder) / str(i)
-            # A clone, not an archive: unreel reads its version from the checkout's git.
             git("clone", "-q", "--shared", "--no-checkout", ".", str(copy))
             git("-C", str(copy), "checkout", "-q", "--detach", head)
             copies.put(copy)

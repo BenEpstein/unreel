@@ -19,8 +19,7 @@ from .models import NOT_SURYA_ANSWER
 CHECKPOINT = "datalab-to/surya-ocr-2.5"
 LOG_TAIL = 200
 CONTEXT = 16384
-# Surya 2.5 writes block and box coordinates as tokens like <|404|>. A decode that goes wrong on a dense frame
-# leaves them in the text, where they are never words on screen.
+# Surya 2.5 writes block and box coordinates as tokens like <|404|>.
 FORMAT_TOKEN = re.compile(r"<\|[^|<>]*\|>")
 BLOCK_TAGS = ["p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "pre", "caption"]
 
@@ -43,10 +42,8 @@ def main() -> None:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
-    # Any process of the Mac reaches the port, so the server answers only this read, by a key made for it.
     key = secrets.token_urlsafe()
     server = _start_server_in_this_group(args, port, key)
-    # The server is killed before the pool is left, so a frame still in flight when one failed is not read to its end.
     with ThreadPoolExecutor(max_workers=args.frames_at_once) as pool:
         try:
             _wait_until_up(server, url, args.server_log, args.startup_limit)
@@ -58,7 +55,7 @@ def main() -> None:
             from surya.inference import SuryaInferenceManager
             from surya.recognition import RecognitionPredictor
 
-            # Started here, as surya's lazy start on the first frame is not safe from two threads at once.
+            # surya's lazy start is not safe from two threads at once.
             manager = SuryaInferenceManager("llamacpp", lazy=False)
             answers = EveryAnswer(manager, server, args.server_log)
             read = RecognitionPredictor(answers)
@@ -87,7 +84,6 @@ def main() -> None:
 
 
 def _start_server_in_this_group(args: argparse.Namespace, port: int, key: str) -> subprocess.Popen[bytes]:
-    # close_fds=False hands it the machine lock, which keeps the next job out while it lives.
     with args.server_log.open("wb") as log:
         return subprocess.Popen(
             [
@@ -111,14 +107,14 @@ def _start_server_in_this_group(args: argparse.Namespace, port: int, key: str) -
                 CHECKPOINT,
                 "--jinja",
                 "--special",
-                # By default llama-server keeps each finished prompt's KV state in RAM, up to 8 GiB. Every frame is
-                # a new image, so nothing is reused and its memory grew about 54 MB a frame.
+                # llama-server keeps each finished prompt's KV state in RAM by default, up to 8 GiB: about
+                # 54 MB a frame.
                 "--cache-ram",
                 "0",
-                # A mapped model is clean memory, which the footprint the guard reads leaves out.
+                # A mapped model is clean memory, which the footprint leaves out.
                 "--load-mode",
                 "none",
-                # Upstream's build serves a chat app on its port by default.
+                # llama-server serves a chat app on its port by default.
                 "--no-ui",
             ],
             stdin=subprocess.DEVNULL,
@@ -132,10 +128,8 @@ def _start_server_in_this_group(args: argparse.Namespace, port: int, key: str) -
 
 
 class EveryAnswer:
-    """surya turns a request that failed into an empty answer and reads the page as blank, so any failed answer
-    ends the read here instead. A whole frame's answer with text but no Surya block, on a frame that is not blank,
-    has surya read the frame again block by block with the same model: a frame that comes back with no text from
-    that too is a model that does not write Surya's format, which surya would keep as a blank frame."""
+    """surya turns a request that failed into an empty answer and reads the page as blank. A whole frame's
+    answer with no Surya block it reads again block by block, and keeps as blank when that gives no text."""
 
     def __init__(self, manager: Any, server: subprocess.Popen[bytes], log: Path) -> None:
         self.manager, self.server, self.log = manager, server, log

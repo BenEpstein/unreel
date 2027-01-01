@@ -44,7 +44,6 @@ def test_a_page_that_leads_to_a_link_refused_when_sent_is_refused_the_same_way_b
 
 @pytest.fixture
 def hooked(monkeypatch):
-    """yt-dlp's hooks, installed in this process over a host lookup that always answers, and taken off after."""
     from yt_dlp import YoutubeDL
     from yt_dlp.networking._requests import RequestsSession
 

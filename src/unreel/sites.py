@@ -107,7 +107,7 @@ def _youtube_refused(parts: SplitResult) -> str | None:
         return None
     if parts.path.startswith("/post/") or "lb" in query:
         return "unreel cannot read a YouTube post: yt-dlp has no reader for one. Send the link of a video in it"
-    # yt-dlp reads every video of a playlist or a channel before unreel sees that the link holds more than one.
+    # yt-dlp reads every video of a playlist or a channel.
     if "list" in query or re.match(
         r"/(?:playlist|@|channel/|c/|user/|results|feed/|hashtag/|embed/(?:videoseries|live_stream)\b)", parts.path
     ):

@@ -66,15 +66,13 @@ def pytest_configure(config):
 
 @pytest.hookimpl(optionalhook=True)
 def pytest_configure_node(node):
-    # xdist parses each worker's options again, so its own random default would give each worker another order.
+    # xdist parses each worker's options again.
     node.workerinput["order_seed"] = node.config.getoption("order_seed")
 
 
 def pytest_collection_modifyitems(config, items):
     if split := config.getoption("part"):
         n, of = split
-        # A file's tests go round the parts by name, from a part its name picks: each part gets its share of a slow
-        # file, every test is in one part, and a new test moves none of another file.
         items.sort(key=lambda item: item.nodeid)
         mine = []
         for file, tests in groupby(items, key=lambda item: item.nodeid.partition("::")[0]):
@@ -109,7 +107,6 @@ def pytest_runtest_call(item):
 
 @pytest.fixture(autouse=True)
 def the_process_of_pytest_keeps_its_priority_and_signals(monkeypatch):
-    """A job's worker lowers its own priority and takes SIGTERM, and a test that runs it runs inside pytest."""
     monkeypatch.setattr(os, "setpriority", lambda which, who, priority: None)
     monkeypatch.setattr(signal, "signal", lambda signalnum, handler: signal.getsignal(signalnum))
 
@@ -128,8 +125,6 @@ def machine_folder(tmp_path_factory, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_internet_and_no_go_but_the_fake(monkeypatch):
-    """A test, also under a break, never downloads from the internet or runs a real Go: Go's module cache is a
-    gigabyte, read only, that no cleanup of pytest's can remove."""
     download, go = setup._download, setup._go
 
     def local_download(model: setup.Download) -> None:
@@ -150,13 +145,10 @@ def no_internet_and_no_go_but_the_fake(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def fakes(tmp_path_factory, monkeypatch):
-    """Each test runs on a fake launchd with no door and a fake tailnet, never the Mac's own."""
     fakes = Fakes(tmp_path_factory.mktemp("fakes") / "bin")
-    # A test that removes the fake tailscale must find none, not the Mac's own further down PATH.
     kept = [folder for folder in os.environ["PATH"].split(":") if not (Path(folder) / "tailscale").exists()]
     monkeypatch.setenv("PATH", ":".join([str(fakes.folder), *kept]))
     monkeypatch.setattr("unreel.door_setup.TAILSCALE_IN_APP", fakes.folder / "no-app")
-    # launchd starts the door with no TERM, and without one Tailscale's app binary is no CLI.
     monkeypatch.delenv("TERM", raising=False)
     return fakes
 
@@ -221,7 +213,6 @@ def downloader(tmp_path, monkeypatch):
 
 @pytest.fixture
 def net(tmp_path, monkeypatch):
-    """yt-dlp's process runs on the network of tests/net, and the names it tried and was refused are read back."""
     tried = tmp_path / "tried"
     monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent / "net"))
     monkeypatch.setenv("TRIED", str(tried))
@@ -297,5 +288,4 @@ def page(loopback, net, monkeypatch):
 
 @pytest.fixture
 def hold(request):
-    """Holds a record's lock to the test's end, as the worker of a fake `_start_worker` would while it lives."""
     return lambda lock: request.addfinalizer(partial(os.close, os.dup(lock)))

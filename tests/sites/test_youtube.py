@@ -5,7 +5,6 @@ from unreel.model.guard import Result
 from unreel.source import source_for
 from unreel.store import Failure
 
-# Every form YouTube itself writes for one video, from its share sheet, its embed code, its mobile site and its players.
 ONE_VIDEO = [
     "https://www.youtube.com/watch?v=madeUpVid01",
     "https://youtube.com/watch?v=madeUpVid01&si=made",
@@ -34,7 +33,6 @@ def test_every_form_of_one_video_gets_the_id_its_record_is_stored_under():
     assert {source_for(url).id for url in ONE_VIDEO} == {stored_under}
 
 
-# Each names many videos, or none: yt-dlp reads every video of a playlist or channel before unreel can refuse it.
 MANY_VIDEOS = [
     "https://www.youtube.com/playlist?list=PLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
     "https://www.youtube.com/watch?list=PLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",

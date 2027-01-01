@@ -1,6 +1,3 @@
-"""A pytest plugin: a test still running after `hung_after_s` dumps every thread's stack and ends its process, so a hang
-names itself and fails instead of holding the Mac."""
-
 import faulthandler
 import os
 
@@ -14,7 +11,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    # pytest captures fd 2 while a test runs, and a process that ends there loses what it wrote.
+    # pytest captures fd 2 while a test runs.
     config.stash[STDERR] = os.dup(2)
 
 

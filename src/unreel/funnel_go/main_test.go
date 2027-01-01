@@ -33,7 +33,6 @@ const (
 	token      = "a-cloud-clients-token"
 )
 
-// tokensFile holds the hash of `token` as the door keeps it: client name to the SHA-256 of its token, in hex.
 func tokensFile(t *testing.T) string {
 	sum := sha256.Sum256([]byte(token))
 	file := filepath.Join(t.TempDir(), "door-tokens.json")
@@ -56,7 +55,7 @@ type fakeDoor struct {
 	hold   chan struct{}
 }
 
-// newFakeDoor listens on a unix socket in a short folder: macOS takes 104 bytes for its path.
+// macOS takes 104 bytes for a unix socket's path.
 func newFakeDoor(t *testing.T) *fakeDoor {
 	dir, err := os.MkdirTemp("/tmp", "uf")
 	if err != nil {
@@ -90,7 +89,6 @@ func (d *fakeDoor) requests() []seenRequest {
 	return d.seen
 }
 
-// fromSource hands serve each connection as tsnet's Funnel would, with the given caller's address.
 type fromSource struct {
 	net.Listener
 	source netip.Addr
@@ -434,7 +432,6 @@ func TestATailscaleSettingInTheEnvironmentIsRefused(t *testing.T) {
 	}
 }
 
-// Networks settings.py refuses in funnel_from too: a setting the node cannot read would stop it at each start.
 func TestGoRefusesTheNetworksSettingsRefuses(t *testing.T) {
 	for _, net := range []string{"160.79.104.5", "160.79.104.0/255.255.248.0", "160.79.104.0/021", "fe80::%en0/64",
 		"160.79.104.0/21 nonsense"} {
@@ -444,7 +441,6 @@ func TestGoRefusesTheNetworksSettingsRefuses(t *testing.T) {
 	}
 }
 
-// The node is built without every Tailscale feature it does not use: funnel.py's OMIT, passed as build tags.
 func TestTheNodeIsBuiltWithoutWhatItDoesNotUse(t *testing.T) {
 	left := map[string]bool{
 		"advertiseexitnode": buildfeatures.HasAdvertiseExitNode, "advertiseroutes": buildfeatures.HasAdvertiseRoutes,

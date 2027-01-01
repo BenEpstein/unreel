@@ -19,11 +19,7 @@ from .sites import SITES, X_NO_POST, Site, site_for
 from .source import SourceType, canonical_url, is_instagram, is_instagram_host, refusal, site_of
 from .store import REASONS, Failure, Reason, write_atomic, write_json
 
-# --ignore-config keeps any user cookie config out. yt-dlp loads plugins from the home folder even with it, so
-# --no-plugin-dirs keeps it to the code uv.lock pins. yt-dlp's fixups run ffmpeg and ffprobe on the download without
-# words.KINDS, and unreel's own reads take a DASH m4a or an MPEG-TS stream named .mp4 as it comes. A proxy, the
-# system's included, would look up the site's host itself, and ffmpeg as a downloader would too, past the check of
-# every address in `addresses.refuse_private`.
+# yt-dlp loads plugins from the home folder even with --ignore-config, and its fixups run ffmpeg and ffprobe.
 YTDLP = [
     sys.executable,
     "-P",
@@ -50,13 +46,13 @@ ERRORS: list[tuple[str, Reason]] = [
     (r"File is larger than max-filesize", "too_large"),
     (NEEDS_AN_OUTSIDE_PROGRAM, "unsupported"),
 ]
-# Instagram answers a dead reel like a block, and sends a link that needs a login to the page a block sends to.
+# Instagram answers a dead reel like a block, and a link that needs a login the same way.
 JUDGED_BY_THE_CONTROL_REEL: dict[Reason, tuple[Reason, str]] = {
     "dead_or_blocked": ("dead", "deleted or private"),
     "blocked": ("restricted", "asks for a login"),
 }
 KEEP_INSTAGRAM_OFF = "--keep-instagram-off"
-# On a posts site a post with no video is no error, and yt-dlp then gives each item's image in `thumbnails`.
+# On a post with no video yt-dlp then gives each item's image in `thumbnails`.
 NO_VIDEO_IS_NO_ERROR = "--ignore-no-formats-error"
 KEEP_ENTRIES = "--no-clean-info-json"
 SEVERAL = ("playlist", "multi_video")
@@ -65,7 +61,7 @@ SEVERAL_EXIT = 87
 REFUSED_EXIT = 89
 CANNOT_FOLLOW = "unreel cannot name the link to follow, send the Instagram link itself"
 LEADS_ELSEWHERE = re.compile(rf"the link leads to Instagram at host \S+, {CANNOT_FOLLOW}")
-# yt-dlp writes its cookie jar to this file when a step ends, and the next step of the job reads it back.
+# yt-dlp writes its cookie jar back to its --cookies file when it ends.
 PAGE_COOKIE = "page-cookie.txt"
 
 METADATA_KEYS = [
@@ -94,7 +90,7 @@ def classify(output: str) -> Failure:
     detail = errors[-1][:300] if errors else output.strip()[-300:]
     if elsewhere := LEADS_ELSEWHERE.search(judged):
         return Failure("leads_elsewhere", elsewhere[0])
-    # yt-dlp echoes the link's own text into its errors, so a site's words count only on its own reader's lines.
+    # yt-dlp echoes the link's own text into its errors.
     for site in SITES:
         for words, reason in site.errors:
             if re.search(rf"^ERROR: \[{re.escape(site.reader)}\] [\w-]+: .*(?:{words})", judged, re.MULTILINE):
@@ -113,7 +109,7 @@ def _pace_instagram(job: Job) -> None:
 
 
 def without_cookies(value: Any) -> Any:
-    """yt-dlp's JSON carries the site's session cookies, and no cookie may be stored past its job."""
+    """yt-dlp's JSON carries the site's session cookies."""
     if isinstance(value, dict):
         return {k: without_cookies(v) for k, v in value.items() if k.lower() not in ("cookies", "cookie")}
     if isinstance(value, list):
@@ -189,8 +185,7 @@ def info(job: Job, url: str, scratch: Path) -> dict[str, Any]:
         )
     for n, item in enumerate(items or [], start=1):
         _size_from_link(n, item)
-        # A load of the saved info downloads the formats yt-dlp picked when it read the link, whatever format is
-        # asked, and KEEP_ENTRIES keeps them.
+        # yt-dlp downloads the formats a loaded info has in requested_formats, whatever format is asked.
         item.pop("requested_formats", None)
     write_json(saved, found)
     job.record.events.emit("info", extractor=found.get("extractor"), duration=found.get("duration"))
@@ -233,7 +228,6 @@ def _judged(job: Job, url: str, scratch: Path, log: str) -> dict[str, Any]:
         if not (is_instagram(url) and failure.reason in JUDGED_BY_THE_CONTROL_REEL):
             raise
         try:
-            # A control reel with no video does not load, as when it is read alone.
             _extract(job, job.settings.control_reel, scratch / "control", reel=True)
         except Failure as control:
             if not REASONS[control.reason].fetch_answer:
@@ -251,7 +245,7 @@ def _page_cookie(scratch: Path) -> list[str | Path]:
 
 
 def forget_page_cookie(scratch: Path) -> None:
-    """The saved format links fail without the cookie, so the next attempt reads the page again."""
+    """The saved format links fail without the cookie."""
     if (cookie := scratch / PAGE_COOKIE).exists():
         (scratch / "info.json").unlink(missing_ok=True)
         cookie.unlink()
@@ -283,7 +277,6 @@ def source_type(found: dict[str, Any]) -> SourceType:
 
 
 def post_items(found: dict[str, Any]) -> list[dict[str, Any]] | None:
-    """A post's items in its order, or None when the link is not a post."""
     items: dict[SourceType, list[dict[str, Any]]] = {
         "carousel": found.get("entries") or [],
         "image post": [found],
@@ -340,7 +333,7 @@ def parse_json3(data: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _ended_by_the_next(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    # Rolling captions stay on screen while the next line comes in. Lines that start together are two speakers.
+    # Rolling captions stay on screen while the next line comes in.
     starts = [line["start"] for line in lines]
     for line in lines:
         if (later := bisect.bisect_right(starts, line["start"])) < len(starts):
@@ -370,7 +363,7 @@ def parse_vtt(data: bytes) -> list[dict[str, Any]]:
         previous = start
         text = " ".join(html.unescape(re.sub(r"<[^>]*>", "", cue.text)).split())
         line = {"start": start, "end": end, "text": text}
-        # A TED fragment repeats the cue the one before ended on, which yt-dlp's join misses with no blank line before.
+        # A TED fragment repeats the cue the one before ended on.
         if text and (not lines or lines[-1] != line):
             lines.append(line)
     return _ended_by_the_next(lines)
@@ -401,14 +394,13 @@ def _one(job: Job, scratch: Path, kind: str, choice: list[str], item: int | None
 
 IMAGE = "image-"
 X_IMAGE = "unreel_image"
-# On a post's info, true when the post is of an X Article, read only to its opening.
 X_ARTICLE = "unreel_x_article"
 # An Instagram image link names its size, as in `stp=dst-jpg_e35_s1080x1080_tt6`.
 SIZE_IN_LINK = re.compile(r"[_=][sp](\d+)x(\d+)(?=[_&.]|$)")
 
 
 def _size_from_link(n: int, item: dict[str, Any]) -> None:
-    """Logged out, Instagram gives an image's links no width, and yt-dlp then picks one by the order of the links."""
+    """Logged out, Instagram gives an image's links no width."""
     for thumbnail in item.get("thumbnails") or []:
         if thumbnail.get("width") is None and (size := SIZE_IN_LINK.search(thumbnail["url"])):
             thumbnail["width"], thumbnail["height"] = int(size[1]), int(size[2])
@@ -423,22 +415,18 @@ IMAGE_CUT = re.compile(
 
 
 def images(job: Job, scratch: Path, count: int) -> list[Path]:
-    """Each item's largest image, an image's own or a video's cover, in the post's order."""
-    # yt-dlp writes an image in place, with no .part file, and only warns when it is cut short or falls back to a
-    # smaller size. So an image left by an earlier attempt may be cut, and is fetched again.
+    # yt-dlp writes an image in place, with no .part file, and only warns when it is cut short.
     for left in scratch.glob(f"{IMAGE}*"):
         left.unlink()
     choice = [NO_VIDEO_IS_NO_ERROR, KEEP_ENTRIES, "--skip-download", "--write-thumbnail"]
     found = _download(job, scratch, "images", f"{IMAGE}%(playlist_index|1)s.%(ext)s", choice, count, IMAGE_CUT)
-    # yt-dlp pads the index to the width of the last one, so the names sort in the post's order.
+    # yt-dlp pads the index to the width of the last one.
     return sorted(found)
 
 
 def _download(
     job: Job, scratch: Path, kind: str, out: str, choice: list[str], count: int = 1, cut: re.Pattern[str] | None = None
 ) -> list[Path]:
-    """`out` is yt-dlp's output template, and every file of the download starts with its text before the first field."""
-
     def files() -> list[Path]:
         return list(scratch.glob(f"{out.partition('%')[0]}*"))
 
@@ -462,7 +450,7 @@ def _download(
                 found[stat.st_ino] = stat.st_size
         return found
 
-    # A fragment's bytes are brought once, when yt-dlp appends it to the .part file.
+    # yt-dlp appends a fragment to the .part file once it is whole.
     seen = sizes(fragments=False)
     brought = 0
     since = time.monotonic()
@@ -474,7 +462,7 @@ def _download(
             job.record.events.emit("guard", rule="download_cap", bytes=held, max_download=job.settings.max_download)
             raise Failure("too_large", f"the download passed {job.settings.max_download} on disk")
         now_seen = sizes(fragments=False)
-        # A file that shrank was started over by yt-dlp, so all of it is new.
+        # yt-dlp shrinks a file it starts over.
         brought += sum(size - seen.get(ino, 0) if size >= seen.get(ino, 0) else size for ino, size in now_seen.items())
         seen = now_seen
         now = time.monotonic()
@@ -513,9 +501,9 @@ def _download(
                 part.unlink()
             (scratch / "info.json").unlink()
             raise
-        # A video or audio download that writes nothing says why in its output, such as a file over --max-filesize.
+        # yt-dlp says only in its output why it wrote nothing, such as a file over --max-filesize.
         if result.code != 0 or (cut is None and not downloaded()):
-            # The saved format URLs expire, so the retry must extract fresh ones.
+            # The saved format URLs expire.
             (scratch / "info.json").unlink(missing_ok=True)
             raise classify(result.err if result.code else result.out + result.err)
         said = cut.search(result.out + result.err) if cut else None
@@ -529,12 +517,9 @@ def _download(
 
 
 def _refuse_followed_links(keep_instagram_off: bool) -> None:
-    # A link a read follows meets the refusals of a sent link. yt-dlp reads a link a page leads to through
-    # extract_info, and its requests handler follows a redirect inside the request, where rebuild_method is the first
-    # place that holds its link. Every other request to Instagram meets the host lookup. curl_cffi looks hosts up in
-    # C and follows redirects there: a reader that impersonates a browser and is redirected gets past all of these.
-    # LeadsToInstagram is a BaseException because yt-dlp's request director takes any Exception from a handler for a
-    # bug and tries the next handler.
+    # yt-dlp reads a link a page leads to through extract_info, and follows a redirect inside the request, where
+    # rebuild_method is the first place that holds its link. curl_cffi follows redirects in C, past both.
+    # yt-dlp's request director takes any Exception from a handler for a bug and tries the next one.
     from yt_dlp import YoutubeDL
     from yt_dlp.networking._requests import RequestsSession
 
@@ -564,8 +549,7 @@ def _refuse_followed_links(keep_instagram_off: bool) -> None:
 
     def refuse_redirect(session: RequestsSession, prepared: Any, response: Any) -> None:
         rebuild_method(session, prepared, response)
-        # A redirect inside one site is part of reading it: Instagram sends a reader it holds back to /challenge/,
-        # which has the shape of a profile.
+        # Instagram sends a reader it holds back to /challenge/, which has the shape of a profile.
         if _site(prepared.url) is not _site(response.url):
             refuse_shape(prepared.url)
         lead_to_instagram(prepared.url)
@@ -583,7 +567,7 @@ def _refuse_followed_links(keep_instagram_off: bool) -> None:
 
 
 def _read_the_saved_info_only() -> None:
-    # yt-dlp reads the link again when a saved info fails to download. On Instagram that read would skip the pace.
+    # yt-dlp reads the link again when a saved info fails to download.
     from yt_dlp import YoutubeDL
 
     def refuse(ydl: YoutubeDL, urls: list[str]) -> int:
@@ -594,11 +578,8 @@ def _read_the_saved_info_only() -> None:
 
 
 def _read_x_posts() -> None:
-    # yt-dlp's X reader keeps only a post's videos and the text X cuts at 280 characters, though X's answer holds the
-    # post's photos, a long post's full text and a quoted post's text. Shown as media of their own and as the text,
-    # yt-dlp keeps them. A link in a post it follows; unreel reads a post whose link leads to a plain page or another X
-    # post as the post itself. yt-dlp asks X to leave an Article out; to a logged out reader X gives its title, its
-    # opening and its cover, never the rest.
+    # yt-dlp's X reader keeps only a post's videos and the text X cuts at 280 characters. Logged out, X gives an
+    # Article's title, opening and cover, never the rest.
     from yt_dlp.extractor import gen_extractor_classes
     from yt_dlp.extractor.twitter import TwitterIE
     from yt_dlp.utils import ExtractorError, traverse_obj

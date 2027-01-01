@@ -1,7 +1,3 @@
-"""The check's own Go, for the Funnel node's tests: `fetch` gets the pinned Go and the node's modules, `test` runs the
-node's tests offline with them, as the check's `go` step does. It lives in the check's cache, not the tools folder,
-since setup deletes its own Go after each build."""
-
 import sys
 from pathlib import Path
 

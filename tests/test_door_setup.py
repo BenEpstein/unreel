@@ -21,7 +21,6 @@ OTHER_ON_8443 = {
     "Web": {f"{NAME}:8443": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:3773"}}}},
 }
 FOREGROUND_ON_8443 = {"Foreground": {"session": {"TCP": {"8443": {"HTTPS": True}}}}}
-# A TCP forward to the door's own port passes a caller's forged login headers straight to the Gate.
 TCP_TO_THE_DOOR = {"TCP": {"8443": {"TCPForward": "127.0.0.1:8765"}}}
 TCP_BESIDE_OUR_WEB = {"TCP": {"8443": {"HTTPS": True, "TCPForward": "127.0.0.1:8765"}}, "Web": OURS_WEB}
 

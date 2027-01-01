@@ -41,8 +41,6 @@ class LinkRead(TypedDict):
 
 
 class Measured(TypedDict):
-    """A benchmark file's run: only `state` and `failure` unless it is done."""
-
     state: str
     failure: str | None
     wall_s: NotRequired[float]
@@ -71,7 +69,6 @@ def clean_env() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k not in dropped}
 
 
-# The check's lock, which every command under it holds too: a killed check frees it once they end.
 LOCK: list[int] = []
 
 
@@ -204,7 +201,6 @@ def save_main(shape: str, commit: str, runs: Ran) -> None:
 
 
 def not_quoted() -> set[str]:
-    """Files whose words no PR comment may show: no derivatives, or a transcript never kept in git."""
     return {name for name, source in public.sources().items() if NOT_QUOTED.search(source["licence"])}
 
 

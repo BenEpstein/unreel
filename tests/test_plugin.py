@@ -32,7 +32,7 @@ def test_the_plugin_is_the_skill_and_the_server(tmp_path):
     assert found == [], f"{found} would join the agent plugin: move it, the root is the plugin"
     tracked = subprocess.run(["git", "ls-files", "skills"], cwd=ROOT, capture_output=True, text=True, check=True)
     assert {Path(path).parts[1] for path in tracked.stdout.split()} == {"watch"}
-    # Codex expands no variable in a plugin server's command or args, so sh finds the install.
+    # Codex expands no variable in a plugin server's command or args.
     [(name, server)] = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"].items()
     assert (name, set(server)) == ("unreel", {"command", "args"})
     start = [server["command"], *server["args"]]
@@ -61,7 +61,7 @@ def test_the_plugin_is_the_skill_and_the_server(tmp_path):
 
 
 def test_other_skills_stay_out_of_npx_skills():
-    # npx skills offers every SKILL.md it finds in the repo that is not marked internal.
+    # npx skills offers every SKILL.md that is not marked internal.
     tracked = subprocess.run(["git", "ls-files", "*SKILL.md"], cwd=ROOT, capture_output=True, text=True, check=True)
     for path in tracked.stdout.split():
         if path.startswith("skills/"):

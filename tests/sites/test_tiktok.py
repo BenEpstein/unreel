@@ -49,7 +49,6 @@ def test_a_link_that_names_no_video_keeps_its_own_form_without_tracking_words(ur
     assert canonical_url(url) == canonical
 
 
-# The formats of a post as yt-dlp's TikTok reader lists them: the sound is its audio only format.
 SOUND = {"format_id": "audio", "url": "https://a/sound.m4a", "ext": "m4a", "acodec": "aac", "vcodec": "none"}
 VIDEOS = [
     {"format_id": "play", "url": "https://v/play.mp4", "ext": "mp4", "width": 576, "height": 1024},
@@ -59,7 +58,7 @@ VIDEOS = [
 
 def chosen(spec, formats):
     with YoutubeDL({"quiet": True}) as ydl:
-        # yt-dlp marks the formats incomplete when none has both video and sound, as for a slideshow's sound alone.
+        # yt-dlp marks the formats incomplete when none has both video and sound.
         incomplete = all(f.get("vcodec") == "none" or f.get("acodec") == "none" for f in formats)
         context = {"formats": formats, "incomplete_formats": incomplete, "has_merged_format": False}
         return [picked["format_id"] for picked in ydl.build_format_selector(spec)(context)]
@@ -104,8 +103,6 @@ COOKIE = "tt_chain_token=PAGE-COOKIE-VALUE"
 
 
 def fake_tiktok(asked):
-    """The downloader as yt-dlp runs it: it writes its cookie jar to the --cookies file when it ends."""
-
     def run(self, cmd, log, **_):
         asked.append([str(part) for part in cmd])
         if "--cookies" in cmd:

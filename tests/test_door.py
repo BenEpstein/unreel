@@ -43,10 +43,9 @@ WHOIS = {
     FRIENDS_PHONE: {"Node": {"ComputedName": "friends-phone"}, "UserProfile": {"LoginName": FRIEND}},
     ODD: {"Node": {}},
 }
-# The names Tailscale Serve writes, from https://tailscale.com/s/serve-headers and its serve.go.
+# Tailscale Serve's names: https://tailscale.com/s/serve-headers
 LOGIN, ADDRESS = "Tailscale-User-Login", "X-Forwarded-For"
 THE_OWNER = {LOGIN: OWNER, ADDRESS: LAPTOP}
-# The Funnel node sets only the caller's public address.
 THE_CLOUD = {ADDRESS: "203.0.113.7"}
 
 
@@ -82,9 +81,6 @@ Ask = Callable[[httpx2.AsyncClient], Awaitable[Any]]
 
 
 def on_sockets(gate: ASGIApp) -> Callable[[Scope, Any, Any], Awaitable[None]]:
-    """uvicorn names the door's socket a request came in on as the scope's `server`. Here a request to CLOUD_URL comes
-    in on the Funnel socket, and any other on the tailnet's, whatever its Host header says."""
-
     async def app(scope: Scope, receive: Any, send: Any) -> None:
         server = FUNNEL if scope["server"][0] == CLOUD_URL.split("/")[2] else TAILNET
         await gate({**scope, "server": server}, receive, send)
@@ -260,7 +256,6 @@ NO_CLIENT = "refused: the x-api-key is no client's token"
     ("headers", "why", "logged"),
     [
         (THE_CLOUD, NO_KEY, "refused: no x-api-key through Funnel from 203.0.113.7"),
-        # The owner's own headers, forged: through Funnel the door never reads them.
         (
             {**THE_OWNER, "Tailscale-Funnel-Request": "?1"},
             NO_KEY,
@@ -300,7 +295,6 @@ def test_each_refusal_through_funnel_is_logged_once_a_minute_and_counted_between
     now = [0.0]
     monkeypatch.setattr(door, "time", SimpleNamespace(monotonic=lambda: now[0]))
     guessed, no_login = THE_CLOUD | {"x-api-key": "guessed"}, {ADDRESS: LAPTOP}
-    # Each caller sets its own address: the kind a refusal is counted under never holds one.
     elsewhere = {ADDRESS: "198.51.100.1"}
     asked = [
         (0, CLOUD_URL, THE_CLOUD),
@@ -546,7 +540,6 @@ anyio.run(main)
 
 
 def test_a_door_that_answers_a_request_and_ends_writes_nothing_to_its_log():
-    # A fresh process, as launchd starts the door: pytest's own logging would hide what the SDK writes.
     done = subprocess.run([sys.executable, "-c", QUIET_DOOR], capture_output=True, text=True, check=True)
     assert (done.stdout, done.stderr) == ("200\n", "")
 
@@ -563,7 +556,6 @@ def test_a_mac_with_no_tailscale_refuses_mcp_http_and_says_why(tmp_path, monkeyp
 
 
 def test_the_door_launchd_starts_answers_a_request_longer_than_its_idle_then_ends_once_idle():
-    # The MCP app needs its lifespan, as this one does for its words.
     @contextlib.asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[dict[str, str]]:
         yield {"said": "answered"}
@@ -572,7 +564,6 @@ def test_the_door_launchd_starts_answers_a_request_longer_than_its_idle_then_end
         await anyio.sleep(0.5)
         return PlainTextResponse(request.state.said)
 
-    # launchd hands over a socket already listening, so a request can arrive before the server runs.
     listening = socket.create_server(("127.0.0.1", 0))
     url = f"http://127.0.0.1:{listening.getsockname()[1]}/"
     got: list[tuple[str, bool]] = []
@@ -593,15 +584,10 @@ def test_the_door_launchd_starts_answers_a_request_longer_than_its_idle_then_end
 
 
 def a_connection_waits(listening: socket.socket) -> None:
-    """The door's idle time counts from its start, so a door a test starts before its asker connects ends unasked when
-    the asker's thread is slower than the idle. launchd starts the door for a connection that already waits, and a door
-    started by hand never ends idle but in a test."""
     assert select.select([listening], [], [], 10)[0]
 
 
 class Launchd:
-    """libSystem as launchd answers the job it started: the file descriptors of each socket it holds by name."""
-
     def __init__(self, sockets: dict[str, socket.socket]) -> None:
         self.sockets = sockets
         self.given: list[Any] = []
@@ -662,7 +648,6 @@ def test_the_macs_tailnet_name_without_a_port_is_its_own_host(gate, command):
 def test_a_door_launchd_starts_that_cannot_reach_tailscale_answers_why_then_ends(
     tmp_path, monkeypatch, state, settings, why
 ):
-    # An unaccepted connection would make launchd start the job again and again.
     listening = socket.create_server(("127.0.0.1", 0))
     monkeypatch.setattr(door, "launchd_sockets", lambda: [listening])
     monkeypatch.setattr(door, "TAILNET_SOCKET", listening.getsockname())

@@ -20,7 +20,7 @@ from . import audit, door
 from .settings import MOST_PICTURES, MOST_TOKENS
 from .store import State
 
-# -P keeps the caller's folder off sys.path, so a file there named like a module of unreel is never run.
+# -P keeps the caller's folder off sys.path.
 COMMAND = (sys.executable, "-P", "-m", "unreel")
 WAIT_S = 50
 BYTES_PER_TOKEN = 2
@@ -52,7 +52,7 @@ def audited(tool: str) -> tuple[str, ...]:
 
 class Server(MCPServer):
     async def list_tools(self) -> list[Tool]:
-        # An agent pays for the tool list in every session. The SDK validates calls with its own full schema.
+        # The SDK validates calls with its own full schema.
         return [
             tool.model_copy(update={"input_schema": _lean(tool.input_schema)}) for tool in await super().list_tools()
         ]
@@ -92,7 +92,7 @@ def _lean(schema: dict[str, Any]) -> dict[str, Any]:
 
 def _failure(error: BaseException) -> str:
     if isinstance(error, ValidationError):
-        # pydantic's own text repeats each value it refused, such as a flag's note.
+        # pydantic's own text repeats each value it refused.
         return "; ".join(f"{'.'.join(map(str, each['loc']))}: {each['msg']}" for each in error.errors())
     return repr(error)
 
@@ -104,8 +104,7 @@ def _caller(context: Context[Any, Any] | None) -> audit.Caller:
     return audit.Caller("mcp" if device is None else "door", device, agent)
 
 
-# MCP 2025-11-25 Implementation.icons: a data: URI, so a client fetches nothing, and PNG, which every client that
-# shows icons must read.
+# MCP 2025-11-25 Implementation.icons: every client that shows icons must read PNG.
 LOGO = Icon(
     src="data:image/png;base64," + base64.b64encode(Path(__file__).with_name("logo.png").read_bytes()).decode(),
     mime_type="image/png",
@@ -116,7 +115,7 @@ server = Server(
     "unreel",
     version=metadata.version("unreel"),
     icons=[LOGO],
-    # INFO says "Terminating session: None" at the end of every stateless request, into the door log.
+    # INFO says "Terminating session: None" at the end of every stateless request.
     log_level="WARNING",
     instructions="unreel turns a link or a media file into a record: the words said, the text on screen, "
     f"the pictures where the screen changed, and the post's metadata. Each MCP tool runs the unreel command. {DATA}",
@@ -131,7 +130,7 @@ class Refused(Exception):
 
 def mcp_tool(annotations: ToolAnnotations, name: str | None = None) -> Callable[[Call], Call]:
     def register(fn: Call) -> Call:
-        # The SDK puts "Error executing tool <name>: " before a ToolError's text, and a refusal keeps the command's.
+        # The SDK puts "Error executing tool <name>: " before a ToolError's text.
         tool = name or fn.__name__
 
         @functools.wraps(fn)

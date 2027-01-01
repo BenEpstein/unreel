@@ -1,5 +1,3 @@
-"""A link's media for the benchmark, fetched by unreel itself as a save of that link fetches it."""
-
 import os
 import shutil
 import sys
@@ -25,7 +23,6 @@ SUFFIX = ".mp4"
 
 @contextmanager
 def holding_the_turn[J: Job](record: Record, kind: type[J]) -> Iterator[J]:
-    """A job of a throwaway record that holds the turn, at a save's priority and headroom."""
     unwind_on_sigterm()
     lower_priority_to(settings_module.NICENESS)
     with machine.announce("benchmark", record.settings.library, fetch=record.id):
@@ -46,9 +43,6 @@ def holding_the_turn[J: Job](record: Record, kind: type[J]) -> Iterator[J]:
 
 @contextmanager
 def fetched(settings: Settings, link: str) -> Iterator[Path]:
-    """The audio and the video a save reads, in one file. unreel's fetch keeps the Instagram pace, the block stamp
-    and the control reel. Copied streams with no date or muxer version in the file: the same streams, the same bytes.
-    """
     record = Record(replace(settings, library=settings.benchmark_library), source_for(link).id)
     try:
         with holding_the_turn(record, Job) as job:

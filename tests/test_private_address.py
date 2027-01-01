@@ -18,7 +18,6 @@ from unreel.settings import Settings
 from unreel.store import Failure, Record
 
 VIDEO = (200, {"Content-Type": "video/mp4"}, b"\0\0\0\x18ftypmp42")
-# Made up, in the shape macOS prints: a loopback, a home network with its global IPv6 prefix, and a tunnel.
 IFCONFIG = """lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
 \tinet 127.0.0.1 netmask 0xff000000
 \tinet6 ::1 prefixlen 128
@@ -212,8 +211,7 @@ def test_a_stream_only_a_program_outside_yt_dlp_downloads_is_refused(site, proto
     assert site.asked == asked
 
 
-# curl_cffi resets a session's handle after each request, so every libcurl request after a session's first is on a
-# reset handle.
+# curl_cffi resets a session's handle after each request.
 SKIPS_THE_LOOKUP = {
     "socket": "socket.socket().connect(('127.0.0.1', int(sys.argv[2])))",
     "socket connect_ex": "socket.socket().connect_ex(('127.0.0.1', int(sys.argv[2])))",
@@ -231,7 +229,6 @@ refuse_private()
 @pytest.mark.parametrize("way", sorted(SKIPS_THE_LOOKUP))
 def test_a_connection_that_skips_pythons_lookup_reaches_no_private_address(site, way):
     site.pages["/video.mp4"] = VIDEO
-    # A proxy libcurl kept would be refused under its own address.
     env = {"PATH": os.environ["PATH"], "http_proxy": "http://10.9.9.9:9", "ALL_PROXY": "http://10.9.9.9:9"}
     url = f"http://127.0.0.1:{site.port}/video.mp4"
     run = [sys.executable, "-c", SCRIPT + SKIPS_THE_LOOKUP[way], url, str(site.port)]

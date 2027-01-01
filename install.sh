@@ -1,15 +1,10 @@
 #!/bin/bash
-# curl -fsSL https://raw.githubusercontent.com/BenEpstein/unreel/main/install.sh | bash
-# Hebrew too: curl -fsSL https://raw.githubusercontent.com/BenEpstein/unreel/main/install.sh | bash -s -- --with-hebrew
 set -euo pipefail
 
-# The same listing `unreel update` reads (src/unreel/update.py). UNREEL_RELEASES points it at a listing on disk, for tests.
 RELEASES="${UNREEL_RELEASES:-https://api.github.com/repos/BenEpstein/unreel/releases}"
-# The uv proven with this script. A uv already on PATH is used as it is.
 UV_INSTALLER="https://astral.sh/uv/0.13.10/install.sh"
 # uv reads no .python-version for a tool: without --python it takes whatever Python it finds.
 PYTHON=3.13
-# The models setup downloads (src/unreel/setup.py), and about 0.6 GB for uv, Python and unreel's packages.
 NEEDED_MB=2200
 NEEDED_MB_HEBREW=5200
 
@@ -18,7 +13,7 @@ refuse() {
 	exit 1
 }
 
-# All in a function, so a download cut off midway through `curl | bash` runs nothing.
+# bash runs a piped script as it arrives, so one cut off midway would run in part.
 main() {
 	hebrew=0
 	case "$#:${1:-}" in
@@ -38,11 +33,10 @@ main() {
 	echo "disk: $needed_mb MB needed, $free_mb MB free"
 
 	releases=$(curl -fsSL "$RELEASES") || refuse "cannot read the releases at $RELEASES, said above"
-	# GitHub lists the newest release first. Pass over releases with no wheel, like tools-1, as `unreel update` does.
+	# GitHub lists the newest release first.
 	wheels=$(printf '%s\n' "$releases" | grep -Eo '"browser_download_url": *"[^"]*/unreel-[^/"]*-py3-none-any\.whl"') ||
 		refuse "no release at $RELEASES holds an unreel wheel"
 	wheel=$(printf '%s\n' "$wheels" | sed -n '1s/.*"\([^"]*\)"$/\1/p')
-	# Beside the wheel, the release's uv.lock without yt-dlp and what only it needs, as `unreel update` takes it.
 	constraints="${wheel%-py3-none-any.whl}-constraints.txt"
 	case $releases in
 	*"\"$constraints\""*) ;;
@@ -50,19 +44,16 @@ main() {
 	esac
 
 	shell_path=$PATH
-	# Where uv's installer puts uv, found on a second run before the shell has read the PATH line it added.
 	PATH="$PATH:$HOME/.local/bin"
 	if ! command -v uv >/dev/null; then
 		echo "uv: installing from $UV_INSTALLER"
 		curl -fsSL "$UV_INSTALLER" | UV_INSTALL_DIR="$HOME/.local/bin" sh
 	fi
 
-	# The plugin's MCP server and the apps' setup run ~/.local/bin/unreel, wherever uv's own settings would put it.
 	bin="$HOME/.local/bin"
 	echo "unreel: installing $wheel"
 	UV_TOOL_BIN_DIR="$bin" uv tool install --python "$PYTHON" --managed-python -c "$constraints" "unreel @ $wheel"
-	# With the shell's own PATH, or uv sees the folder added above and leaves the shell's files as they are.
-	# A second run before a new terminal: the files have the line, this shell has not read it, and uv fails saying so.
+	# uv leaves the shell's files alone when PATH has the folder, and fails when they have a line this shell has not read.
 	if ! said=$(PATH="$shell_path" UV_TOOL_BIN_DIR="$bin" "$(command -v uv)" tool update-shell 2>&1); then
 		case $said in
 		*"configuration files are already up-to-date"*) ;;

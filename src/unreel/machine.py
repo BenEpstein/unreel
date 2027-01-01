@@ -101,7 +101,6 @@ def alive_runs(*kinds: Kind) -> list[dict[str, Any]]:
             fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
             file.unlink(missing_ok=True)
         except BlockingIOError:
-            # announce writes a run file once, so its mtime is when the run came in.
             written = os.fstat(fd)
             alive.append((written.st_mtime_ns, json.loads(os.read(fd, written.st_size)) | {"pid": pid}))
         finally:
@@ -127,7 +126,6 @@ def take_turn(refused: str, then: str) -> int:
     if (lock := try_lock(turn_file())) is not None:
         for found in kill_orphans():
             print(f"unreel: guard {json.dumps(found)}", file=sys.stderr)
-        # A save is being admitted until its worker announces that it waits.
         with admitting():
             waiting = alive_runs("waiting")
             if not waiting and not alive_runs("benchmark"):
@@ -150,9 +148,6 @@ def free_disk(path: Path) -> int:
 
 
 def command() -> Path:
-    """The worker runs as `python -m unreel`, so `sys.argv[0]` is not a command anyone can call.
-
-    A link on PATH to this same install is named first: it outlives an upgrade that moves the install."""
     installed = Path(sys.executable).parent / "unreel"
     on_path = shutil.which("unreel")
     if on_path and Path(on_path).resolve() == installed.resolve():
@@ -161,7 +156,6 @@ def command() -> Path:
 
 
 def uv_tool(command: str) -> str | None:
-    """uv, when this unreel is a `uv tool install`; None when it runs from a checkout."""
     if not (Path(sys.prefix) / "uv-receipt.toml").exists():
         return None
     if (uv := shutil.which("uv")) is None:

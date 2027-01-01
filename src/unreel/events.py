@@ -35,7 +35,7 @@ def _line(id: str | None, event: str, fields: dict[str, Any]) -> bytes:
 
 
 def append(path: Path, line: bytes) -> os.stat_result:
-    # One O_APPEND write per line, so concurrent workers and callers never interleave.
+    # One O_APPEND write lands whole at the end of the file, whoever else writes.
     fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
     try:
         if os.write(fd, line) != len(line):

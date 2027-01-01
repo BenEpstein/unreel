@@ -51,7 +51,6 @@ def work(settings: Settings, id: str, device: str | None = None) -> None:
             **_read_machine(record, machine.memory),
         )
         with machine.announce("job", settings.library, id=id):
-            # A job killed outright leaves its cookie, and holding the turn, no other job of the library needs one.
             fetch.forget_page_cookies(settings.scratch)
             forget_unread(settings)
             _pipeline(Job(record, time.monotonic() + settings.job_time_limit_s, turn_fd), source)
@@ -89,15 +88,12 @@ def wait_for_turn(record: Record) -> int:
         raise_if_stopped()
         save = live_save()
         fd = try_lock(machine.turn_file()) if save is None else None
-        # A live save can announce itself between the look and the lock, and would wait behind this whole job.
         if fd is not None and (save := live_save()) is not None:
             os.close(fd)
             fd = None
         if save is not None and save["id"] != behind:
             behind = save["id"]
             record.events.emit("guard", rule="live_first", behind=behind)
-        # Also once the turn is ours: a process a tool started without the turn's fd outlives a killed worker
-        # and leaves the turn free.
         if (found := kill_orphans()) and found != reported:
             reported = found
             for orphan in found:
@@ -127,7 +123,7 @@ def stop(settings: Settings) -> list[dict[str, Any]]:
                 signalled[run["pid"]] = {key: run.get(key) for key in ("kind", "library", "id")}
                 with contextlib.suppress(ProcessLookupError):
                     os.kill(run["pid"], signal.SIGTERM)
-        if time.monotonic() > deadline:  # untestable: the clock never lands on the deadline exactly
+        if time.monotonic() > deadline:
             raise SystemExit(f"still alive {STOP_WAIT_S} s after `unreel stop`: {alive}, records locked: {locked}")
         sleep(0.2)
     for found in kill_orphans():

@@ -1,5 +1,3 @@
-"""The repo is public: no tracked file holds a detail of the maintainer's Mac, account or saves."""
-
 import json
 import subprocess
 from pathlib import Path
